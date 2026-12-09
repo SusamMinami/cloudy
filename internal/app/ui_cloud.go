@@ -97,7 +97,7 @@ func (a *app) cloudPage(c *ui.Context) {
 	header := a.cloudHeader
 	if len(tracks) == 0 {
 		a.trackRows(c, nil, true, header, func(c *ui.Context) {
-			a.empty(c, "云盘里还没有歌曲，点「上传音乐」把电脑里的歌传上来")
+			a.empty(c, "云盘里还没有歌曲")
 		})
 		return
 	}
@@ -117,19 +117,7 @@ func (a *app) cloudHeader(c *ui.Context) {
 	a.listHeader(c, listHead{
 		kind: "云盘", title: "我的音乐云盘", meta: cloudUsage(s.drive),
 		cover: cover, covers: covers, tracks: tracks,
-		buttons: func(c *ui.Context, words bool) {
-			if a.wordPill(c.Key("upload"), iconUpload, "上传音乐", words).Clicked() {
-				a.pickUploads()
-			}
-			// How far the song going up has come stays in the words.
-			label := "上传列表"
-			if q := &a.up.queue; q.running != nil && q.size > 0 && q.done > 0 {
-				label = fmt.Sprintf("上传中 %d%%", q.done*100/q.size)
-			}
-			if a.countPill(c.Key("uploads"), iconQueue, label, a.uploadQueueCount(), words).Clicked() {
-				a.openUploadQueue()
-			}
-		},
+		buttons: nil,
 		more: func() [][]menuAction {
 			label := "刷新"
 			if s.loading {

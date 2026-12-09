@@ -220,6 +220,11 @@ func (a *app) historyNothing(c *ui.Context, msg string, retry func()) {
 	})
 }
 
+// weekdayShort names a day of the week as the page shows it.
+func weekdayShort(t time.Time) string {
+	return [...]string{"日", "一", "二", "三", "四", "五", "六"}[t.Weekday()]
+}
+
 // dayWord names a day as the page shows it: 11/18, and its weekday.
 func dayWord(day string) string {
 	t, err := time.Parse("2006-01-02", day)

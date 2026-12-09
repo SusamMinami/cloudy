@@ -14,18 +14,6 @@ import (
 // settings are the listener's choices, kept in settings.json in the user
 // data directory.
 type settings struct {
-	// Notch shows the quick player around the notch: the listener turns
-	// it on.
-	Notch bool `json:"notch"`
-	// NotchActivity shows the cover and the music's levels beside the
-	// notch while music plays, which hides the menu bar there.
-	NotchActivity bool `json:"notchActivity"`
-	// NotchVirtual keeps a notch of the app's own showing at the top of a
-	// display without one; else it shows only while the pointer asks.
-	NotchVirtual bool `json:"notchVirtual"`
-	// NotchGreeted says the notch showed itself, once, as the first song
-	// played (greet).
-	NotchGreeted bool `json:"notchGreeted"`
 	// DeckHints is how many times the home page's calendar showed, by
 	// itself, that its pages flip; once the listener flips one, no more.
 	DeckHints int `json:"deckHints,omitempty"`
@@ -327,9 +315,6 @@ type settings struct {
 	// AppIcon is where the app's icon shows on macOS (appIcons); elsewhere
 	// it is always in the notification area.
 	AppIcon string `json:"appIcon"`
-	// Captions writes down episodes as they play, for their captions,
-	// once the listener has downloaded the model.
-	Captions bool `json:"captions"`
 	// CacheMB is how many megabytes the songs kept on disk may take; 0
 	// keeps none.
 	CacheMB int `json:"cacheMB"`
@@ -357,9 +342,6 @@ type settings struct {
 	LocalFolders []string `json:"localFolders,omitempty"`
 	// SearchHistory keeps submitted keywords, most recent first.
 	SearchHistory []string `json:"searchHistory,omitempty"`
-	// RecognizeMic has songs recognized (听歌识曲) from the microphone rather
-	// than from what the computer plays.
-	RecognizeMic bool `json:"recognizeMic,omitempty"`
 	// LyricTrans shows the translation under each line of lyrics. Off is
 	// kept too.
 	LyricTrans bool `json:"lyricTrans"`
@@ -434,7 +416,7 @@ type settings struct {
 }
 
 func defaultSettings() settings {
-	return settings{UpdateChecks: true, BarSpin: true, GlobalKeys: true, NotchActivity: true, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, Captions: true, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5, DeskWords: true, DeskTrans: true, DeskNext: true}
+	return settings{UpdateChecks: true, BarSpin: true, GlobalKeys: true, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5, DeskWords: true, DeskTrans: true, DeskNext: true}
 }
 
 func (s settings) playerGlass() bool {

@@ -15,7 +15,6 @@ import (
 	"github.com/egoist/mygo/audio"
 
 	"netease-music-mygo/internal/netease"
-	"netease-music-mygo/internal/recognition"
 )
 
 // Automation lets tools on this computer operate Cloudy as the listener
@@ -162,27 +161,23 @@ type automationState struct {
 	NowPlaying bool   `json:"now_playing"`
 	// NowPlayingCalm is Now Playing faded to its calm view after the
 	// pointer stood still: the first press only wakes it (np_calm.go).
-	NowPlayingCalm bool `json:"now_playing_calm,omitempty"`
-	Settings       bool `json:"settings"`
-	QueueOpen      bool `json:"queue_open"`
-	// SongRecognition is the 听歌识曲 dialog (Windows), Recognizing whether
-	// it is capturing or matching now.
-	SongRecognition bool               `json:"song_recognition"`
-	Recognizing     bool               `json:"recognizing,omitempty"`
-	SignedIn        bool               `json:"signed_in"`
-	User            string             `json:"user,omitempty"`
-	UserID          int64              `json:"user_id,omitempty"`
-	Playing         bool               `json:"playing"`
-	Loading         bool               `json:"loading"`
-	Ready           bool               `json:"ready"`
-	PositionMS      int64              `json:"position_ms"`
-	DurationMS      int64              `json:"duration_ms"`
-	Volume          float64            `json:"volume"`
-	Track           *automationTrack   `json:"track,omitempty"`
-	Queue           []automationTrack  `json:"queue"`
-	QueueCount      int                `json:"queue_count"`
-	PlaybackError   string             `json:"playback_error,omitempty"`
-	Windows         []automationWindow `json:"windows"`
+	NowPlayingCalm bool               `json:"now_playing_calm,omitempty"`
+	Settings       bool               `json:"settings"`
+	QueueOpen      bool               `json:"queue_open"`
+	SignedIn       bool               `json:"signed_in"`
+	User           string             `json:"user,omitempty"`
+	UserID         int64              `json:"user_id,omitempty"`
+	Playing        bool               `json:"playing"`
+	Loading        bool               `json:"loading"`
+	Ready          bool               `json:"ready"`
+	PositionMS     int64              `json:"position_ms"`
+	DurationMS     int64              `json:"duration_ms"`
+	Volume         float64            `json:"volume"`
+	Track          *automationTrack   `json:"track,omitempty"`
+	Queue          []automationTrack  `json:"queue"`
+	QueueCount     int                `json:"queue_count"`
+	PlaybackError  string             `json:"playback_error,omitempty"`
+	Windows        []automationWindow `json:"windows"`
 	// Output is the format the audio output plays in while it is open.
 	Output *automationOutput `json:"output,omitempty"`
 	// Together is the 一起听 room the listener is in, if any.
@@ -217,7 +212,7 @@ var automationPages = [...]string{
 	pageHome: "home", pageDaily: "daily", pageCharts: "charts", pagePlaylist: "playlist",
 	pageSearch: "search", pageFM: "fm", pageArtist: "artist", pageAlbum: "album", pageUser: "user",
 	pagePodcast: "podcast", pagePodcasts: "podcasts", pageDownloads: "downloads", pageRecent: "recent",
-	pageCloud: "cloud", pageStyle: "style", pageLocal: "local", pageWeek: "week", pageHistoryDaily: "history_daily",
+	pageCloud: "cloud", pageStyle: "style", pageLocal: "local", pageHistoryDaily: "history_daily",
 }
 
 // automate answers a request of the MCP server. It runs off the main
@@ -354,16 +349,6 @@ func (a *app) automationAction(req automationRequest) error {
 		if req.Action == "open_queue" {
 			a.npPane = paneQueue
 		}
-	case "open_song_recognition":
-		if !recognition.Available {
-			return errors.New("song recognition is only on Windows")
-		}
-		a.settingsView.open = false
-		a.openSongRecognition()
-	case "close_song_recognition":
-		a.closeSongRecognition()
-	case "close_now_playing":
-		a.nowPlaying = false
 	case "open_mini":
 		if a.miniWin == nil || !a.miniWin.IsVisible() {
 			a.showMini()
@@ -491,7 +476,6 @@ func (a *app) automationState() automationState {
 		Page: page, PageID: a.route.id, Search: a.route.query, NowPlaying: a.nowPlaying,
 		NowPlayingCalm: a.nowPlaying && a.more.npCalm.calm,
 		Settings:       a.settingsView.open, QueueOpen: a.nowPlaying && a.npPane == paneQueue, SignedIn: a.profile != nil,
-		SongRecognition: a.songRecognition.open, Recognizing: a.songRecognition.cancel != nil,
 		Playing: a.pl.Playing(), Loading: a.pl.Loading(), Ready: a.pl.Ready(),
 		PositionMS: a.pl.Position().Milliseconds(), DurationMS: a.pl.Duration().Milliseconds(),
 		Volume: a.volume, PlaybackError: a.pl.Err(), QueueCount: len(queue), Queue: make([]automationTrack, 0, min(len(queue), 100)),

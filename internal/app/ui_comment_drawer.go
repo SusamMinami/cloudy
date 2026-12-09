@@ -134,7 +134,7 @@ func (a *app) cmShimmer(c *ui.Context) shimmer {
 // lyrics (the owner, 2026-12-01: it stayed out over them).
 func (a *app) npCommentsHere() bool {
 	switch a.npPane {
-	case paneLyrics, paneProgram, paneCaptions:
+	case paneLyrics, paneProgram:
 		return true
 	}
 	return false

@@ -142,7 +142,6 @@ func (a *app) view(c *ui.Context) {
 	})
 	a.dialogsUp = 0 // counted as they are built, for the keys after (seekKeys)
 	// Under the dialogs its songs' menus open.
-	a.songRecognitionDialog(c)
 	a.loginDialog(c)
 	a.playlistNameDialog(c)
 	a.stylePickerDialog(c)
@@ -159,16 +158,12 @@ func (a *app) view(c *ui.Context) {
 	a.updateDialog(c)
 	a.channelDialog(c)
 	a.whatsNewDialog(c)
-	a.supportCodeDialog(c)
-	a.supportWallDialog(c)
 	a.shortcutEditorDialog(c)
 	a.fontPickerDialog(c)
 	a.effectsDialog(c)
 	a.lyricDownloadDialog(c)
 	a.togetherDialog(c)
 	a.menuOverlay(c)
-	a.downloadQueueDialog(c)
-	a.uploadQueueDialog(c)
 	a.paneToasts(c)
 	// A retained Handle may stay focused after its input is omitted. Check
 	// this build, after the page and foreground panels have bound their inputs.
@@ -200,7 +195,6 @@ func (a *app) view(c *ui.Context) {
 		a.toast, a.toastAs = "", ""
 	}
 	a.settleQueueTakeOut()
-	a.syncWindows()
 }
 
 // glassPageBackdrop shares the cached, blurred cover across both panes.
@@ -362,7 +356,6 @@ func (a *app) shortcuts(c *ui.Context) {
 func (a *app) open(r route) {
 	a.nowPlaying = false
 	// A link in the dialog opens the page it covers.
-	a.closeSongRecognition()
 	if r == a.route {
 		return
 	}
@@ -437,11 +430,6 @@ func (a *app) load(r route) {
 		a.loadDownloads(false)
 	case pageRecent:
 		a.recent.sure = false
-	case pageWeek:
-		a.syncListening(false)
-		if a.week.tab == weekTabAll {
-			a.loadAllListening()
-		}
 	case pageHistoryDaily:
 		a.loadHistoryDays()
 	case pageCloud:
@@ -799,8 +787,6 @@ func (a *app) content(c *ui.Context, foreground float32) {
 			a.localPage(c)
 		case pageStyle:
 			a.stylePage(c)
-		case pageWeek:
-			a.weekPage(c)
 		case pageHistoryDaily:
 			a.historyPage(c)
 		}
@@ -828,7 +814,6 @@ func (a *app) loadHome() {
 	a.loadStyle()
 	a.radar.lists = nil
 	a.loadRadars()
-	a.syncListening(false)
 	a.filteredPlaylists = [len(playlistFilters)]*playlistBrowseData{}
 	signedIn := a.profile != nil
 	at := time.Now()

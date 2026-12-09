@@ -38,7 +38,7 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 
 ### 首页是一本可以翻页的台历
 
-每日推荐、风格推荐、私人雷达、私人 FM、听歌周报各占一页。把卡片往上拉，或点右侧的书签，纸页会朝你翻起。
+每日推荐、风格推荐、私人雷达、私人 FM 各占一页。把卡片往上拉，或点右侧的书签，纸页会朝你翻起。
 
 <img src="docs/media/demo-calendar.webp" alt="首页台历翻页">
 
@@ -80,7 +80,6 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 - 音效：原声、流行、摇滚、爵士、古典、电子等 9 种预设，10 段均衡器，8D / 360° 环绕，低音、声场、人声、混响可调
 - 智能音效按曲风调音，情绪调音按歌曲情绪和歌词调音
 - 音量均衡、无缝播放和淡入淡出
-- 听歌识曲（Windows）：听电脑正在播放的声音认歌，从听到的位置接着放
 - 支持标准到 Hi-Res、超清母带音质，边下边播
 
 </td>
@@ -89,8 +88,8 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 **发现与管理**
 
 - 风格漫游：语种、心情、场景、曲风可以叠加
-- 私人 FM、心动模式、历史日推、听歌周报
-- 云盘：上传、删除、读取你上传的歌词
+- 私人 FM、心动模式、历史日推
+- 云盘：删除、读取你上传的歌词
 - 下载：按歌手、专辑分文件夹，自定义文件名，写入标签、封面和歌词
 - 本地音乐：MP3、FLAC、M4A、WAV、AIFF、WMA、DSD
 - 私信、评论、歌曲百科
@@ -134,7 +133,7 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 - 每日推荐、推荐歌单、排行榜、我的歌单
 - 搜索单曲、歌手、专辑、歌单、用户与播客，输入时显示搜索建议
 - 歌手页、专辑页与用户页
-- 播客：浏览、收听、订阅；可在本机把节目转写成字幕（Qwen3-ASR）
+- 播客：浏览、收听、订阅
 - 退出后再打开，从上次的播放队列与进度继续
 - 听过的歌曲缓存在本机，再次播放无需等待
 - 浅色 / 深色 / 跟随系统
@@ -207,11 +206,6 @@ go test -timeout 45m ./...  # 运行测试（internal/app 超过默认的 10 分
 go run ./scripts/testshard       # 只跑 internal/app，分 8 个进程同时跑
 ```
 
-## 支持 Cloudy
-
-- [爱发电](https://ifdian.net/a/nya12138)
-- [微信、支付宝](docs/sponsor.md)
-
 ## 贡献者
 
 <a href="https://github.com/nya-owo/cloudy/graphs/contributors">
@@ -227,7 +221,6 @@ Cloudy 由 **nya-owo** 开发并维护，同时借助 AI 编程助手 **Claude**
 - [Lucide](https://lucide.dev)：部分图标（ISC 许可）
 - [NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)：eapi 加密与登录流程的参考
 - [folia-major](https://github.com/chthollyphile/folia-major)：歌词动画效果的参考
-- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)、[Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) 与 [Silero VAD](https://github.com/snakers4/silero-vad)：本机语音识别
 
 ## 许可证
 

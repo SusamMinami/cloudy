@@ -30,26 +30,3 @@ func TestDownloadTracksKept(t *testing.T) {
 		t.Errorf("after a change in place: %q", got[0].Name)
 	}
 }
-
-// The progress of a download or an upload redraws the window only where
-// it shows: its page, under no Now Playing, or its queue's window.
-func TestJobProgressShown(t *testing.T) {
-	a := newTestApp()
-	a.route.page = pageDownloads
-	if !a.downloadProgressShown() || a.uploadProgressShown() {
-		t.Error("on the downloads page")
-	}
-	a.nowPlaying = true
-	if a.downloadProgressShown() {
-		t.Error("under Now Playing")
-	}
-	a.dl.view.open = true
-	if !a.downloadProgressShown() {
-		t.Error("in the queue's window")
-	}
-	a.nowPlaying, a.dl.view.open = false, false
-	a.route.page = pageCloud
-	if a.downloadProgressShown() || !a.uploadProgressShown() {
-		t.Error("on the cloud drive's page")
-	}
-}

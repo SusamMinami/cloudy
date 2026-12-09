@@ -78,12 +78,3 @@ A preview is the prerelease `preview-1.4.5-preview.N`, its notes the titles of t
 ```bash
 curl -sL https://github.com/nya-owo/cloudy/releases/download/preview/update-windows-amd64.json
 ```
-
-## The speech recognition libraries
-
-Podcast captions run sherpa-onnx, whose libraries the app downloads with the model from the `sherpa-onnx-<version>` release, not from the app's own. They only change with sherpa-onnx's version, in `scripts/sherpa`. Then pack them again, commit the `internal/speech/natives.go` it writes, and upload them as a prerelease, which never becomes the latest that updates look for:
-
-```bash
-go run ./scripts/sherpa
-gh release create sherpa-onnx-2.0.1 --repo nya-owo/cloudy --prerelease --latest=false build/sherpa/*
-```

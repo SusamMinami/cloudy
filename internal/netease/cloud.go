@@ -59,6 +59,9 @@ func (d *CloudDrive) Remove(ids []int64) {
 	d.Songs = keep
 }
 
+// cloudCall calls the eapi, through eapiPostContext; tests replace it.
+var cloudCall = eapiPostContext
+
 // CloudDelete deletes the files of ids, the drive's IDs (CloudDrive.File),
 // from the listener's cloud drive, for good, and returns those it deleted.
 func CloudDelete(ids []int64) ([]int64, error) {

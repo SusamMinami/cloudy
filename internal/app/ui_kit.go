@@ -394,7 +394,7 @@ func drawBars(p *ui.Painter, r ui.Rect, st *barState, n int, color ui.Color, min
 // that slides to the next as it changes, its name in the text's own
 // color and weight where the others' are muted. It reports whether
 // the user chose another. It is the app's one segmented control: the
-// settings, the pages' tabs, the effects and the support page all use
+// settings, the pages' tabs and the effects all use
 // it (the albums' list/grid switch draws the same with its own glide).
 func (a *app) segmented(c *ui.Context, selected *int, labels ...string) bool {
 	return a.segmentedControl(c, selected, labels, true, nil)

@@ -210,19 +210,14 @@ func (a *app) nowPlayingView(c *ui.Context) {
 func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, accent ui.Color, w, h float32, pointerIn bool, calm float32) {
 	a.commentsFor(tr)
 	a.npSpot = flightSpot{radius: 14, track: white.Alpha(0.18), fill: white.Alpha(0.9), smoke: accent.Mix(white, 0.35)}
-	// An episode has what it is about and its captions in place of lyrics;
+	// An episode has what it is about in place of lyrics;
 	// a song, lyrics in place of those.
 	switch program := tr.ProgramID != 0; {
 	case program && (a.npPane == paneWall || a.npPane == paneWiki || a.npPane == paneAnalysis):
 		a.npPane = paneQueue
 	case program && (a.npPane == paneLyrics || a.npPane == paneStage):
 		a.npPane = paneProgram
-		if a.captionsOn() {
-			a.npPane = paneCaptions
-		}
-	case program && a.npPane == paneCaptions && !a.captionsShown():
-		a.npPane = paneProgram
-	case !program && (a.npPane == paneProgram || a.npPane == paneCaptions):
+	case !program && a.npPane == paneProgram:
 		a.npPane = a.lyricsPaneChosen()
 	case a.npPane == paneWiki && !wikiShown(tr):
 		a.npPane = a.lyricsPaneChosen()
@@ -557,8 +552,6 @@ func (a *app) npPaneBody(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 		a.wikiPane(c, tr)
 	case paneProgram:
 		a.programPane(c, tr)
-	case paneCaptions:
-		a.captionsPane(c, tr, h)
 	default:
 		a.queuePane(c)
 	}
@@ -686,7 +679,6 @@ const (
 	paneStage
 	paneComments
 	paneProgram
-	paneCaptions
 	paneWall
 	paneWiki
 	paneAnalysis
@@ -703,9 +695,6 @@ type npTab struct {
 func (a *app) npTabs() []npTab {
 	if tr := a.pl.Current(); tr != nil && tr.ProgramID != 0 {
 		tabs := []npTab{{paneProgram, "简介"}}
-		if a.captionsShown() {
-			tabs = append(tabs, npTab{paneCaptions, "字幕"})
-		}
 		return append(tabs, npTab{paneQueue, "待播清单"})
 	}
 	// The comments have no tab: they come out from the right, in their

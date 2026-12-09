@@ -32,7 +32,6 @@ const (
 	pageCloud
 	pageStyle // the day's songs in the styles picked
 	pageLocal // the listener's own music, in the folders they chose
-	pageWeek  // 本周听歌排行, the songs played most in the last seven days
 	// pageHistoryDaily shows the past daily recommendations NetEase keeps.
 	pageHistoryDaily
 )
@@ -65,12 +64,11 @@ type app struct {
 	// together is the 一起听 room the listener is in, if any (together.go).
 	together togetherState
 
-	win   *mygo.Window
-	notch *notch
-	tray  *mygo.Tray // the icon in the menu bar or notification area, while it shows
-	art   *artCache
-	pl    *player.Player
-	pal   palette
+	win  *mygo.Window
+	tray *mygo.Tray // the icon in the menu bar or notification area, while it shows
+	art  *artCache
+	pl   *player.Player
+	pal  palette
 
 	trayPopup trayPopupWindow // Windows' independent, short-lived tray menu
 	// trayPopupGlass is whether it is glass, over trayBackdrop, the desktop
@@ -215,9 +213,6 @@ type app struct {
 	suggestions  suggestState          // what the search field's query may be after
 	suggestShown suggestShown          // what the search field's popup showed last, as it goes
 
-	songRecognition recognitionView
-	recognized      recognizedSongs
-
 	nowPlaying  bool
 	npFull      bool       // Now Playing taking the whole screen
 	fullHintAt  time.Time  // when the bubble telling of F11 first showed in this run
@@ -226,7 +221,7 @@ type app struct {
 	npOpen      bool       // Now Playing as it last showed: open or not
 	npChangedAt time.Time  // when it last opened or closed
 	mem         memRelease // memory given back when the app is quiet (releaseSoon)
-	npPane      int        // paneLyrics, paneQueue, paneStage, paneAnalysis, paneProgram, paneCaptions, paneWall or paneWiki
+	npPane      int        // paneLyrics, paneQueue, paneStage, paneAnalysis, paneProgram, paneWall or paneWiki
 	// npComments is whether the comments are out, in their drawer at
 	// the right of Now Playing (ui_comment_drawer.go).
 	npComments bool
@@ -264,7 +259,6 @@ type app struct {
 	shownTracks   []netease.Track // the songs the page lists now, for choosing among them
 	recent        recentState     // the songs played on this computer
 	cloud         cloudState      // the listener's music cloud drive
-	up            uploadState     // the songs going up to the cloud drive
 	outputList    outputList      // the audio outputs, as last listed
 	comments      commentState
 	tabCount      rollState // the count on the comments' tab, as it rolls
@@ -348,12 +342,10 @@ type app struct {
 	backdropCache         backdropCache      // the backdrop of Now Playing, as last painted
 	pageGlass             pageGlass          // the cover the cover backgrounds show, as it changes
 	windowMaterial        mygo.Vibrancy
-	npArt                 *artwork     // the cover whose colors Now Playing shows
-	npCoverState          coverState   // the cover of Now Playing, as it is tilted and flicked
-	wallState             wallState    // the wall of the queue's covers, as it is dragged
-	quiet                 quietState   // the quiet parts of the song playing, for its hot comments
-	captions              captionState // the episode playing's captions, and the model that writes them
-	sig                   playerSig
+	npArt                 *artwork   // the cover whose colors Now Playing shows
+	npCoverState          coverState // the cover of Now Playing, as it is tilted and flicked
+	wallState             wallState  // the wall of the queue's covers, as it is dragged
+	quiet                 quietState // the quiet parts of the song playing, for its hot comments
 	quitting              bool
 
 	settings     settings
@@ -362,7 +354,6 @@ type app struct {
 	update       updateState     // the update pane, and the update it found
 	channel      channelAsk      // which channel updates come from, asked once
 	whatsNew     whatsNewState   // what the version updated to brought, said once
-	support      supportState    // the support page (支持 Cloudy), under 关于
 	cacheUsed    int64           // the bytes the song cache takes, -1 until measured
 	otherUsed    int64           // and the pictures' (art_disk.go)
 	updates      bool            // the update plugin is used (useUpdater)
@@ -384,8 +375,6 @@ type app struct {
 
 	style         styleState   // the day's songs in the styles picked
 	deck          deckState    // the home page's calendar of the daily and style cards
-	week          weekState    // what 听歌周报 shows: its tab, and the past week picked
-	listen        listenState  // 听歌账本: every play, by week (listen_log.go)
 	hist          historyDaily // the past daily recommendations NetEase keeps
 	deckDrawer    bool         // the settings' drawer of what the calendar holds is open
 	deckSort      deckSort     // a page dragged to a new place in that drawer
@@ -436,9 +425,6 @@ func (a *app) redraw() {
 	}
 	if a.win != nil {
 		a.win.Invalidate()
-	}
-	if a.notch != nil && a.notch.win != nil {
-		a.notch.win.Invalidate()
 	}
 	if a.deskWin != nil {
 		a.deskWin.Invalidate()
@@ -553,8 +539,6 @@ func Run() error {
 		a.pl.LocalFile = a.localFileFor
 		a.noteDownloadsAtStart()
 		a.pl.Listened = func(t netease.Track, played time.Duration, ended bool) {
-			a.listened(t, played, ended)
-			a.keepListened(t, played, ended, time.Now())
 			a.remember(t, played, ended)
 			if ended {
 				a.together.natural = true
@@ -568,10 +552,8 @@ func Run() error {
 		a.startPresence()
 		a.pl.Changed = func() {
 			a.keepSession()
-			a.noteQueueSource()
 			a.followResume()
 			a.autoFollow()
-			a.syncCaptions()
 			a.syncThumbs()
 			a.syncPresence()
 			a.togetherNoteLocal()
@@ -614,11 +596,6 @@ func Run() error {
 		a.syncAutomation()
 		a.applyGlobalKeys()
 		a.watchAltTab()
-		// The notch player is macOS's, over its menu bar: elsewhere it would
-		// hang at the top of the screen as a black box.
-		if runtime.GOOS == "darwin" {
-			a.notch = newNotch(a)
-		}
 		// From the menu bar alone, the Dock icon shows while the window
 		// does.
 		a.syncDock()
@@ -634,7 +611,6 @@ func Run() error {
 		// Shown or switched to the morning after, it shows the new day's.
 		a.win.OnFocus(func() {
 			a.freshenPersonal()
-			a.syncListening(false)
 			a.recheckQueue(false)
 			a.privateWindowFocused(time.Now())
 		})
@@ -695,13 +671,9 @@ func Run() error {
 		a.settings.Volume = a.volume
 		a.settings.save()
 		a.saveSession()
-		if write := a.transcriptWrite(); write != nil {
-			write()
-		}
 	}
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
 		a.stopAutomation()
-		a.closeSongRecognition()
 		a.closePrivateMessages()
 		a.quitting = true
 		keep()
@@ -711,7 +683,6 @@ func Run() error {
 	// at every start (a viewer, 1.3.2).
 	mygo.App.OnQuit(func() {
 		if !a.quitting {
-			a.closeSongRecognition()
 			a.closePrivateMessages()
 			a.quitting = true
 			keep()

@@ -93,9 +93,6 @@ func (a *app) changed() {
 			a.win.SetVibrancy(material)
 		}
 	}
-	if a.notch != nil {
-		a.notch.setEnabled(a.settings.Notch)
-	}
 	a.redraw()
 }
 
@@ -246,7 +243,6 @@ func (a *app) settingsNavItems(c *ui.Context, ink paneInk, searching bool) {
 		if button.Clicked() {
 			a.settingsView.tab = settingsCategory(i)
 			a.settingsView.query = ""
-			a.support.page = false
 		}
 	}
 }
@@ -737,15 +733,6 @@ func (a *app) settingsBody(c *ui.Context) {
 		body := func() {
 			if k.query == "" {
 				cat := settingsCategories[a.settingsView.tab]
-				if a.settingsView.tab == settingsAbout && a.support.page {
-					// 支持 Cloudy, in place of 关于's page, which it goes back to.
-					col := ui.Column(c.Key("support"))
-					if swap {
-						a.enterAfterPaint(col, ui.Pose{Y: 8}, motionSwap)
-					}
-					col.Children(func() { a.supportPage(k) })
-					return
-				}
 				col := ui.Column(c.Key(a.settingsView.tab))
 				if swap {
 					// What it holds rises, only moved: a move the renderer
@@ -972,9 +959,6 @@ func (a *app) settingsPlaybackPage(k *settingsKit) {
 			k.toggle("chorus-marks", "在进度条上标出副歌", &s.ChorusMarks, false, nil)
 		})
 	})
-	if a.captionsShown() {
-		k.group("播客字幕", func() { a.captionSettings(k) })
-	}
 }
 
 // scaleChoices are sizes of lyrics, from small to large, in tenths.
@@ -1376,21 +1360,6 @@ func (a *app) settingsSystemPage(k *settingsKit) {
 			}
 		})
 	})
-	// Only on macOS, the one with a notch player (#375): its greeting turns
-	// it on, and here it is turned off.
-	if a.notch != nil {
-		k.group("刘海播放器", func() {
-			k.row("显示刘海播放器", "像灵动岛一样，指针在屏幕顶部的刘海处停一下，展开迷你播放器", func() {
-				k.toggle("notch", "显示刘海播放器", &s.Notch, false, nil)
-			})
-			k.sub("播放时显示封面和波形", "显示在刘海两侧，可能遮挡刘海旁的菜单栏图标", s.Notch, func() {
-				k.toggle("notch-activity", "播放时显示封面和波形", &s.NotchActivity, false, nil)
-			})
-			k.sub("在没有刘海的屏幕上常驻", "关闭时，把指针推到屏幕顶部中央才会出现，不遮挡菜单栏", s.Notch, func() {
-				k.toggle("notch-virtual", "在没有刘海的屏幕上常驻", &s.NotchVirtual, false, nil)
-			})
-		})
-	}
 	k.group("任务栏与系统媒体", func() {
 		k.row("任务栏播放进度", "在任务栏图标上显示当前歌曲播放到哪里，暂停时显示为黄色", func() {
 			k.toggle("taskbar-progress", "任务栏播放进度", &s.TaskbarProgress, false, a.syncProgress)
@@ -1417,9 +1386,6 @@ func (a *app) settingsAboutPage(k *settingsKit) {
 	s := &a.settings
 	k.group("软件信息", func() {
 		k.block("软件信息 版本 源码 原项目 开源 "+mygo.App.Version(), func() { a.aboutCard(k) })
-	})
-	k.group("支持作者", func() {
-		k.block(supportWords, func() { a.supportCard(k) })
 	})
 	if a.updates {
 		k.group("更新", func() {

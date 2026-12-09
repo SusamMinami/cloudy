@@ -29,7 +29,6 @@ const (
 	deckStyle
 	deckFM
 	deckRadar
-	deckWeek
 )
 
 // deckState is which page of the calendar is in front, the page flipping
@@ -286,8 +285,6 @@ func (a *app) homeDeck(c *ui.Context, now time.Time) {
 			a.fmSheet(c, back)
 		case deckRadar:
 			a.radarSheet(c, back)
-		case deckWeek:
-			a.weekSheet(c, back)
 		}
 	}
 	origin := float32(deckHoleY) / dailyHeight

@@ -86,12 +86,7 @@ func (a *app) downloadsHeader(c *ui.Context) {
 	h := listHead{
 		kind: "下载", title: "下载歌曲", meta: meta,
 		cover: a.downloadArtURL(), covers: a.downloadCovers(), tracks: tracks,
-		buttons: func(c *ui.Context, words bool) {
-			count := a.downloadQueueCount() + len(a.dl.queue.failed)
-			if a.countPill(c.Key("queue"), iconQueue, "下载队列", count, words).Clicked() {
-				a.openDownloadQueue()
-			}
-		},
+		buttons: nil,
 		more: func() [][]menuAction {
 			var groups [][]menuAction
 			if len(a.dl.items) > 0 {
