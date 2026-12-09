@@ -198,7 +198,6 @@ func (a *app) deleteModel() {
 	if err != nil {
 		return
 	}
-	transitions := a.automixReady()
 	go func() {
 		recognizer.Lock()
 		if recognizer.t != nil {
@@ -206,10 +205,7 @@ func (a *app) deleteModel() {
 			recognizer.t = nil
 		}
 		removeModel(dir)
-		if !transitions {
-			// The ONNX Runtime stays while smart transitions use it.
-			removeRuntime(dir)
-		}
+		speech.RemoveRuntime(dir)
 		recognizer.Unlock()
 	}()
 }
