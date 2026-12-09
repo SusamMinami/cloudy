@@ -27,7 +27,7 @@ func (a *app) numberTracks(tracks []netease.Track) {
 	var ask []int64
 	for i := range tracks {
 		t := &tracks[i]
-		if t.No != 0 || t.ID <= 0 || t.ProgramID != 0 {
+		if t.No != 0 || t.ID <= 0 {
 			continue
 		}
 		if k, ok := n.known[t.ID]; ok {

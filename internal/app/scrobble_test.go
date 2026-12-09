@@ -48,7 +48,6 @@ func TestScrobble(t *testing.T) {
 		ended  bool
 	}{
 		{song, 10 * time.Second, false},
-		{netease.Track{ID: 8, ProgramID: 3}, time.Minute, true},
 		{netease.Track{ID: -9, LocalPath: "a.mp3"}, time.Minute, true},
 	} {
 		a.listened(c.tr, c.played, c.ended)
@@ -108,9 +107,6 @@ func TestScrobbleNCBLEnds(t *testing.T) {
 	}
 	a.scrobbleStart = scrobblePlayOf(song, "")
 	a.listened(song, 199*time.Second, true)
-	// An episode is never told.
-	a.scrobbleStart = scrobblePlayOf(netease.Track{ID: 8, ProgramID: 3}, "")
-	a.listened(netease.Track{ID: 8, ProgramID: 3}, time.Minute, true)
 	for _, want := range []string{"end 7 3 false lossless", "end 7 200 true "} {
 		select {
 		case g := <-got:

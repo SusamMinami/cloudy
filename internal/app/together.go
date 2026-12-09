@@ -159,9 +159,9 @@ func (a *app) togetherPartnerName() string {
 }
 
 // shareable reports whether tr can be played in a room: a NetEase song,
-// not a file of the listener's own or a podcast's episode.
+// not a file of the listener's own.
 func shareable(tr *netease.Track) bool {
-	return tr != nil && tr.ID > 0 && tr.ProgramID == 0
+	return tr != nil && tr.ID > 0
 }
 
 // togetherMode is the room's play mode for the player's.

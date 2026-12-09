@@ -40,7 +40,7 @@ func TestOwnLyricsKeptForTheSong(t *testing.T) {
 		t.Errorf("another song took them: %v", other)
 	}
 	local := netease.Track{LocalPath: `D:\音乐\a.flac`}
-	if ownLyricsKey(local) == "" || ownLyricsKey(netease.Track{ID: 1, ProgramID: 9}) != "" {
+	if ownLyricsKey(local) == "" || ownLyricsKey(netease.Track{LocalPath: local.LocalPath}) == "" {
 		t.Error("a file of one's own has no key, or an episode has one")
 	}
 }

@@ -126,9 +126,6 @@ func fetch(ctx context.Context, tr netease.Track, level, dir string, l Layout, p
 	if tr.LocalPath != "" {
 		return Item{}, fmt.Errorf("这首歌已经是本地文件")
 	}
-	if tr.ProgramID != 0 {
-		return Item{}, fmt.Errorf("播客节目不能作为歌曲下载")
-	}
 	st, err := songURL(ctx, tr.ID, level)
 	if err != nil {
 		return Item{}, err

@@ -79,7 +79,7 @@ func (a *app) likeCountButton(c *ui.Context, tr *netease.Track, size float32, co
 func (a *app) countedHeart(c *ui.Context, tr *netease.Track, size float32, color ui.Color, showCount bool) ui.Element {
 	// A downloaded song, or a file found on NetEase, counts as NetEase's
 	// song does: its count is the song's.
-	if heartless(tr) || tr.ProgramID != 0 {
+	if heartless(tr) {
 		return a.likeButton(c, tr, size, color)
 	}
 	s := a.askRedCount(tr.ID)

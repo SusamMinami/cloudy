@@ -24,8 +24,6 @@ import (
 // or a file of the listener's own music by its path.
 func ownLyricsKey(t netease.Track) string {
 	switch {
-	case t.ProgramID != 0:
-		return ""
 	case t.ID > 0:
 		return fmt.Sprintf("song:%d", t.ID)
 	case t.LocalPath != "":

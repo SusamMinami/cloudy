@@ -210,15 +210,7 @@ func (a *app) nowPlayingView(c *ui.Context) {
 func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, accent ui.Color, w, h float32, pointerIn bool, calm float32) {
 	a.commentsFor(tr)
 	a.npSpot = flightSpot{radius: 14, track: white.Alpha(0.18), fill: white.Alpha(0.9), smoke: accent.Mix(white, 0.35)}
-	// An episode has what it is about in place of lyrics;
-	// a song, lyrics in place of those.
-	switch program := tr.ProgramID != 0; {
-	case program && (a.npPane == paneWall || a.npPane == paneWiki || a.npPane == paneAnalysis):
-		a.npPane = paneQueue
-	case program && (a.npPane == paneLyrics || a.npPane == paneStage):
-		a.npPane = paneProgram
-	case !program && a.npPane == paneProgram:
-		a.npPane = a.lyricsPaneChosen()
+	switch {
 	case a.npPane == paneWiki && !wikiShown(tr):
 		a.npPane = a.lyricsPaneChosen()
 	case a.npPane == paneComments:
@@ -550,8 +542,6 @@ func (a *app) npPaneBody(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 		a.commentsPane(c, a.commentsFor(tr))
 	case paneWiki:
 		a.wikiPane(c, tr)
-	case paneProgram:
-		a.programPane(c, tr)
 	default:
 		a.queuePane(c)
 	}
@@ -612,12 +602,7 @@ func (a *app) npControls(c *ui.Context, tr *netease.Track, accent ui.Color, calm
 		ui.Row(c).Height(16).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, clock(pl.Position())).FontSize(11).FontFeatures("tnum").TextColor(white.Alpha(0.5))
 			ui.Spacer(c)
-			if tr.ProgramID != 0 {
-				// An episode's speed, where a song shows its quality.
-				a.speedButton(c)
-			} else {
-				a.qualityBadge(c)
-			}
+			a.qualityBadge(c)
 			ui.Spacer(c)
 			status := "-" + clock(pl.Duration()-pl.Position())
 			if pl.Loading() {
@@ -663,8 +648,7 @@ func reveal(e ui.Element, shown bool) ui.Element {
 }
 
 // lyricsPaneChosen is the pane of lyrics the listener chose last: what
-// the app starts on, before the player is made. Now Playing shows an
-// episode's in place of either.
+// the app starts on, before the player is made.
 func (a *app) lyricsPaneChosen() int {
 	if a.settings.LyricsStage {
 		return paneStage
@@ -678,7 +662,6 @@ const (
 	paneQueue
 	paneStage
 	paneComments
-	paneProgram
 	paneWall
 	paneWiki
 	paneAnalysis
@@ -693,10 +676,6 @@ type npTab struct {
 // npTabs returns the tabs of Now Playing, in order, for what plays: ⌘1
 // chooses the first, ⌘2 the second, and on.
 func (a *app) npTabs() []npTab {
-	if tr := a.pl.Current(); tr != nil && tr.ProgramID != 0 {
-		tabs := []npTab{{paneProgram, "简介"}}
-		return append(tabs, npTab{paneQueue, "待播清单"})
-	}
 	// The comments have no tab: they come out from the right, in their
 	// drawer, from the comments button (ui_comment_drawer.go).
 	tabs := []npTab{{paneLyrics, "歌词"}, {paneStage, "律动"}, {paneAnalysis, "分析"}, {paneQueue, "待播清单"}, {paneWall, "选歌"}}

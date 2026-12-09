@@ -7,7 +7,7 @@
 - `internal/lyrics`: parsing LRC and word-by-word lyrics, merging translations. `internal/local`: reading audio files' tags. `internal/download`: downloading a song with its tags, cover and lyrics.
 - `internal/player`: playback, the queue, streaming and the cache, fades, loudness, the system's media controls.
 - `internal/app`: everything else, in one package around the `app` struct (`app.go`). Files are named for what they do; `ui_*.go` build views:
-  - Pages: `ui_pages.go` routes; `ui_discovery.go`, `ui_daily.go`, `ui_style_daily.go`, `ui_playlist.go`, `ui_album.go`, `ui_artist.go`, `ui_user.go`, `ui_mine.go`, `ui_search.go`, `ui_podcast.go`, `ui_radio.go`, `ui_recent.go`, `ui_cloud.go`, `ui_downloads.go`.
+  - Pages: `ui_pages.go` routes; `ui_discovery.go`, `ui_daily.go`, `ui_style_daily.go`, `ui_playlist.go`, `ui_album.go`, `ui_artist.go`, `ui_user.go`, `ui_mine.go`, `ui_search.go`, `ui_radio.go`, `ui_recent.go`, `ui_cloud.go`, `ui_downloads.go`.
   - Player: `ui_player.go` (the bar), `ui_nowplaying.go` and `ui_stage*.go` (Now Playing and its lyric styles), `fullscreen.go`, `ui_float.go` (desktop lyrics and the mini window).
   - Downloads: `downloads.go`, `downloads_more.go`, and their queue in `downloads_queue.go`: a `jobQueue` (`jobqueue.go`: one job at a time, failures kept to retry, saved across launches), with no window of its own.
   - Settings: `settings.go` (the stored choices) and `ui_settings.go`; `session.go` and `history.go` keep the queue and what was played. Write such files with `writeFileAtomic`.
@@ -75,7 +75,7 @@ The settings follow one design (decided 2026-11-28, revised the same day; mockup
 - Sliders (`settingSlider`) and the swatches of 主题色 stay: they are values that a menu can't hold. 主题色 is one row: our colours, then the desktop's, the cover's and the wheel (`accentSwatch`), the one chosen ringed.
 - A group has two rows or more: a lone row joins the group next to it.
 - Paths are a `k.menu` value of their last two names (`shortPath`); the whole path is in the row's tooltip.
-- Exceptions are the rich cards (`k.block`: account, about, support, feedback, backdrop and glass previews), which have their own layout.
+- Exceptions are the rich cards (`k.block`: account, about, support, feedback and the glass preview), which have their own layout.
 - Corners are 8, 14, 20 or 26 (`TestCornersKeepToFour`).
 
 ## AI control and the cloudy-dev MCP

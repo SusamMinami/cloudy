@@ -818,7 +818,7 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			if iconButton(c.Key("lyric-trans"), crisp(iconTranslate), toolGlyph, trans, "歌词翻译").Size(toolButton, toolButton).Clicked() {
 				a.toggleLyricTrans()
 			}
-			if !compact && tr != nil && tr.ProgramID == 0 && tr.ID > 0 {
+			if !compact && tr != nil && tr.ID > 0 {
 				add := iconButton(c.Key("add-to-playlist"), crisp(iconBarAdd), toolGlyph, muted, "添加到歌单").Size(toolButton, toolButton)
 				if add.Clicked() {
 					a.addToPlaylistMenu(add, tr)

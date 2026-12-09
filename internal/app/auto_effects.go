@@ -64,7 +64,7 @@ func (a *app) autoFollow() {
 		return
 	}
 	a.auto.song, a.auto.heard, a.auto.listen = tr.ID, nil, time.Time{}
-	if tr.ID <= 0 || tr.ProgramID != 0 {
+	if tr.ID <= 0 {
 		a.autoChoose(nil, nil, tr)
 		return
 	}

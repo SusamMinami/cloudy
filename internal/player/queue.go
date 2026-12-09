@@ -206,7 +206,7 @@ func (p *Player) Clear() {
 // and a queue kept from an earlier run says what was so then.
 func (p *Player) SetPrivileges(by map[int64]netease.Privilege) {
 	set := func(t *netease.Track) {
-		if pr, ok := by[t.ID]; ok && t.ID > 0 && t.ProgramID == 0 {
+		if pr, ok := by[t.ID]; ok && t.ID > 0 {
 			t.Privilege = &pr
 		}
 	}

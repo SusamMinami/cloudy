@@ -430,7 +430,7 @@ func (a *app) downloadTracks() []netease.Track {
 	tracks := make([]netease.Track, 0, len(a.dl.items))
 	for _, it := range a.dl.items {
 		tr := it.Track
-		tr.LocalPath, tr.Privilege, tr.Fee, tr.ProgramID, tr.Reason = it.Path, nil, 0, 0, ""
+		tr.LocalPath, tr.Privilege, tr.Fee, tr.Reason = it.Path, nil, 0, ""
 		tracks = append(tracks, tr)
 	}
 	a.dl.tracks, a.dl.tracksRev = tracks, a.dl.rev
@@ -511,7 +511,7 @@ func (a *app) downloaded(id int64) bool {
 
 // startDownload adds a song to what is downloaded, or says why it cannot.
 func (a *app) startDownload(tr netease.Track) {
-	if tr.LocalPath != "" || tr.ProgramID != 0 {
+	if tr.LocalPath != "" {
 		return
 	}
 	if !tr.Playable() {

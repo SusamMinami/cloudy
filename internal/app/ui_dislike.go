@@ -12,7 +12,7 @@ import (
 // dislikeKind is what not liking tr tells NetEase, if anything: the
 // personal FM playing it, or the day's recommendation it is one of.
 func (a *app) dislikeKind(tr *netease.Track) (label string, do func()) {
-	if a.profile == nil || tr == nil || tr.ProgramID != 0 || tr.ID <= 0 {
+	if a.profile == nil || tr == nil || tr.ID <= 0 {
 		return "", nil
 	}
 	if cur := a.pl.Current(); cur != nil && cur.ID == tr.ID && strings.HasPrefix(a.pl.Radio(), "fm:") {

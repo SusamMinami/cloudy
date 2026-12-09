@@ -129,8 +129,7 @@ func TestTogetherInTheSongMenu(t *testing.T) {
 	}
 }
 
-// Only NetEase's songs go to a room: not a file of the listener's own, nor
-// a podcast's episode.
+// Only NetEase's songs go to a room: not a file of the listener's own.
 func TestShareable(t *testing.T) {
 	for _, c := range []struct {
 		tr   netease.Track
@@ -139,7 +138,6 @@ func TestShareable(t *testing.T) {
 		{netease.Track{ID: 7}, true},
 		{netease.Track{ID: 7, LocalPath: `C:\a.flac`}, true},
 		{netease.Track{ID: -3, LocalPath: `C:\b.flac`}, false},
-		{netease.Track{ID: 8, ProgramID: 9}, false},
 	} {
 		if got := shareable(&c.tr); got != c.want {
 			t.Errorf("shareable(%+v) = %v, want %v", c.tr, got, c.want)

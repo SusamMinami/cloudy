@@ -33,7 +33,7 @@ type API interface {
 }
 
 // Local is what plays here, of what can be shared: NetEase songs, not
-// local files, private cloud songs or podcasts.
+// local files or private cloud songs.
 type Local struct {
 	Song     int64 // 0 when what plays cannot be shared, or nothing does
 	Playing  bool

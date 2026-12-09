@@ -320,12 +320,12 @@ func (a *app) addTo(pid int64, tr *netease.Track) {
 }
 
 // addableSongs are those of tracks a playlist can hold, once each: songs
-// of NetEase, not episodes or files of the computer.
+// of NetEase, not files of the computer.
 func addableSongs(tracks []netease.Track) []int64 {
 	var ids []int64
 	seen := map[int64]bool{}
 	for _, t := range tracks {
-		if t.ID > 0 && t.ProgramID == 0 && !seen[t.ID] {
+		if t.ID > 0 && !seen[t.ID] {
 			seen[t.ID] = true
 			ids = append(ids, t.ID)
 		}

@@ -1,7 +1,6 @@
 package app
 
 import (
-	"math"
 	"runtime"
 	"time"
 
@@ -114,14 +113,6 @@ func switchKnob(r ui.Rect, in, pos, stretch float32) ui.Rect {
 // thumbHeight is how tall the cards' pictures are.
 const thumbHeight = 58
 
-// sceneThumb is the picture of a backdrop on its card: painted once for
-// a cover's color, by the scene's own shaders, into a small canvas.
-type sceneThumb struct {
-	canvas *ui.Canvas
-	tint   ui.Color
-	done   bool
-}
-
 // thumbTint is the color the cards' pictures are painted in: that of
 // the cover Now Playing last showed, or the accent before any.
 func (a *app) thumbTint() ui.Color {
@@ -129,84 +120,6 @@ func (a *app) thumbTint() ui.Color {
 		return t
 	}
 	return a.pal.accent
-}
-
-// sceneThumbnail is the picture of the backdrop of id on its card, the
-// still one for still.
-func (a *app) sceneThumbnail(c *ui.Context, id string, still bool) {
-	key := "scene-" + id
-	if still {
-		key = "still"
-	}
-	sv := &a.settingsView
-	if sv.thumbs == nil {
-		sv.thumbs = map[string]*sceneThumb{}
-	}
-	th := sv.thumbs[key]
-	if th == nil {
-		th = &sceneThumb{}
-		sv.thumbs[key] = th
-	}
-	tint := a.settings.tintOf(id, a.thumbTint())
-	box := ui.Box(c.Key(key)).Height(thumbHeight).Radius(8).Background(white.Alpha(0.06))
-	box.Draw(func(p *ui.Painter, r ui.Rect) {
-		const w, h = 176, 96
-		if th.canvas == nil {
-			th.canvas = ui.NewCanvas(w, h)
-		}
-		if th.done && th.tint == tint {
-			return
-		}
-		th.canvas.Draw(p, func(cp *ui.Painter) {
-			b := ui.Rect{W: w, H: h}
-			if still {
-				drawBackdrop(cp, b, nil, tint)
-				return
-			}
-			// A moment of it with the music loud enough to show.
-			drawScene(cp, b, id, tint, 6.4, 0.4)
-			drawSceneOver(cp, b, id, tint, 6.4, 0.4, 1, nil, nil)
-		})
-		th.done, th.tint = true, tint
-		// The canvas shows from the next frame on.
-		p.AnimationFrame()
-	})
-	if th.done {
-		box.Children(func() {
-			ui.Image(c, th.canvas.Bitmap()).Absolute().Top(0).Left(0).Right(0).Bottom(0).Fit(ui.Cover).Radius(8)
-		})
-	}
-}
-
-// backdropCards choose Now Playing's backdrop: the still one, or a
-// scene of the living one.
-func (a *app) backdropCards(c *ui.Context) {
-	s := &a.settings
-	labels := []string{"静态"}
-	chosen := 0
-	for i, sc := range backdropScenes {
-		labels = append(labels, sc.label)
-		if s.Fog && backdropSceneOf(s.FogStyle) == &backdropScenes[i] {
-			chosen = i + 1
-		}
-	}
-	picked, ok := a.choiceCards(c, "backdrop-cards", "播放页背景", labels, chosen, 5, func(i int) {
-		if i == 0 {
-			a.sceneThumbnail(c, "", true)
-			return
-		}
-		a.sceneThumbnail(c, backdropScenes[i-1].id, false)
-	})
-	if !ok {
-		return
-	}
-	s.Fog = picked > 0
-	if picked > 0 {
-		s.FogStyle = backdropScenes[picked-1].id
-		// One of the effects that cost power, turned on, leaves the saver.
-		a.leavePowerSaver()
-	}
-	a.changed()
 }
 
 func (a *app) settingsNowPlayingPage(k *settingsKit) {
@@ -225,26 +138,6 @@ func (a *app) settingsNowPlayingPage(k *settingsKit) {
 			a.nowPlayingPreview(c, false)
 		}
 	}
-	k.group("背景", func() {
-		k.block("背景 动态背景 静态 烟雾 光斑 极光 星空 深海 波纹 月夜 丝绸 隐现 像素 封面色", func() { a.backdropCards(c) })
-		// Of the scene chosen alone: each keeps its own answer.
-		scene := backdropSceneOf(s.FogStyle)
-		_, own := sceneTints[scene.id]
-		k.sub("颜色跟随封面", "关闭时"+scene.label+"用自己的颜色；打开后用当前歌曲封面的颜色。每种背景各记各的", s.Fog && own, func() {
-			on := s.SceneCover[scene.id]
-			k.toggle("scene-cover-"+scene.id, scene.label+"颜色跟随封面", &on, false, func() {
-				if s.SceneCover == nil {
-					s.SceneCover = map[string]bool{}
-				}
-				if on {
-					s.SceneCover[scene.id] = true
-				} else {
-					delete(s.SceneCover, scene.id)
-				}
-			})
-		})
-		a.latentSettings(k, s.Fog && scene.latent)
-	})
 	k.group("效果", func() {
 		k.row("微光", "当前歌词、进度条与音量带一层柔光", func() {
 			effect("np-light", "播放页微光", &s.NpLight)
@@ -759,25 +652,8 @@ type npPreview struct {
 }
 
 type previewBackdrop struct {
-	style       string
-	tint        ui.Color
-	fog, moving bool
-	tune        latentTune // 隐现 as set out, which it shows as it changes
-}
-
-// previewDrops are drops as music lets them fall, one after another,
-// for a picture that moves, at drift seconds.
-func previewDrops(drift float32) []float32 {
-	const every = 3.4
-	out := make([]float32, 4*sceneDrops)
-	for i := range 4 {
-		phase := float32(i) * every / 4
-		n := float32(math.Floor(float64((drift - phase) / every)))
-		x := 0.12 + 0.76*float32(math.Mod(float64(0.37*float32(i)+0.618*n+0.2), 1))
-		y := 0.1 + 0.8*float32(math.Mod(float64(0.29*float32(i)+0.414*n+0.5), 1))
-		out[4*i], out[4*i+1], out[4*i+2], out[4*i+3] = x, y, n*every+phase, 0.9
-	}
-	return out
+	tint   ui.Color
+	moving bool
 }
 
 // nowPlayingPreview shows Now Playing in small: what the settings under
@@ -785,19 +661,7 @@ func previewDrops(drift float32) []float32 {
 func (a *app) nowPlayingPreview(c *ui.Context, pinned bool) {
 	s := &a.settings
 	pv := &a.settingsView.preview
-	still := c.Preferences().ReduceMotion
-	cover := a.thumbTint()
-	style := s.FogStyle
-	scene := backdropSceneOf(style)
-	tint := cover
-	if s.Fog {
-		tint = s.tintOf(scene.id, cover)
-	}
-	fog := s.Fog
-	backdrop := previewBackdrop{style: style, tint: tint, fog: fog, moving: fog && !still}
-	if scene.latent {
-		backdrop.tune = s.latentTune()
-	}
+	backdrop := previewBackdrop{tint: a.thumbTint()}
 	box := ui.Box(c.Key("np-preview")).Height(previewHeight).Radius(20).Background(white.Alpha(0.06)).Label("播放页预览")
 	if !pinned {
 		box.Margin(18, 0, 0, 0)
@@ -814,39 +678,11 @@ func (a *app) nowPlayingPreview(c *ui.Context, pinned bool) {
 			pv.canvas, pv.w, pv.h = ui.NewCanvas(w, h), w, h
 			pv.at = time.Time{}
 		}
-		now := p.Now()
-		if pv.start.IsZero() {
-			pv.start = now
-		}
-		drift := float32(now.Sub(pv.start).Seconds())
-		if still {
-			drift = 6.4
-		}
-		if pv.at.IsZero() || backdrop != pv.shown || backdrop.moving && now.Sub(pv.at) >= backdropFrame-2*time.Millisecond {
-			pv.at, pv.shown = now, backdrop
+		if pv.at.IsZero() || backdrop != pv.shown {
+			pv.at, pv.shown = p.Now(), backdrop
 			pv.canvas.Draw(p, func(cp *ui.Painter) {
-				b := ui.Rect{W: float32(w), H: float32(h)}
-				if !fog {
-					drawBackdrop(cp, b, nil, tint)
-					return
-				}
-				if scene.latent {
-					drawLatent(cp, b, tint, latentPicture(drift, 0.3, backdrop.tune))
-					return
-				}
-				var drops, leaves []float32
-				if scene.drops {
-					drops = previewDrops(drift)
-				}
-				if scene.over != nil {
-					leaves = demoLeaves(drift)
-				}
-				drawSceneDrops(cp, b, style, tint, drift, 0.3, drops, leaves, nil)
-				drawSceneOver(cp, b, style, tint, drift, 0.3, 1, drops, leaves)
+				drawBackdrop(cp, ui.Rect{W: float32(w), H: float32(h)}, nil, backdrop.tint)
 			})
-		}
-		if backdrop.moving {
-			p.After(backdropFrame)
 		}
 	})
 	glow := float32(0)
@@ -863,7 +699,7 @@ func (a *app) nowPlayingPreview(c *ui.Context, pinned bool) {
 		}
 		ui.Row(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Padding(0, 36).Gap(32).AlignItems(ui.Center).Children(func() {
 			ui.Column(c).Width(132).Shrink(0).Gap(10).Children(func() {
-				ui.Box(c).Size(104, 104).Radius(14).Background(cover.Mix(white, 0.3)).Center().
+				ui.Box(c).Size(104, 104).Radius(14).Background(backdrop.tint.Mix(white, 0.3)).Center().
 					Shadow(0, 10, 24, 0, ui.RGBA(0, 0, 0, 0.35)).Children(func() {
 					ui.Icon(c, iconSparkles).Size(30, 30).TextColor(white.Alpha(0.85))
 				})
@@ -913,56 +749,6 @@ func (a *app) nowPlayingPreview(c *ui.Context, pinned bool) {
 				}
 			})
 		})
-	})
-}
-
-// latentSettings set 隐现 out, under its card while it is the backdrop
-// (on): a switch to set it out by hand, and turned on, what it sets, each
-// slider at its middle Folia's own. Turned off, it is as Folia sets it,
-// and keeps what was set for when it is turned on again.
-func (a *app) latentSettings(k *settingsKit, on bool) {
-	c, s := k.c, &a.settings
-	if s.Latent == nil {
-		d := defaultLatentTune()
-		s.Latent = &d
-	}
-	t := s.Latent
-	k.sub("自定义隐现", "打开后可以调隐现的图层、像素、流速和网格；关闭时用默认的样子，调过的值会留着", on, func() {
-		k.toggle("latent-tuned", "自定义隐现", &s.LatentTuned, false, nil)
-	})
-	shown := on && s.LatentTuned
-	grain, mesh := t.Layers != 2, t.Layers != 1
-	const mid = "。滑块在中间（50%）是默认值"
-	// A layer not shown keeps its rows, dimmed.
-	slider := func(key, label, desc string, v *float64, lit bool) {
-		k.sub(label, desc+mid, shown, func() { a.settingSlider(c.Key("latent-"+key), label, v, lit, k.ink) })
-	}
-	k.sub("图层", "叠加是像素光带以柔光叠在流动的网格上；也可以只看其中一层", shown, func() {
-		if k.pick("latent-layers", "图层", &t.Layers, "叠加", "只像素", "只网格") {
-			a.changed()
-		}
-	})
-	slider("over", "底色遮罩", "盖在最上面的一层底色，越大画面越暗、歌词越清楚", &t.Over, true)
-	slider("px", "像素大小", "每个像素方格的大小", &t.Px, grain)
-	slider("opacity", "像素浓度", "像素光带有多浓", &t.Opacity, grain)
-	k.sub("像素随低音变小", "Folia 的做法：低音越重像素越小，鼓点时整片像素会跟着跳动", shown, func() {
-		k.toggle("latent-bass-px", "像素随低音变小", &t.BassPx, !grain, nil)
-	})
-	k.sub("对齐整像素", "像素方格对齐屏幕的像素，缩放 125%、150% 时不出现一宽一窄的条纹", shown, func() {
-		snap := !t.Loose
-		k.toggle("latent-snap", "对齐整像素", &snap, !grain, func() { t.Loose = !snap })
-	})
-	slider("grain-speed", "光带流速", "安静时像素光带流动的速度", &t.GrainSpeed, grain)
-	slider("grain-beat", "光带随乐加速", "鼓点时像素光带最快流多快", &t.GrainBeat, grain)
-	slider("mesh-speed", "网格流速", "安静时网格颜色流动的速度", &t.MeshSpeed, mesh)
-	slider("mesh-beat", "网格随乐加速", "鼓点时网格颜色最快流多快", &t.MeshBeat, mesh)
-	slider("distortion", "扭曲", "网格颜色被拉扯、弯曲的程度", &t.Distortion, mesh)
-	slider("swirl", "旋涡", "网格绕中心旋转的程度", &t.Swirl, mesh)
-	k.sub("恢复默认", "隐现的参数都回到默认值", shown, func() {
-		if k.button("latent-reset", "恢复", nil, *t == defaultLatentTune(), false).Clicked() {
-			*t = defaultLatentTune()
-			a.changed()
-		}
 	})
 }
 

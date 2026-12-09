@@ -20,13 +20,13 @@ import (
 // trackKey is a song's identity in a list: a file NetEase knows nothing
 // of by its path.
 type trackKey struct {
-	id, program int64
-	path        string
+	id   int64
+	path string
 }
 
 func keyOfTrack(tr *netease.Track) trackKey {
-	k := trackKey{id: tr.ID, program: tr.ProgramID}
-	if tr.ID == 0 && tr.ProgramID == 0 {
+	k := trackKey{id: tr.ID}
+	if tr.ID == 0 {
 		k.path = tr.LocalPath
 	}
 	return k

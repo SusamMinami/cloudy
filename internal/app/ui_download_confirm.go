@@ -44,7 +44,7 @@ func (a *app) confirmDownload(chosen []netease.Track, album string) {
 			d.have++
 		case a.downloadPending(tr.ID):
 			d.pending++
-		case tr.ProgramID != 0 || !tr.Playable():
+		case !tr.Playable():
 			d.locked++
 		default:
 			d.fresh = append(d.fresh, tr)

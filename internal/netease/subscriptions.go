@@ -6,12 +6,6 @@ import (
 	"strconv"
 )
 
-// SubscribePodcast subscribes the listener to a podcast, or unsubscribes
-// them.
-func SubscribePodcast(id int64, subscribe bool) error {
-	return subscription("djradio", subscribe, map[string]any{"id": strconv.FormatInt(id, 10)})
-}
-
 // FollowArtist follows an artist for the listener, or unfollows them.
 // Through the web API: as the desktop client, through eapi, following is
 // refused with -460, 检测到您的网络环境存在风险, though unfollowing is not.
@@ -61,27 +55,8 @@ func FollowedArtists() ([]ArtistProfile, error) {
 	}
 }
 
-// SubscribedPodcasts returns the podcasts the listener subscribes to, those
-// subscribed to last first.
-func SubscribedPodcasts() ([]Podcast, error) {
-	var out []Podcast
-	for offset := 0; ; offset += subPage {
-		var res struct {
-			Podcasts []Podcast `json:"djRadios"`
-			HasMore  bool      `json:"hasMore"`
-		}
-		if err := get("/api/djradio/get/subed", subQuery(offset), &res); err != nil {
-			return nil, err
-		}
-		out = append(out, res.Podcasts...)
-		if !res.HasMore || len(res.Podcasts) == 0 {
-			return out, nil
-		}
-	}
-}
-
-// subPage is how many artists or podcasts the listener follows NetEase
-// sends at a time.
+// subPage is how many artists the listener follows NetEase sends at a
+// time.
 const subPage = 100
 
 func subQuery(offset int) url.Values {
@@ -143,17 +118,4 @@ func SubscribePlaylist(id int64, subscribe bool) error {
 		return fmt.Errorf("netease: %s: code %d %s", path, res.Code, res.Message)
 	}
 	return nil
-}
-
-// CreatedPodcasts returns the podcasts user uid made, as their page lists
-// them.
-func CreatedPodcasts(uid int64) ([]Podcast, error) {
-	var res struct {
-		Podcasts []Podcast `json:"djRadios"`
-	}
-	q := url.Values{"userId": {strconv.FormatInt(uid, 10)}}
-	if err := get("/api/djradio/get/byuser", q, &res); err != nil {
-		return nil, err
-	}
-	return res.Podcasts, nil
 }

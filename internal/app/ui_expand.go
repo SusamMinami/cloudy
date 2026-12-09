@@ -273,7 +273,7 @@ func (a *app) lifted(e ui.Element) {
 // them.
 func pageLevel(r route) int {
 	switch r.page {
-	case pagePlaylist, pageArtist, pageAlbum, pageUser, pagePodcast, pageStyle, pageHistoryDaily:
+	case pagePlaylist, pageArtist, pageAlbum, pageUser, pageStyle, pageHistoryDaily:
 		return 1
 	}
 	return 0
@@ -483,7 +483,7 @@ func (a *app) landBack(c *ui.Context, e ui.Element, url string) {
 }
 
 // How long a cover takes, and how long it waits for a place to land: a page
-// without one, as a podcast's, leaves its cover where it is.
+// without one leaves its cover where it is.
 const (
 	coverFlightTime = 460 * time.Millisecond
 	coverFlightWait = 300 * time.Millisecond

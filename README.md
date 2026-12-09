@@ -14,7 +14,7 @@
 
 [下载](#下载) · [界面一览](#界面一览) · [功能](#功能) · [构建](#构建) · [更新日志](CHANGELOG.md)
 
-<img src="docs/media/demo-nowplaying.webp" width="860" alt="正在播放页：丝绸背景随封面变色，歌词逐字点亮">
+<img src="docs/media/demo-nowplaying.webp" width="860" alt="正在播放页：背景随封面变色，歌词逐字点亮">
 
 <sub><a href="https://github.com/nya-owo/cloudy/raw/main/docs/media/demo.mp4">下载 24 秒演示视频</a>（无声，7.5 MB）</sub>
 
@@ -32,9 +32,7 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 
 <img src="docs/media/cover-colors.jpg" alt="六首歌的播放页，背景各自取自封面">
 
-背景共有十种，静态、烟雾、丝绸和隐现跟着封面变色，其余默认用自己的配色，也可以打开「颜色跟随封面」。丝绸会被鼠标搅动，低音来时颜色微微起伏；波纹是夏日泳池，鼓点一响荡开一圈水纹；隐现是封面色的流光上浮着一层方格像素，鼓点来时流得更快。
-
-<img src="docs/media/backdrops.jpg" alt="九种播放页背景">
+背景是静态的：封面最浓的颜色铺底，封面本身虚化着淡淡透出来，一首歌画一次，只在换歌时才会变。
 
 ### 首页是一本可以翻页的台历
 
@@ -107,7 +105,7 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 - 深浅色切换时，新主题从按钮处以圆形扩散开
 - 主题色自选，也可跟随系统或封面
 - 侧栏可以排序、隐藏
-- 省电模式，一键关掉玻璃、微光和动态背景
+- 省电模式，一键关掉玻璃与微光
 
 </td>
 <td valign="top">
@@ -131,9 +129,8 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 
 - 扫码登录，登录态保存在系统凭据存储中
 - 每日推荐、推荐歌单、排行榜、我的歌单
-- 搜索单曲、歌手、专辑、歌单、用户与播客，输入时显示搜索建议
+- 搜索单曲、歌手、专辑、歌单与用户，输入时显示搜索建议
 - 歌手页、专辑页与用户页
-- 播客：浏览、收听、订阅
 - 退出后再打开，从上次的播放队列与进度继续
 - 听过的歌曲缓存在本机，再次播放无需等待
 - 浅色 / 深色 / 跟随系统

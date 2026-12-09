@@ -42,13 +42,6 @@ func (a *app) songActionsNext(tr *netease.Track, pid int64, withNext bool) [][]m
 	if withNext {
 		next = a.nextActions(song)
 	}
-	if tr.ProgramID != 0 {
-		groups := a.programActions(tr)
-		if first := a.withComments(next, song); len(first) > 0 {
-			groups = append([][]menuAction{first}, groups...)
-		}
-		return a.withCoverAction(groups, tr)
-	}
 	a.loadDownloads(false)
 	save := menuAction{label: "下载到本机", icon: iconDownload, do: func() { a.startDownload(song) }}
 	if tr.LocalPath != "" && a.inDownloads(tr.LocalPath) || tr.LocalPath == "" && a.downloaded(tr.ID) {
@@ -120,7 +113,7 @@ func (a *app) songActionsNext(tr *netease.Track, pid int64, withNext bool) [][]m
 // does not play again for one of them.
 func (a *app) nextActions(song netease.Track) []menuAction {
 	cur := a.pl.Current()
-	if cur == nil || cur.ID != song.ID || cur.LocalPath != song.LocalPath || cur.ProgramID != song.ProgramID {
+	if cur == nil || cur.ID != song.ID || cur.LocalPath != song.LocalPath {
 		return []menuAction{{label: "下一首播放", icon: iconNext, do: func() { a.playNext([]netease.Track{song}) }}}
 	}
 	if a.together.in {
@@ -171,18 +164,6 @@ func (a *app) playNext(tracks []netease.Track) {
 		a.toast = fmt.Sprintf("已安排 %d 首在下一首播放", n)
 	}
 	a.redraw()
-}
-
-// programActions lists what can be done with an episode: copying its title
-// or the link to its page, or opening its podcast's.
-func (a *app) programActions(tr *netease.Track) [][]menuAction {
-	return [][]menuAction{
-		{
-			{label: "复制节目名", icon: iconCopy, do: func() { copyText(tr.Name) }},
-			{label: "复制链接", icon: iconLink, do: func() { copyText(tr.URL()) }},
-		},
-		{{label: "查看播客", icon: iconPodcast, do: func() { a.openPage(route{page: pagePodcast, id: tr.PodcastID}) }}},
-	}
 }
 
 // songHead heads the menu of tr with what it is about.
@@ -237,7 +218,7 @@ func (a *app) compactPlayerActions(tr *netease.Track) []menuAction {
 		{label: "迷你窗口", icon: iconMiniWin, do: a.showMini},
 	}
 	// Signed in, the song actions already have the playlist submenu.
-	if a.profile == nil && tr.ProgramID == 0 && tr.ID > 0 {
+	if a.profile == nil && tr.ID > 0 {
 		actions = append(actions, menuAction{label: "添加到歌单", icon: iconListPlus, do: func() {
 			a.toast = "登录后才能添加到歌单"
 			a.openLogin()

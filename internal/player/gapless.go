@@ -237,14 +237,14 @@ var MoreWords func(t netease.Track) []lyrics.Line
 // wantsMoreWords reports whether lines of t are timed only by line, their
 // words running at one pace, and so worth looking for elsewhere.
 func wantsMoreWords(t netease.Track, lines []lyrics.Line) bool {
-	return MoreWords != nil && t.ID > 0 && t.ProgramID == 0 && len(lines) > 0 && !lyrics.IsPlain(lines) && !anyTimed(lines) && len(ownLyrics(t)) == 0
+	return MoreWords != nil && t.ID > 0 && len(lines) > 0 && !lyrics.IsPlain(lines) && !anyTimed(lines) && len(ownLyrics(t)) == 0
 }
 
 // wantsFoundLyrics reports whether t, a song of the listener's cloud drive
 // with no lyrics on NetEase, neither in the catalog nor in the drive, is
 // worth looking for elsewhere by its name, artists and length.
 func wantsFoundLyrics(t netease.Track, lines []lyrics.Line) bool {
-	return MoreWords != nil && t.ID > 0 && t.ProgramID == 0 && len(lines) == 0 && t.Privilege != nil && t.Privilege.Cs
+	return MoreWords != nil && t.ID > 0 && len(lines) == 0 && t.Privilege != nil && t.Privilege.Cs
 }
 
 func anyTimed(lines []lyrics.Line) bool {
@@ -343,12 +343,9 @@ func (p *Player) nearEnd(left time.Duration) {
 		p.startPreload(at)
 	}
 	d := p.crossfade()
-	// Episodes play on as they are. A fade takes at most a quarter of
-	// either song, so a short interlude is not half fading; one cut that
-	// short is no fade at all, and the songs change as they would.
-	if p.track.ProgramID != 0 || next.ProgramID != 0 {
-		return
-	}
+	// A fade takes at most a quarter of either song, so a short
+	// interlude is not half fading; one cut that short is no fade at all,
+	// and the songs change as they would.
 	if d = fadeRoom(d, p.Duration(), next.Length()); d <= 0 {
 		return
 	}
@@ -495,7 +492,7 @@ const skipFade = 800 * time.Millisecond
 // the song playing out under it: both songs, one playing, songs set to go
 // into each other.
 func (p *Player) skipFades(at int) bool {
-	if p.out == nil || !p.playing || !p.out.Playing() || p.track == nil || p.track.ProgramID != 0 {
+	if p.out == nil || !p.playing || !p.out.Playing() || p.track == nil {
 		return false
 	}
 	if p.crossfade() <= 0 {
@@ -505,7 +502,7 @@ func (p *Player) skipFades(at int) bool {
 		return false
 	}
 	next := p.queue[p.order[at]]
-	return next.ProgramID == 0 && next.ID != p.track.ID
+	return next.ID != p.track.ID
 }
 
 // leave takes the track playing from the player as a tail, playing on as

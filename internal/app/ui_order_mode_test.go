@@ -104,7 +104,6 @@ func TestMenusHaveIconsOrNone(t *testing.T) {
 	check("saved playlist", a.playlistDetailsMenu(saved))
 	check("albums", a.albumSortMenu())
 	check("song", a.songActions(song, 10))
-	check("episode", a.songActions(&netease.Track{ID: 1, ProgramID: 2, Name: "集"}, 0))
 	check("file", a.downloadedSongActions(&netease.Track{Name: "歌", LocalPath: "x.mp3"}))
 	for _, it := range sideItems {
 		check("sidebar "+it.label, a.sideMenu(it.label))

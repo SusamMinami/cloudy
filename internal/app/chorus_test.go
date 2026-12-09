@@ -15,8 +15,8 @@ import (
 	"netease-music-mygo/internal/netease"
 )
 
-// The chorus is asked of NetEase once a song, and none for programs or
-// local songs (#94).
+// The chorus is asked of NetEase once a song, and none for local songs
+// (#94).
 func TestChorusAskedOnce(t *testing.T) {
 	asked := make(chan int64, 4)
 	a := newTestApp()
@@ -43,12 +43,12 @@ func TestChorusAskedOnce(t *testing.T) {
 		t.Error("asked twice")
 	case <-time.After(50 * time.Millisecond):
 	}
-	for _, tr := range []*netease.Track{{ID: -3}, {ID: 9, ProgramID: 4}, nil} {
+	for _, tr := range []*netease.Track{{ID: -3}, nil} {
 		a.chorusOf(tr)
 	}
 	select {
 	case id := <-asked:
-		t.Errorf("asked of %d, a program or local song", id)
+		t.Errorf("asked of %d, a local song", id)
 	case <-time.After(50 * time.Millisecond):
 	}
 }

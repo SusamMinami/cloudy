@@ -370,7 +370,7 @@ func (a *app) takeOutOfQueue(now time.Time, rowH float32, look queueLook, coverS
 	for _, gone := range a.queueTakeOut {
 		order, _ := pl.PlayOrder()
 		q := pl.Queue()
-		at := slices.IndexFunc(order, func(i int) bool { return q[i].ID == gone.ID && q[i].ProgramID == gone.ProgramID })
+		at := slices.IndexFunc(order, func(i int) bool { return q[i].ID == gone.ID })
 		if at < 0 || !pl.RemoveAt(at) {
 			continue
 		}
@@ -394,7 +394,7 @@ func (a *app) settleQueueTakeOut() {
 	for _, gone := range a.queueTakeOut {
 		order, _ := pl.PlayOrder()
 		q := pl.Queue()
-		if at := slices.IndexFunc(order, func(i int) bool { return q[i].ID == gone.ID && q[i].ProgramID == gone.ProgramID }); at >= 0 {
+		if at := slices.IndexFunc(order, func(i int) bool { return q[i].ID == gone.ID }); at >= 0 {
 			pl.RemoveAt(at)
 		}
 	}

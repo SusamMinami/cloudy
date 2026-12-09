@@ -124,7 +124,7 @@ func (a *app) searchField(c *ui.Context) {
 		submit := searchButton(c.Key("submit"), p.muted, strings.TrimSpace(a.query) != "")
 		cb := ui.ComboboxBase(c.Key("search"), &a.query)
 		in := cb.Input.Bind(&a.searchBox).Grow(1).MinWidth(0).
-			Placeholder("搜索歌曲、歌手、播客").FontSize(13).Label("搜索")
+			Placeholder("搜索歌曲、歌手").FontSize(13).Label("搜索")
 		q := strings.TrimSpace(a.query)
 		s := &a.suggestions
 		if in.Focused() && cb.Open() && q != "" {

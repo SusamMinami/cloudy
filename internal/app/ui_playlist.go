@@ -369,10 +369,6 @@ func (a *app) pageArt() string {
 		if d := a.albums[id]; d != nil && d.album != nil {
 			return d.album.PicURL
 		}
-	case pagePodcast:
-		if d := a.podcasts[id]; d != nil && d.podcast != nil {
-			return d.podcast.PicURL
-		}
 	case pageArtist:
 		if d := a.artists[id]; d != nil && d.profile != nil {
 			if d.profile.Avatar != "" {
@@ -489,7 +485,7 @@ func (a *app) queueShown(tracks []netease.Track, i int) ([]netease.Track, int) {
 
 // sameSong reports whether x and y are one song: of NetEase, or a file.
 func sameSong(x, y *netease.Track) bool {
-	return x.ID == y.ID && x.ProgramID == y.ProgramID && x.LocalPath == y.LocalPath
+	return x.ID == y.ID && x.LocalPath == y.LocalPath
 }
 
 // playList plays tracks from the first that can, shuffled or not.

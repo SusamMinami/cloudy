@@ -81,7 +81,7 @@ func (a *app) setLibrary(items []download.Item) {
 	tracks := make([]netease.Track, 0, len(items))
 	for _, it := range items {
 		tr := it.Track
-		tr.LocalPath, tr.Privilege, tr.Fee, tr.ProgramID, tr.Reason = it.Path, nil, 0, 0, ""
+		tr.LocalPath, tr.Privilege, tr.Fee, tr.Reason = it.Path, nil, 0, ""
 		tracks = append(tracks, tr)
 	}
 	a.lib.tracks = tracks

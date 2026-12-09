@@ -471,6 +471,11 @@ func dominantColor(img image.Image) ui.Color {
 	return ui.RGB(uint8(sum[best][0]/w*255), uint8(sum[best][1]/w*255), uint8(sum[best][2]/w*255))
 }
 
+// luminance is how bright the color c is, from 0 to 1.
+func luminance(c ui.Color) float64 {
+	return (0.2126*float64(c.R) + 0.7152*float64(c.G) + 0.0722*float64(c.B)) / 255
+}
+
 func hsv(r, g, b float64) (h, s, v float64) {
 	mx, mn := math.Max(r, math.Max(g, b)), math.Min(r, math.Min(g, b))
 	v = mx

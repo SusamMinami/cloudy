@@ -53,9 +53,6 @@ type Player struct {
 	// going on; SongStopped, if set, hears that it did.
 	StopAfterSong bool
 	SongStopped   func()
-	// PodcastSpeed is how fast episodes play, their pitch kept: 0 or 1 as
-	// recorded. Songs play as they are.
-	PodcastSpeed float64
 
 	// Listened, if set, hears how long a track was listened to, once the
 	// listener moves on from it or it plays to its end.
@@ -822,7 +819,7 @@ func (p *Player) startGain(gen int, t netease.Track, info *netease.Stream, s str
 	if info != nil && info.Path != "" {
 		fileKey = loudKey(t, info.Path)
 	}
-	idKey := loudKey(netease.Track{ID: t.ID, ProgramID: t.ProgramID}, "")
+	idKey := loudKey(netease.Track{ID: t.ID}, "")
 	p.loud, p.loudKnown = loudness{}, false
 	if l, ok := streamLoudness(info); ok {
 		// Kept by the song's id too, for its file once downloaded.
@@ -1133,8 +1130,6 @@ func (p *Player) opened(gen int, t netease.Track, info *netease.Stream, s stream
 		case unplayable(err) && !errors.Is(err, netease.ErrUnavailable):
 			p.err = "获取不到这首歌的播放地址"
 		case !errors.Is(err, netease.ErrUnavailable):
-		case t.ProgramID != 0:
-			p.err = "这期节目需要购买才能收听"
 		case errors.Is(err, netease.ErrNoCopyright):
 			p.err = "这首歌暂无版权"
 		default:
@@ -1158,7 +1153,7 @@ func (p *Player) opened(gen int, t netease.Track, info *netease.Stream, s stream
 	checked := &checkedStream{stream: s}
 	p.stream, p.info = checked, info
 	p.gain = p.startGain(gen, t, info, s)
-	p.stretcher = newStretch(checked, p.speedOf(&t))
+	p.stretcher = newStretch(checked, 1)
 	p.curSpeed = p.stretcher.speed
 	shaped := newShaper(p.stretcher, &p.fx, &p.fxGlide)
 	dk := newDeck(shaped)
@@ -1267,7 +1262,7 @@ func (p *Player) openContext(ctx context.Context, t netease.Track, level string)
 	if t.LocalPath != "" {
 		return openLocal(t.LocalPath, t.Duration)
 	}
-	if p.LocalFile != nil && t.ID > 0 && t.ProgramID == 0 {
+	if p.LocalFile != nil && t.ID > 0 {
 		// Downloaded: from its file, whatever page it was started from. A
 		// file that fails to open plays from the network instead.
 		if path := p.LocalFile(t); path != "" {

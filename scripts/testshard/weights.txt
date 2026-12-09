@@ -78,7 +78,6 @@ TestPrivateCoverPlayInteraction 2.0
 TestExitHeartMode 2.0
 TestQueueAddPlaylistAndClear 2.0
 TestPrivateStickerPickerCachesThumbnails 1.9
-TestPlayEpisode 1.9
 TestNowPlayingReleasesBackdrop 1.9
 TestWallPlaysTheCoverClicked 1.7
 TestLoginDialogCookieFace 1.7
@@ -91,7 +90,6 @@ TestSpaceAfterOpeningNowPlaying 1.6
 TestCoverDownloadMenus 1.5
 TestCoverStaysAsPageLoads 1.5
 TestPlaylistBatchInlineDownload 1.5
-TestEpisodeComments 1.4
 TestMinePageNarrows 1.3
 TestSettingsRowOpensAsAWhole 1.3
 TestAccountMenuMorphs 1.3

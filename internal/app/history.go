@@ -41,13 +41,13 @@ var historyPath = func() (string, error) {
 	return filepath.Join(dir, "history.json"), nil
 }
 
-// historyKey tells songs apart: by NetEase's id, an episode by its
-// program's, and a song only on this computer by its file.
+// historyKey tells songs apart: by NetEase's id, and a song only on this
+// computer by its file.
 func historyKey(t *netease.Track) string {
-	if t.ID == 0 && t.ProgramID == 0 {
+	if t.ID == 0 {
 		return "file:" + t.LocalPath
 	}
-	return strconv.FormatInt(t.ID, 10) + "/" + strconv.FormatInt(t.ProgramID, 10)
+	return strconv.FormatInt(t.ID, 10)
 }
 
 // addPlayed puts t at the head of played, taking it out from further down,

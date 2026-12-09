@@ -185,7 +185,7 @@ func (a *app) albumDownloadState(al *netease.AlbumProfile) int {
 	may, have, pending := 0, 0, 0
 	for i := range al.Songs {
 		tr := &al.Songs[i]
-		if tr.ProgramID != 0 || !tr.Playable() {
+		if !tr.Playable() {
 			continue
 		}
 		may++

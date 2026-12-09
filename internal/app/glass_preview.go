@@ -82,7 +82,7 @@ func (a *app) glassPreview(c *ui.Context) {
 	dark := a.pal.dark
 	still := c.Preferences().ReduceMotion || s.PowerSaver
 	bg := glassBackdropOf(glassBackdropIndex(s.GlassPreviewBg), a.thumbTint(), dark)
-	shown := previewBackdrop{style: bg.label, tint: bg.mid, fog: dark, moving: !still}
+	shown := previewBackdrop{tint: bg.mid, moving: !still}
 	box := ui.Box(c.Key("glass-preview")).Height(196).Radius(20).Margin(12, 20, 8, 20).Background(white.Alpha(0.06)).Label("玻璃预览")
 	box.Draw(func(p *ui.Painter, r ui.Rect) {
 		w, h := int(r.W), int(r.H)

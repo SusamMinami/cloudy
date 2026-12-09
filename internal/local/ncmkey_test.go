@@ -26,7 +26,6 @@ func TestNeteaseKeyID(t *testing.T) {
 	for comment, want := range map[string]int64{
 		sealNeteaseKey(`music:{"musicId":186001,"musicName":"晴天","format":"flac"}`): 186001,
 		sealNeteaseKey(`music:{"musicId":"1974443814"}`):                            1974443814,
-		sealNeteaseKey(`dj:{"programId":1,"mainMusic":{"id":2087654321}}`):          2087654321,
 		"before " + sealNeteaseKey(`music:{"musicId":5}`) + "\x00after":             5,
 		"163 key(Don't modify):not base64!":                                         0,
 		"a comment of the listener's":                                               0,

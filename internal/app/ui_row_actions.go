@@ -68,7 +68,7 @@ func (a *app) rowActs(c *ui.Context, row ui.Element, tr *netease.Track, pid int6
 		return b
 	}
 	acts.Children(func() {
-		netEase := tr.ID > 0 && tr.ProgramID == 0
+		netEase := tr.ID > 0
 		if netEase {
 			if a.downloadedSong(tr) {
 				done := menu(iconButton(c.Key("downloaded"), iconRowDownloaded, rowActsSize, p.accent.Alpha(0.85), "已下载"))

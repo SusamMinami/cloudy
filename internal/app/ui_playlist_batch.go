@@ -67,7 +67,7 @@ func (a *app) downloadAll(tracks []netease.Track) {
 			have++
 			continue
 		}
-		if tr.ProgramID != 0 || !tr.Playable() || a.downloadPending(tr.ID) {
+		if !tr.Playable() || a.downloadPending(tr.ID) {
 			skipped++
 			continue
 		}
@@ -118,7 +118,7 @@ func (a *app) setLikedAll(tracks []netease.Track, like bool) {
 	edits := map[int64]*likeEdit{}
 	var ids []int64
 	for _, tr := range tracks {
-		if tr.ProgramID != 0 || tr.ID <= 0 || seen[tr.ID] || a.liked[tr.ID] == like {
+		if tr.ID <= 0 || seen[tr.ID] || a.liked[tr.ID] == like {
 			continue
 		}
 		seen[tr.ID] = true
@@ -201,7 +201,7 @@ func (a *app) addAllToQueue(tracks []netease.Track) {
 	var add []netease.Track
 	skipped := 0
 	for _, tr := range tracks {
-		if tr.Playable() && tr.LocalPath == "" && tr.ProgramID == 0 {
+		if tr.Playable() && tr.LocalPath == "" {
 			add = append(add, tr)
 		} else {
 			skipped++

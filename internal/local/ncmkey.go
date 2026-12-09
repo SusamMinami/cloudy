@@ -48,7 +48,7 @@ func neteaseKeyID(comment string) int64 {
 	if pad := int(plain[len(plain)-1]); pad >= 1 && pad <= aes.BlockSize && pad <= len(plain) {
 		plain = plain[:len(plain)-pad]
 	}
-	// "music:{…}" for a song; "dj:{…}" for a podcast's episode, its song
+	// "music:{…}" for a song; "dj:{…}" for a song that plays within another,
 	// under mainMusic.
 	kind, body, ok := bytes.Cut(plain, []byte(":"))
 	if !ok {

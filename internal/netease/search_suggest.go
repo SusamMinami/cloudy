@@ -11,7 +11,7 @@ import (
 const suggestArtistTimeout = 800 * time.Millisecond
 
 // Suggestions are what a search may be after, as its query is typed, in
-// the order their kinds are shown. It suggests no users or podcasts.
+// the order their kinds are shown. It suggests no users.
 type Suggestions struct {
 	Songs     []Track
 	Artists   []Artist

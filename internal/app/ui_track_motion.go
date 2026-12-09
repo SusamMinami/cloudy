@@ -26,7 +26,7 @@ func (a *app) movingTrackRows(tracks []netease.Track, items []int, groups []albu
 	if l.route != a.route || l.first != first || l.rows != rows || l.keys == nil {
 		*l = trackRowLayout{route: a.route, first: first, rows: rows, keys: make([]any, rows), positions: make([]float32, len(items))}
 		l.keys[0] = "header"
-		seen := map[[2]int64]int{}
+		seen := map[int64]int{}
 		top := float32(0)
 		for n, item := range items {
 			l.positions[n] = top
@@ -40,9 +40,9 @@ func (a *app) movingTrackRows(tracks []netease.Track, items []int, groups []albu
 				}
 			} else {
 				t := tracks[item]
-				id := [2]int64{t.ID, t.ProgramID}
+				id := t.ID
 				l.keys[n+1] = struct {
-					ID         [2]int64
+					ID         int64
 					Occurrence int
 				}{id, seen[id]}
 				seen[id]++

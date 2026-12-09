@@ -36,8 +36,8 @@ func TestAccountAtBootRetries(t *testing.T) {
 }
 
 func TestAddableSongs(t *testing.T) {
-	got := addableSongs([]netease.Track{{ID: 1}, {ID: 2}, {ID: 1}, {ID: -3}, {ID: 4, ProgramID: 9}})
-	if !slices.Equal(got, []int64{1, 2}) {
+	got := addableSongs([]netease.Track{{ID: 1}, {ID: 2}, {ID: 1}, {ID: -3}, {ID: 4}})
+	if !slices.Equal(got, []int64{1, 2, 4}) {
 		t.Fatalf("addable = %v", got)
 	}
 }

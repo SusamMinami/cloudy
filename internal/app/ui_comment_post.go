@@ -12,7 +12,7 @@ import (
 )
 
 // The listener comments on the song playing from Now Playing, or on an
-// album, a playlist or a podcast from its page, as on
+// album or a playlist from its page, as on
 // NetEase's own apps, where the comment shows too; and deletes their own.
 
 // These post a comment and delete one with NetEase; tests replace them.

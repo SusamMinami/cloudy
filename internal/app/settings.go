@@ -296,22 +296,6 @@ type settings struct {
 	// HotAll shows the hot comments all through the song, in place of
 	// the lyrics, as NetEase’s 心动乐评 does, not only in its quiet parts.
 	HotAll bool `json:"hotAll,omitempty"`
-	// Fog fills Now Playing's backdrop with fog of the cover's color,
-	// rising and swelling with the bass: an experiment the listener turns
-	// on.
-	Fog bool `json:"fog"`
-	// FogStyle is the scene of that backdrop (backdropScenes): the fog
-	// itself when empty, "bokeh", "aurora" or "stars".
-	FogStyle string `json:"fogStyle,omitempty"`
-	// SceneCover are the scenes of the backdrop, by id, that paint in the
-	// cover's color in place of their own (sceneTints): a pool's
-	// blue-green, an aurora's green. Each is set by itself.
-	SceneCover map[string]bool `json:"sceneCover,omitempty"`
-	// Latent is how the listener has set 隐现 out (latentTune), nil as
-	// Folia sets it; it does so only while LatentTuned, which keeps it for
-	// when it is on again.
-	Latent      *latentTune `json:"latent,omitempty"`
-	LatentTuned bool        `json:"latentTuned,omitempty"`
 	// AppIcon is where the app's icon shows on macOS (appIcons); elsewhere
 	// it is always in the notification area.
 	AppIcon string `json:"appIcon"`
@@ -367,8 +351,6 @@ type settings struct {
 	// CloseQuits quits the app as its window is closed, rather than hiding
 	// it to the tray with the music playing on.
 	CloseQuits bool `json:"closeQuits,omitempty"`
-	// PodcastSpeed is how fast episodes play, their pitch kept: 0 for 1.
-	PodcastSpeed float64 `json:"podcastSpeed,omitempty"`
 	// OutputDevice is the endpoint ID of the output music plays through;
 	// empty for the system's default, which it follows.
 	OutputDevice string `json:"outputDevice,omitempty"`

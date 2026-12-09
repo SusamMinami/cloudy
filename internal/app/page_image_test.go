@@ -209,7 +209,7 @@ func TestPageImageFrames(t *testing.T) {
 		t.Skip("NM_FRAMES not set")
 	}
 	os.MkdirAll(dir, 0o755)
-	pic, _ := filepath.Abs(filepath.Join("..", "..", "docs", "media", "backdrops.jpg"))
+	pic, _ := filepath.Abs(filepath.Join("..", "..", "docs", "media", "settings.jpg"))
 	for _, dark := range []bool{false, true} {
 		theme := "light"
 		if dark {
@@ -293,7 +293,7 @@ func TestPageGalleryFrames(t *testing.T) {
 	}
 	os.MkdirAll(dir, 0o755)
 	var items []pageImageItem
-	for _, name := range []string{"backdrops.jpg", "cover-colors.jpg", "settings.jpg"} {
+	for _, name := range []string{"demo-glass.webp", "cover-colors.jpg", "settings.jpg"} {
 		p, _ := filepath.Abs(filepath.Join("..", "..", "docs", "media", name))
 		items = append(items, pageImageItem{Path: p, Label: name})
 	}

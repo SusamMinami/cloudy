@@ -45,10 +45,9 @@ type chorusState struct {
 }
 
 // chorusOf returns where NetEase marks tr's chorus, if it does: asked of
-// it the first time, off the main thread. Programs and local songs have
-// none.
+// it the first time, off the main thread. Local songs have none.
 func (a *app) chorusOf(tr *netease.Track) (netease.Chorus, bool) {
-	if tr == nil || tr.ID <= 0 || tr.ProgramID != 0 {
+	if tr == nil || tr.ID <= 0 {
 		return netease.Chorus{}, false
 	}
 	st := &a.chorus
@@ -82,7 +81,7 @@ func (a *app) chorusOf(tr *netease.Track) (netease.Chorus, bool) {
 func (a *app) choruses(now time.Time) ([]netease.Chorus, time.Time) {
 	st := &a.chorus
 	tr := a.pl.Current()
-	if !a.settings.ChorusMarks || tr == nil || tr.ProgramID != 0 {
+	if !a.settings.ChorusMarks || tr == nil {
 		st.song, st.shown = 0, nil
 		return nil, time.Time{}
 	}

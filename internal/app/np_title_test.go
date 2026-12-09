@@ -21,7 +21,6 @@ func TestNowPlayingTitleFlightNoColorOrHandoverFlash(t *testing.T) {
 			a := newTestApp()
 			a.settings = defaultSettings()
 			a.settings.Smoke = false
-			a.settings.Fog = false
 			a.settings.Appearance = "light"
 			a.settings.BarSpin = false
 			url := "https://fixture.invalid/nib-title"

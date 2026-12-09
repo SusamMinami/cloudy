@@ -196,12 +196,12 @@ func TestCoverDownloadMenus(t *testing.T) {
 	}
 }
 
-// Local songs and podcasts expose their covers too; absent artwork does
+// Local songs expose their covers too; absent artwork does
 // not offer a save action for the placeholder.
 func TestCoverDownloadSources(t *testing.T) {
 	a := newTestApp()
 	a.dl.loaded = true
-	for _, tr := range []netease.Track{{ID: -1, LocalPath: "song.mp3"}, {ID: 7, ProgramID: 42}, {ID: 8}} {
+	for _, tr := range []netease.Track{{ID: -1, LocalPath: "song.mp3"}, {ID: 8}} {
 		for _, has := range []bool{false, true} {
 			tr.Album.PicURL = ""
 			if has {

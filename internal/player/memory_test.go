@@ -65,7 +65,7 @@ func TestDownloadMemoryBound(t *testing.T) {
 }
 
 // Spectrum analysis must use fixed memory regardless of track length (e.g.
-// multi-hour podcasts or 96 kHz Hi-Res FLACs) while accurately serving chunks
+// multi-hour files or 96 kHz Hi-Res FLACs) while accurately serving chunks
 // near the current playback position.
 func TestSpectrumFixedMemoryRingBuffer(t *testing.T) {
 	// Simulate a 2-hour 96 kHz track (~691M frames, previously ~65 MB upfront).

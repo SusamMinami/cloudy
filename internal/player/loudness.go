@@ -181,9 +181,6 @@ func loudKey(t netease.Track, path string) string {
 		}
 		return "f" + strings.ToLower(filepath.Clean(path)) + "|" + strconv.FormatInt(info.Size(), 10) + "|" + strconv.FormatInt(info.ModTime().Unix(), 10)
 	}
-	if t.ProgramID != 0 {
-		return "p" + strconv.FormatInt(t.ProgramID, 10)
-	}
 	if t.ID > 0 {
 		return "n" + strconv.FormatInt(t.ID, 10)
 	}

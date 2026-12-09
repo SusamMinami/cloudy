@@ -25,8 +25,6 @@ const (
 	pageArtist
 	pageAlbum
 	pageUser
-	pagePodcast
-	pagePodcasts
 	pageDownloads
 	pageRecent
 	pageCloud
@@ -38,7 +36,7 @@ const (
 
 type route struct {
 	page pageKind
-	// id is the playlist, artist, album, user or podcast the page shows.
+	// id is the playlist, artist, album or user the page shows.
 	id int64
 	// query and kind are what a search page searched for.
 	query string
@@ -152,10 +150,6 @@ type app struct {
 	toastAs        string                 // what the toast says the state of, to take the place of the last
 	picked         pickedUp               // the song a login picked up, waiting to play
 
-	// The episodes the listener likes, and doesn't, as far as NetEase has
-	// answered, and those asked about: see ui_like.go.
-	likedPrograms, askedPrograms map[int64]bool
-
 	daily             []netease.Track
 	dailySpin         spinState // the record on the daily card
 	dailyBars         barState  // the bars on its play button
@@ -177,8 +171,6 @@ type app struct {
 	artistTab   int // what an artist's page lists: artistHot, artistLatest, artistAlbums or artistEvents
 	albums      map[int64]*albumData
 	users       map[int64]*userData
-	podcasts    map[int64]*podcastData
-	podcastTab  *podcastTab // the podcasts tab's lists
 	trackList   ui.ListState
 	trackLayout trackRowLayout
 	trackRow    []int // the row of trackList each song shown is at
@@ -221,7 +213,7 @@ type app struct {
 	npOpen      bool       // Now Playing as it last showed: open or not
 	npChangedAt time.Time  // when it last opened or closed
 	mem         memRelease // memory given back when the app is quiet (releaseSoon)
-	npPane      int        // paneLyrics, paneQueue, paneStage, paneAnalysis, paneProgram, paneWall or paneWiki
+	npPane      int        // paneLyrics, paneQueue, paneStage, paneAnalysis, paneWall or paneWiki
 	// npComments is whether the comments are out, in their drawer at
 	// the right of Now Playing (ui_comment_drawer.go).
 	npComments bool
@@ -463,19 +455,17 @@ func Run() error {
 		return err
 	}
 	a := &app{
-		playlists:  map[int64]*netease.Playlist{},
-		loadingPl:  map[int64]bool{},
-		plErr:      map[int64]string{},
-		artists:    map[int64]*artistData{},
-		albums:     map[int64]*albumData{},
-		users:      map[int64]*userData{},
-		podcasts:   map[int64]*podcastData{},
-		podcastTab: &podcastTab{},
-		searches:   map[route]*searchData{},
-		lyricAt:    -1,
-		queueAt:    -1,
-		cacheUsed:  -1,
-		otherUsed:  -1,
+		playlists: map[int64]*netease.Playlist{},
+		loadingPl: map[int64]bool{},
+		plErr:     map[int64]string{},
+		artists:   map[int64]*artistData{},
+		albums:    map[int64]*albumData{},
+		users:     map[int64]*userData{},
+		searches:  map[route]*searchData{},
+		lyricAt:   -1,
+		queueAt:   -1,
+		cacheUsed: -1,
+		otherUsed: -1,
 	}
 	// One Cloudy at a time: launched again, it shows the window of the one
 	// running, from the tray too, and goes. An update starts the new
@@ -524,7 +514,6 @@ func Run() error {
 			a.art.disk = newArtDisk(dir, int64(a.settings.OtherCacheMB)<<20)
 		}
 		a.pl = player.New(a.post)
-		a.pl.PodcastSpeed = a.settings.PodcastSpeed
 		a.pl.SetEffects(a.currentEffects(), false)
 		a.pl.Quality = func() string { return a.settings.Quality }
 		a.useMoreWords()

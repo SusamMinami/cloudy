@@ -3,7 +3,6 @@ package app
 import (
 	"fmt"
 	"strconv"
-	"time"
 	"unicode/utf8"
 
 	"github.com/egoist/mygo"
@@ -12,7 +11,7 @@ import (
 	"netease-music-mygo/internal/netease"
 )
 
-// An album's, a playlist's and a podcast's page say how many saved it,
+// An album's and a playlist's page say how many saved it,
 // commented on it and shared it, as NetEase's own apps do, each number on
 // the button that does it (#115); the comments come out in the drawer of
 // Now Playing's, beside the songs they speak of.
@@ -89,8 +88,6 @@ func (a *app) pageThread() string {
 		return netease.AlbumThread(id)
 	case pagePlaylist:
 		return netease.PlaylistThread(id)
-	case pagePodcast:
-		return netease.PodcastThread(id)
 	}
 	return ""
 }
@@ -484,25 +481,6 @@ func (d *albumData) savedCounted(saved bool) {
 	} else {
 		d.counts.Saved--
 	}
-}
-
-// refreshPodcastCounts asks for the numbers of a podcast already loaded
-// anew, as its page shows again.
-func (a *app) refreshPodcastCounts(d *podcastData, id int64) {
-	if d.counting || time.Since(d.countedAt) < personalRefreshGap {
-		return
-	}
-	d.counting = true
-	go func() {
-		pod, err := podcastDetail(id)
-		a.post(func() {
-			d.counting, d.countedAt = false, time.Now()
-			if err != nil || d.podcast == nil || d.subscribing || pod.Subed != d.podcast.Subed {
-				return
-			}
-			d.podcast.SubCount, d.podcast.CommentCount, d.podcast.ShareCount = pod.SubCount, pod.CommentCount, pod.ShareCount
-		})
-	}()
 }
 
 // drawerAbout is the song the drawer's comments are of, under its title,
