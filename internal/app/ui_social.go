@@ -181,9 +181,8 @@ func (a *app) wordPill(c *ui.Context, icon *ui.SVG, label string, words bool) ui
 	return a.countPill(c, icon, label, 0, words)
 }
 
-// countPill is a wordPill with how many things wait in what it opens (下载队列,
-// 上传列表) as a badge: after its words, or on the corner of its icon once
-// they go. A plain number after the words read as which queue it was.
+// countPill is a wordPill with how many things wait in what it opens as a
+// badge: after its words, or on the corner of its icon once they go.
 func (a *app) countPill(c *ui.Context, icon *ui.SVG, label string, n int, words bool) ui.Element {
 	p := a.pal
 	name := label

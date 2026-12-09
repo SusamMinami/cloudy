@@ -114,7 +114,7 @@ func TestSettingsCategoryNavigation(t *testing.T) {
 	if !a.settings.UpdateInstall {
 		t.Fatal("returning to about lost the update preference")
 	}
-	// 支持作者 stands above 更新: down to its button.
+	// Down to 检查更新's button.
 	if pane, ok := tt.Find("关于设置项"); ok {
 		tt.Scroll(pane.X+40, pane.Y+pane.H/2, 0, 220)
 		tt.Advance(time.Second)
