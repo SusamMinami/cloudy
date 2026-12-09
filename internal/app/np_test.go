@@ -164,15 +164,6 @@ func TestQueueStaysAsATrackIsPlayed(t *testing.T) {
 	}
 }
 
-// The app chooses Now Playing's pane before it makes the player: it
-// crashed on start when the choice asked the player what played.
-func TestLyricsPaneBeforePlayer(t *testing.T) {
-	a := &app{settings: settings{LyricsStage: true}}
-	if pane := a.lyricsPaneChosen(); pane != paneStage {
-		t.Errorf("pane %d", pane)
-	}
-}
-
 // 上一首 plays the song before, however far this one has played: a few
 // seconds in, it went back to this one's start, and took a second click.
 func TestPrevGoesBackASong(t *testing.T) {
@@ -223,16 +214,15 @@ func TestNowPlayingHoldsStillWithoutBadge(t *testing.T) {
 	}
 }
 
-// ⌘ and a number choose Now Playing's tab in that place, for a song and
-// for an episode, whose tabs are others: its last is the queue, wherever
-// the captions it may have put it.
+// ⌘ and a number choose Now Playing's tab in that place: the lyrics are
+// the first, the queue the second, the wiki the last where it shows.
 func TestCmdNumberChoosesTab(t *testing.T) {
 	for _, c := range []struct {
 		track netease.Track
 		keys  []int // from 1, 0 for the last tab
 		panes []int
 	}{
-		{netease.Track{ID: 1, Name: "宝船", Duration: 200000}, []int{5, 3, 2, 1}, []int{paneWall, paneAnalysis, paneStage, paneLyrics}},
+		{netease.Track{ID: 1, Name: "宝船", Duration: 200000}, []int{2, 1}, []int{paneQueue, paneLyrics}},
 	} {
 		a := newTestApp()
 		a.settings = defaultSettings()
@@ -256,8 +246,8 @@ func TestCmdNumberChoosesTab(t *testing.T) {
 
 // Now Playing's tabs stay where they are going from one pane to another,
 // and as the comments' count changes: the lyrics, the queue and the
-// comments had them over the pane, and the stage and the wall at the top
-// on the right, where a longer count pushed the others along.
+// comments had them over the pane, where a longer count pushed the others
+// along.
 func TestNowPlayingTabsStayPut(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
@@ -275,7 +265,7 @@ func TestNowPlayingTabsStayPut(t *testing.T) {
 	if !ok {
 		t.Fatal("no 歌词 tab")
 	}
-	for _, tab := range []string{"律动", "待播清单", "选歌", "歌词"} {
+	for _, tab := range []string{"待播清单", "歌词"} {
 		tt.Click(tab)
 		settle()
 		if a.npPane == paneLyrics && tab != "歌词" {
@@ -285,7 +275,7 @@ func TestNowPlayingTabsStayPut(t *testing.T) {
 			t.Errorf("on %s the 歌词 tab is at %v,%v, was at %v,%v", tab, r.X, r.Y, first.X, first.Y)
 		}
 	}
-	for _, pane := range []int{paneStage, paneLyrics} {
+	for _, pane := range []int{paneQueue, paneLyrics} {
 		a.npPane = pane
 		a.comments.loaded, a.comments.total = true, 0
 		settle()

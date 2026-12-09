@@ -9,7 +9,6 @@ import (
 
 	"netease-music-mygo/internal/lyrics"
 	"netease-music-mygo/internal/netease"
-	"netease-music-mygo/internal/player"
 )
 
 var white = ui.RGB(255, 255, 255)
@@ -80,12 +79,6 @@ func (a *app) npProgress(root ui.Element, open bool) float32 {
 // staying put where it is at full size, so that nothing in it stretches.
 func (a *app) nowPlayingLayer(c *ui.Context, open, settled bool) {
 	w, h := c.Size()
-	// The player measures the analysis only while its pane shows.
-	player.SetAnalyzing(open && a.npPane == paneAnalysis)
-	if !open || a.npPane != paneAnalysis {
-		// Shown again, its sleeve is there already, not coming in.
-		a.an.sleeveTrack = 0
-	}
 	k := a.npK
 	dim := 0.4 * k
 	if a.settings.GlobalGlass {
@@ -103,7 +96,7 @@ func (a *app) nowPlayingLayer(c *ui.Context, open, settled bool) {
 		}
 		a.backdropCache = backdropCache{}
 		layer.Top(0).Left(0).Right(0).Bottom(0).Invisible()
-		a.queueAt, a.wallState.track, a.wallState.find = -1, 0, wallFind{}
+		a.queueAt = -1
 		a.npK = 0
 		return
 	}
@@ -179,9 +172,9 @@ func (a *app) nowPlayingView(c *ui.Context) {
 	calm := a.npCalmness(c, root, pointerIn)
 	// The tabs and the buttons over the view show with the pointer in it,
 	// unless it has been still a while.
-	// A menu open from it (律动效果, the song's menu) takes the pointer out
-	// of the view, over it: the controls stay while it is open, the one
-	// it came from among them.
+	// A menu open from it (the song's menu) takes the pointer out of the
+	// view, over it: the controls stay while it is open, the one it came
+	// from among them.
 	controls := (pointerIn || a.menu.open) && !a.more.npCalm.calm
 	k := a.npK
 	if k < 1 {
@@ -220,9 +213,6 @@ func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, acc
 	if a.npPane != paneQueue {
 		a.queueAt = -1
 	}
-	if a.npPane != paneWall {
-		a.wallState.track, a.wallState.find = 0, wallFind{}
-	}
 	{
 		// The top strip drags the window; the chevron closes the view,
 		// showing only while the pointer is in the window, as the pane tabs do.
@@ -239,32 +229,6 @@ func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, acc
 			})
 		})
 		a.fullScreenButton(c, pointerIn)
-		if a.npPane == paneStage {
-			// The stage takes the whole view: the lyrics are the show, the
-			// controls a slim bar at the foot.
-			// Calm, all but the lyrics and the progress fade away, as on
-			// the lyrics.
-			tabs := npTabsRow(c, w)
-			npFade(reveal(tabs, pointerIn), npCalmFade(calm)).Children(func() {
-				a.paneTabs(c, tabs)
-				a.stageStyleButton(c)
-			})
-			a.stage(c, tr, accent)
-			a.stageBar(c, tr, art, accent, calm)
-			return
-		}
-		if a.npPane == paneAnalysis {
-			// The analysis takes the whole view too.
-			tabs := npTabsRow(c, w)
-			npFade(reveal(tabs, pointerIn), npCalmFade(calm)).Children(func() { a.paneTabs(c, tabs) })
-			a.analysisPane(c, tr, art, accent, w, h, pointerIn, calm)
-			return
-		}
-		if a.npPane == paneWall {
-			// The wall takes the whole view too, under the song playing.
-			a.wallPane(c, tr, art, accent, w, h, pointerIn)
-			return
-		}
 		if a.npPortraitView(w, h) {
 			// Tall, the cover and the controls go over the lyrics (#74).
 			tabs := npTabsRow(c, w)
@@ -647,12 +611,9 @@ func reveal(e ui.Element, shown bool) ui.Element {
 	return e.AnimatePose(pose, ui.Animation{Duration: 200 * time.Millisecond})
 }
 
-// lyricsPaneChosen is the pane of lyrics the listener chose last: what
-// the app starts on, before the player is made.
+// lyricsPaneChosen is the pane the app starts on, before the player is
+// made.
 func (a *app) lyricsPaneChosen() int {
-	if a.settings.LyricsStage {
-		return paneStage
-	}
 	return paneLyrics
 }
 
@@ -660,11 +621,8 @@ func (a *app) lyricsPaneChosen() int {
 const (
 	paneLyrics = iota
 	paneQueue
-	paneStage
 	paneComments
-	paneWall
 	paneWiki
-	paneAnalysis
 )
 
 // npTab is a tab of Now Playing: its pane, and what it says.
@@ -678,7 +636,7 @@ type npTab struct {
 func (a *app) npTabs() []npTab {
 	// The comments have no tab: they come out from the right, in their
 	// drawer, from the comments button (ui_comment_drawer.go).
-	tabs := []npTab{{paneLyrics, "歌词"}, {paneStage, "律动"}, {paneAnalysis, "分析"}, {paneQueue, "待播清单"}, {paneWall, "选歌"}}
+	tabs := []npTab{{paneLyrics, "歌词"}, {paneQueue, "待播清单"}}
 	if wikiShown(a.pl.Current()) {
 		tabs = append(tabs, npTab{paneWiki, "百科"})
 	}
@@ -714,15 +672,8 @@ func (a *app) paneTabs(c *ui.Context, row ui.Element) {
 	}
 }
 
-// choosePane shows pane i in Now Playing, remembering lyrics or the stage,
-// whichever was chosen, for the next song.
-func (a *app) choosePane(i int) {
-	a.npPane = i
-	if (i == paneLyrics || i == paneStage) && a.settings.LyricsStage != (i == paneStage) {
-		a.settings.LyricsStage = i == paneStage
-		a.settings.save()
-	}
-}
+// choosePane shows pane i in Now Playing.
+func (a *app) choosePane(i int) { a.npPane = i }
 
 // radioChip says which radio plays, over the title: a click on it, or on
 // its cross, leaves the radio, playing on the song.
@@ -788,39 +739,6 @@ func (a *app) qualityBadge(c *ui.Context) {
 	ui.Box(c.Key("quality-badge")).Height(16).Padding(0, 6).Radius(4).Center().Border(1, ink.Alpha(0.55)).
 		Label("音质：" + label).Children(func() {
 		ui.Text(c, label).FontSize(9.5).FontWeight(800).LetterSpacing(0.6).TextColor(ink).SingleLine()
-	})
-}
-
-// stageBar is the slim bar along the foot of the stage: what plays, where
-// it is, and the controls.
-func (a *app) stageBar(c *ui.Context, tr *netease.Track, art *artwork, accent ui.Color, calm float32) {
-	a.tickTimes(c)
-	pl := a.pl
-	ui.Column(c).Padding(0, 48, 28, 48).Gap(10).Children(func() {
-		a.scrubber(c.Key("stage-scrub"), &a.npScrub, white.Alpha(0.18), white.Alpha(0.9), 14, accent.Mix(white, 0.35))
-		// Calm, what plays and the controls fade, the progress stays.
-		npFade(ui.Row(c.Key("stage-controls")), npCalmFade(calm)).Gap(14).AlignItems(ui.Center).Children(func() {
-			ui.Row(c).Grow(1).Basis(0).MinWidth(0).Gap(12).AlignItems(ui.Center).Children(func() {
-				if bmp := bitmap(art); bmp != nil {
-					cov := ui.Box(c.Key(tr.ID)).Size(44, 44).Label("律动封面")
-					a.coverContext(cov, tr)
-					in := artIn(cov, bmp)
-					cov.Children(func() { artImage(c, bmp, 8, in) })
-				}
-				ui.Column(c).Shrink(1).MinWidth(0).Gap(2).Children(func() {
-					ui.Text(c, tr.Name).FontSize(14).FontWeight(700).SingleLine()
-					a.artistLinks(c, tr, white.Alpha(0.55), white).FontSize(12).SingleLine()
-				})
-				a.likeCountButton(c.Key("like"), tr, 17, white.Alpha(0.6))
-				a.commentCountButton(c.Key("comment-count"), tr, 17, white.Alpha(0.6))
-				a.dislikeButton(c, tr, 17, white.Alpha(0.6))
-				a.songMenu(c.Key("more"), tr, 17, white.Alpha(0.6)).Margin(0, 0, 0, -10)
-			})
-			a.transport(c, white, white.Alpha(0.45), white, 22)
-			ui.Row(c).Grow(1).Basis(0).MinWidth(0).Justify(ui.End).Children(func() {
-				ui.Text(c, clock(pl.Position())+" / "+clock(pl.Duration())).FontSize(11.5).FontFeatures("tnum").TextColor(white.Alpha(0.5))
-			})
-		})
 	})
 }
 

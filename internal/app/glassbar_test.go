@@ -290,7 +290,7 @@ func TestGlassScenesChooseFrost(t *testing.T) {
 	for _, c := range []struct {
 		scene   glassScene
 		frosted bool
-	}{{sceneBar, false}, {sceneMenu, true}, {sceneDialog, true}, {sceneAnalysis, false}} {
+	}{{sceneBar, false}, {sceneMenu, true}, {sceneDialog, true}} {
 		if a.settings.frosted(c.scene) != c.frosted {
 			t.Errorf("scene %d frosted %v by default", c.scene, !c.frosted)
 		}

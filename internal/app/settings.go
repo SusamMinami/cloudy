@@ -73,17 +73,14 @@ type settings struct {
 	// liquid glass rather than frosted, as 1.3.6 had them and they stay by
 	// default (the user, 1.3.7-test.4); unset, GlobalGlass makes them
 	// liquid, as it did, but what the listener chose stands (#55).
-	// AnalysisFrost frosts the analysis pane's cards, liquid by default.
-	BarFrost      bool  `json:"barFrost,omitempty"`
-	MenuLiquid    *bool `json:"menuLiquid,omitempty"`
-	DialogLiquid  *bool `json:"dialogLiquid,omitempty"`
-	AnalysisFrost bool  `json:"analysisFrost,omitempty"`
-	// MenuPlain, DialogPlain and AnalysisPlain leave one place of the
-	// panes' glass (GlassPanels) plain: each place is 默认, 液态玻璃 or 毛玻璃
-	// on its own since 1.3.11, where one switch (界面玻璃) took all three.
-	MenuPlain     bool `json:"menuPlain,omitempty"`
-	DialogPlain   bool `json:"dialogPlain,omitempty"`
-	AnalysisPlain bool `json:"analysisPlain,omitempty"`
+	BarFrost     bool  `json:"barFrost,omitempty"`
+	MenuLiquid   *bool `json:"menuLiquid,omitempty"`
+	DialogLiquid *bool `json:"dialogLiquid,omitempty"`
+	// MenuPlain and DialogPlain leave one place of the panes' glass
+	// (GlassPanels) plain: each place is 默认, 液态玻璃 or 毛玻璃 on its
+	// own since 1.3.11, where one switch (界面玻璃) took all three.
+	MenuPlain   bool `json:"menuPlain,omitempty"`
+	DialogPlain bool `json:"dialogPlain,omitempty"`
 	// BarDocked lays the player bar along the foot of the window, square,
 	// rather than floating as a round capsule (by default), whatever its
 	// material: glass, or plain where there is none (#69).
@@ -263,16 +260,6 @@ type settings struct {
 	// Smoke makes the progress bars comets trailing smoke as music plays,
 	// for a few percent of a core: the listener turns it on.
 	Smoke bool `json:"smoke"`
-	// LyricsStage shows lyrics on the stage, Folia's style, in Now
-	// Playing, rather than scrolling.
-	LyricsStage bool `json:"lyricsStage"`
-	// StageStyle is how the stage sets its lyrics (stageStyles): empty for
-	// Folia's classic, or the id of another of its visualizers.
-	StageStyle string `json:"stageStyle,omitempty"`
-	// StageSparks throws sparks off each word on the stage as it is sung,
-	// whatever its style.
-	StageSparks bool `json:"stageSparks,omitempty"`
-	StageHiRes  bool `json:"stageHiRes,omitempty"`
 	// Volume is where the volume was left, from 0 to 1.
 	Volume float64 `json:"volume"`
 	// Normalize evens out the loudness of tracks, by what NetEase
@@ -422,8 +409,6 @@ func (s settings) glassIn(scene glassScene) bool {
 	switch scene {
 	case sceneDialog:
 		return !s.DialogPlain
-	case sceneAnalysis:
-		return !s.AnalysisPlain
 	}
 	return !s.MenuPlain
 }
@@ -437,18 +422,16 @@ func (s *settings) plainOf(scene glassScene) *bool {
 	switch scene {
 	case sceneDialog:
 		return &s.DialogPlain
-	case sceneAnalysis:
-		return &s.AnalysisPlain
 	}
 	return &s.MenuPlain
 }
 
-// tidyPanes keeps the panes' glass in one form: all three places plain is
-// the panes' glass off, as presets and the power saver read it.
+// tidyPanes keeps the panes' glass in one form: both places plain is the
+// panes' glass off, as presets and the power saver read it.
 func (s *settings) tidyPanes() {
-	if s.MenuPlain && s.DialogPlain && s.AnalysisPlain {
+	if s.MenuPlain && s.DialogPlain {
 		s.GlassPanels = false
-		s.MenuPlain, s.DialogPlain, s.AnalysisPlain = false, false, false
+		s.MenuPlain, s.DialogPlain = false, false
 	}
 }
 func (s settings) sidebarGlass() bool { return !s.PowerSaver && (s.GlobalGlass || s.SidebarGlass) }
@@ -458,10 +441,9 @@ func (s settings) mainGlass() bool    { return !s.PowerSaver && (s.GlobalGlass |
 type glassScene uint8
 
 const (
-	sceneMenu     glassScene = iota // menus, popovers, toasts, the tray's menu, floating bars
-	sceneDialog                     // dialogs and the settings
-	sceneBar                        // the player bar and the batch bar over it
-	sceneAnalysis                   // the analysis pane's cards
+	sceneMenu   glassScene = iota // menus, popovers, toasts, the tray's menu, floating bars
+	sceneDialog                   // dialogs and the settings
+	sceneBar                      // the player bar and the batch bar over it
 )
 
 // frosted reports whether the scene is glazed in frosted glass rather than
@@ -470,8 +452,6 @@ func (s settings) frosted(scene glassScene) bool {
 	switch scene {
 	case sceneBar:
 		return s.BarFrost
-	case sceneAnalysis:
-		return s.AnalysisFrost
 	case sceneDialog:
 		return !liquidChosen(s.DialogLiquid, s.GlobalGlass)
 	}

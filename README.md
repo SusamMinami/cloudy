@@ -46,18 +46,6 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 
 <img src="docs/media/demo-glass.webp" alt="列表从玻璃播放栏下滚过">
 
-### 「律动」视图
-
-有流光、云阶、倾诉三种歌词效果：云阶把一句错落地分行弹出，倾诉拆成几行大字，唱到的字逐渐放大。还能让每个字唱到时迸出火花。
-
-<img src="docs/media/demo-flow.webp" alt="律动歌词">
-
-### 听得见，也看得见
-
-「分析」页实时显示立体声频谱、频谱瀑布、响度（LUFS）、峰值、速度（BPM）和调性。
-
-<img src="docs/media/demo-analysis.webp" alt="歌曲分析页">
-
 ### 设置
 
 每一行只有名称和一个控件，说明在鼠标停在名称上时才出现，左上角可以搜索。

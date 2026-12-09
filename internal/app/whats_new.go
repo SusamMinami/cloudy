@@ -148,7 +148,6 @@ func (a *app) whatsNewDialog(c *ui.Context) {
 						})
 					}
 					tip("液态玻璃更新了：会随背景调整浓淡、边缘折射。菜单、对话框和设置默认还是毛玻璃，想试试可以在「设置 → 外观 → 自定义材质」里改成液态玻璃。")
-					tip("播放页新增「分析」：打开播放页，点上方的「分析」，可以看立体声频谱、频谱瀑布、响度、速度（BPM）等。")
 				})
 			}
 			switch {
@@ -165,10 +164,6 @@ func (a *app) whatsNewDialog(c *ui.Context) {
 			if (w.cover || w.try) && settingButton(c.Key("open-effects"), ink, "去设置", nil, false, false).Clicked() {
 				w.open = false
 				a.openSettingsAt(settingsAppearance)
-			}
-			if w.try && a.pl.Current() != nil && settingButton(c.Key("open-analysis"), ink, "打开分析页", nil, false, false).Clicked() {
-				w.open = false
-				a.nowPlaying, a.npPane = true, paneAnalysis
 			}
 			if !w.loading && w.notes == "" && settingButton(c.Key("github"), ink, "在 GitHub 查看", nil, false, false).Clicked() {
 				mygo.Shell.OpenExternal("https://github.com/" + releaseRepo + "/releases/tag/" + releaseTag(w.version))

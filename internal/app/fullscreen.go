@@ -90,10 +90,10 @@ const (
 )
 
 // npSettingsFor is the page of the settings Now Playing's gear opens on
-// pane: the lyrics' for the lyrics and the stage, else Now Playing's own.
+// pane: the lyrics' for the lyrics, else Now Playing's own.
 func npSettingsFor(pane int) settingsCategory {
 	switch pane {
-	case paneLyrics, paneStage:
+	case paneLyrics:
 		return settingsLyrics
 	}
 	return settingsNowPlaying

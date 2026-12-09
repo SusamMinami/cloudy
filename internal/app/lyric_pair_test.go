@@ -25,8 +25,7 @@ func TestLyricPairFollowsUnder(t *testing.T) {
 		{At: 6 * time.Second, Text: "空を見た"},
 	})
 	views := map[string]func(c *ui.Context){
-		"analysis": func(c *ui.Context) { a.anLyrics(c, 1) },
-		"mini":     func(c *ui.Context) { a.miniLyric(c, &tr, 15, true) },
+		"mini": func(c *ui.Context) { a.miniLyric(c, &tr, 15, true) },
 	}
 	for i, want := range []string{"空を見た", "风吹过", "kaze ga fuita"} {
 		a.setLyricUnder(i)
@@ -52,20 +51,6 @@ func TestLyricPairFollowsUnder(t *testing.T) {
 	a.pl.SetLyrics([]lyrics.Line{{At: 0, Text: "風が吹いた"}, {At: 6 * time.Second, Text: "空を見た"}})
 	if _, next, _ := a.lyricPair(lyricsOf(a)); next != "空を見た" {
 		t.Errorf("no translation: %q under it, want the next line", next)
-	}
-}
-
-// Before lyrics load the analysis shows nothing of them; for a piece with
-// none, it says so.
-func TestAnalysisLyricsPureMusic(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船", Duration: 200000}})
-	a.pl.SetLyrics(nil)
-	tt := ui.NewTester(func(c *ui.Context) { a.anLyrics(c, 1) }, 900, 200)
-	tt.Frame()
-	if !tt.HasText("纯音乐，请欣赏") {
-		t.Errorf("no lyrics: shows %q", tt.Texts())
 	}
 }
 

@@ -18,10 +18,7 @@ TestNowPlayingFrameBudget 27.5
 TestCardPicksToggle 23.0
 TestLyricPerspectiveSeeksAfterReflow 20.6
 TestHomeCalendar 18.8
-TestWallGlidesAndStops 15.3
 TestNowPlayingSpaceWithRetainedSearchFocus 14.0
-TestStageStyleMenu 13.8
-TestWallPlaysTheCoverSwaying 12.7
 TestNowPlayingCalmHidesPointerEverywhere 12.0
 TestNowPlayingRestoresHiddenPlaylist 11.1
 TestRisenMenuGrowsOutOfThePointer 9.6
@@ -29,7 +26,6 @@ TestSettingsEveryCategory 9.6
 TestFMNextCoverFollowsPlayback 8.5
 TestPrivateStagedPresentation 8.3
 TestCoveredPageKeepsItsPlace 8.0
-TestWallShowsTheSongPlaying 7.7
 TestBackdropScenesPaint 6.2
 TestPrivateScrolledContactReopen 6.0
 TestPrivateAvatarsStayVisibleDuringStickerFrames 5.9
@@ -72,14 +68,12 @@ TestPrivateAvatarSurvivesPartialUsers 2.2
 TestPrivateStickerPickerClosesWithMotion 2.2
 TestSettingsScrollKeepsDirectText 2.1
 TestNowPlayingTabsStayPut 2.1
-TestStageSparksMenu 2.0
 TestSettingsFlyFromTheGear 2.0
 TestPrivateCoverPlayInteraction 2.0
 TestExitHeartMode 2.0
 TestQueueAddPlaylistAndClear 2.0
 TestPrivateStickerPickerCachesThumbnails 1.9
 TestNowPlayingReleasesBackdrop 1.9
-TestWallPlaysTheCoverClicked 1.7
 TestLoginDialogCookieFace 1.7
 TestListFloats 1.7
 TestPrivateStickerIdleRepaint 1.7

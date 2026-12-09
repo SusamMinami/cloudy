@@ -180,7 +180,7 @@ func TestSettingsEveryCategory(t *testing.T) {
 			t.Fatalf("%s shows no settings", cat.label)
 		}
 	}
-	for _, label := range []string{"律动效果", "桌面歌词字号", "歌词字号"} {
+	for _, label := range []string{"桌面歌词字号", "歌词字号"} {
 		// The desk lyrics' are with the lyrics, the rest with Now Playing.
 		page := "播放页"
 		if label == "桌面歌词字号" {

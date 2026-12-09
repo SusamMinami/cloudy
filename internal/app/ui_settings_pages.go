@@ -210,9 +210,6 @@ func (a *app) settingsLyricsPage(k *settingsKit) {
 			quiet := !s.HotAll
 			k.toggle("hot-quiet", "仅在间奏时显示热评", &quiet, false, func() { s.HotAll = !quiet })
 		})
-		k.row("高清动态文字", "提升流光、云阶歌词放大和旋转时的清晰度，可能略微增加资源占用", func() {
-			k.toggle("stage-hires", "高清动态文字", &s.StageHiRes, false, nil)
-		})
 	})
 	k.group("桌面歌词", func() {
 		k.row("桌面歌词", "在其他窗口之上显示当前歌词", func() {
@@ -276,7 +273,7 @@ func (s *settings) material() int {
 	switch {
 	case s.GlobalGlass:
 		return materialGlass
-	case s.SidebarGlass && s.MainGlass && s.LiquidGlass && s.GlassPanels && !s.MenuPlain && !s.DialogPlain && !s.AnalysisPlain:
+	case s.SidebarGlass && s.MainGlass && s.LiquidGlass && s.GlassPanels && !s.MenuPlain && !s.DialogPlain:
 		return materialCover
 	case !s.SidebarGlass && !s.MainGlass && !s.LiquidGlass && !s.GlassPanels:
 		return materialFlat
@@ -339,10 +336,10 @@ func (a *app) materialGroup(k *settingsKit) {
 				return
 			case materialFlat:
 				s.GlobalGlass, s.SidebarGlass, s.MainGlass, s.LiquidGlass, s.GlassPanels = false, false, false, false, false
-				s.MenuPlain, s.DialogPlain, s.AnalysisPlain = false, false, false
+				s.MenuPlain, s.DialogPlain = false, false
 			case materialCover:
 				s.GlobalGlass, s.SidebarGlass, s.MainGlass, s.LiquidGlass, s.GlassPanels = false, true, true, true, true
-				s.MenuPlain, s.DialogPlain, s.AnalysisPlain = false, false, false
+				s.MenuPlain, s.DialogPlain = false, false
 				a.leavePowerSaver()
 				if a.chosenAccent() != "" {
 					a.toast = "已改用封面色背景，所选主题色将不再显示"
@@ -407,7 +404,7 @@ func (a *app) materialGroup(k *settingsKit) {
 				// Each place keeps the glass the global glass gave it.
 				s.MenuLiquid, s.DialogLiquid = new(!s.frosted(sceneMenu)), new(!s.frosted(sceneDialog))
 				s.GlobalGlass, s.SidebarGlass, s.MainGlass, s.LiquidGlass, s.GlassPanels = false, true, true, true, true
-				s.MenuPlain, s.DialogPlain, s.AnalysisPlain = false, false, false
+				s.MenuPlain, s.DialogPlain = false, false
 				a.toast = "已关闭全局液态玻璃"
 			}
 			glassKind := func(key, label string, scene glassScene, glazed bool, pick func(i int)) {
@@ -440,7 +437,7 @@ func (a *app) materialGroup(k *settingsKit) {
 					if !s.GlassPanels {
 						// The others stay as they were: plain.
 						s.GlassPanels = true
-						s.MenuPlain, s.DialogPlain, s.AnalysisPlain = true, true, true
+						s.MenuPlain, s.DialogPlain = true, true
 					}
 					*plain = false
 					liquid(i == 1)
@@ -463,9 +460,6 @@ func (a *app) materialGroup(k *settingsKit) {
 			k.sub("对话框与设置玻璃", "对话框、设置和私信面板", true, func() {
 				glassKind("dialog-glass-kind", "对话框与设置玻璃", sceneDialog, placeGlazed(sceneDialog), paneKind(sceneDialog, func(l bool) { s.DialogLiquid = new(l) }))
 			})
-			k.sub("分析页卡片玻璃", "播放页「分析」里的两张卡片", true, func() {
-				glassKind("analysis-glass-kind", "分析页卡片玻璃", sceneAnalysis, placeGlazed(sceneAnalysis), paneKind(sceneAnalysis, func(l bool) { s.AnalysisFrost = !l }))
-			})
 			// Where Windows's transparency effects are off, the glass chosen
 			// above is solid: said, with the way to keep it (#69).
 			if a.sysOpaque || s.IgnoreSystemTransparency || k.searching {
@@ -474,7 +468,7 @@ func (a *app) materialGroup(k *settingsKit) {
 				})
 			}
 			refractive := s.playerGlass() && !s.BarFrost
-			for _, scene := range []glassScene{sceneMenu, sceneDialog, sceneAnalysis} {
+			for _, scene := range []glassScene{sceneMenu, sceneDialog} {
 				refractive = refractive || s.glassIn(scene) && !s.frosted(scene)
 			}
 			k.block("玻璃预览 玻璃透明度 折射强度", func() {

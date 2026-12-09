@@ -213,15 +213,11 @@ type app struct {
 	npOpen      bool       // Now Playing as it last showed: open or not
 	npChangedAt time.Time  // when it last opened or closed
 	mem         memRelease // memory given back when the app is quiet (releaseSoon)
-	npPane      int        // paneLyrics, paneQueue, paneStage, paneAnalysis, paneWall or paneWiki
+	npPane      int        // paneLyrics, paneQueue, paneComments or paneWiki
 	// npComments is whether the comments are out, in their drawer at
 	// the right of Now Playing (ui_comment_drawer.go).
-	npComments bool
-	npDrawer   float32 // how far out the drawer is, eased, 0 to 1
-	// an is the analysis pane's state (ui_analysis.go), anScrub its
-	// progress bar's.
-	an           anView
-	anScrub      scrubState
+	npComments   bool
+	npDrawer     float32 // how far out the drawer is, eased, 0 to 1
 	npPaneTop    float32 // how far the cover beside the pane starts below its top
 	lyricScroll  ui.ScrollState
 	lyricGlide   lyricGlide
@@ -336,7 +332,6 @@ type app struct {
 	windowMaterial        mygo.Vibrancy
 	npArt                 *artwork   // the cover whose colors Now Playing shows
 	npCoverState          coverState // the cover of Now Playing, as it is tilted and flicked
-	wallState             wallState  // the wall of the queue's covers, as it is dragged
 	quiet                 quietState // the quiet parts of the song playing, for its hot comments
 	quitting              bool
 
