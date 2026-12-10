@@ -154,7 +154,6 @@ func (a *app) view(c *ui.Context) {
 	a.whatsNewDialog(c)
 	a.shortcutEditorDialog(c)
 	a.fontPickerDialog(c)
-	a.effectsDialog(c)
 	a.lyricDownloadDialog(c)
 	a.menuOverlay(c)
 	a.paneToasts(c)

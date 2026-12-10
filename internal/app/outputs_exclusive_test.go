@@ -32,8 +32,8 @@ func TestExclusivePathNote(t *testing.T) {
 	if got := pathNote(f, signalPath{trackRate: 0, volume: 0.996, speed: 0}); got != "原样输出" {
 		t.Errorf("nothing loaded, volume shown as 100%%: %q", got)
 	}
-	got := pathNote(f, signalPath{trackRate: 192000, volume: 0.5, speed: 1.25, normalize: true, effects: true})
-	for _, want := range []string{"192 kHz", "音量不是 100%", "音效", "音量均衡", "变速", "不是原样输出"} {
+	got := pathNote(f, signalPath{trackRate: 192000, volume: 0.5, speed: 1.25, normalize: true})
+	for _, want := range []string{"192 kHz", "音量不是 100%", "音量均衡", "变速", "不是原样输出"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("%q lacks %q", got, want)
 		}

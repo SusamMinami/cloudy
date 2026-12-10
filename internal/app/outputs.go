@@ -49,14 +49,14 @@ func (a *app) exclusiveRow(k *settingsKit) {
 		return
 	}
 	s := &a.settings
-	r := settingRow{label: "独占模式", desc: "Cloudy 单独占用输出设备，按每首歌的采样率原样送给声卡，不经过系统混音。音量 100%、关掉音效和音量均衡时，声卡收到的和文件里的一模一样。开启时其他程序没有声音，系统音量合成器调不了 Cloudy 的音量；暂停后立即让出设备，停止播放几秒后也会让出"}
+	r := settingRow{label: "独占模式", desc: "Cloudy 单独占用输出设备，按每首歌的采样率原样送给声卡，不经过系统混音。音量 100%、关掉音量均衡时，声卡收到的和文件里的一模一样。开启时其他程序没有声音，系统音量合成器调不了 Cloudy 的音量；暂停后立即让出设备，停止播放几秒后也会让出"}
 	if s.Exclusive {
 		if f, open := audio.OutputFormat(); open {
 			switch {
 			case f.Exclusive:
 				r.desc, r.keep = "独占 · "+formatLabel(f)+" · "+pathNote(f, signalPath{
 					trackRate: a.pl.SampleRate(), volume: a.volume, speed: a.pl.Speed(),
-					normalize: s.Normalize, effects: s.Effects.On,
+					normalize: s.Normalize,
 				}), true
 			case f.Shared != nil:
 				r.desc, r.warn = sharedReason(f.Shared), true
@@ -70,9 +70,9 @@ func (a *app) exclusiveRow(k *settingsKit) {
 
 // signalPath is what stands between the track as decoded and the output.
 type signalPath struct {
-	trackRate          int // 0 while none is loaded
-	volume, speed      float64
-	normalize, effects bool
+	trackRate     int // 0 while none is loaded
+	volume, speed float64
+	normalize     bool
 }
 
 // pathNote says whether the device gets the track sample for sample, as
@@ -84,9 +84,6 @@ func pathNote(f audio.Format, p signalPath) string {
 	}
 	if p.volume < player.FullVolume {
 		why = append(why, "音量不是 100%")
-	}
-	if p.effects {
-		why = append(why, "音效开着")
 	}
 	if p.normalize {
 		why = append(why, "音量均衡开着")

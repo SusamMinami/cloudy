@@ -71,7 +71,7 @@ The settings follow one design (decided 2026-11-28, revised the same day; mockup
   - a segmented control, `k.pick` (by index): for two or three choices of four characters at most with no membership tag, as 滚动 / 透视 or 隐藏到托盘 / 退出; `k.pickTips` when each choice needs a line of explaining, said as the pointer rests on it (稳定版 / 预览版); `k.pickIcons` for icons named by labels, as 外观's sun, moon and screen;
   - a value and its ⌄, no capsule round it, for the rest: `k.choose` (a choice), `k.menu` (a value with actions, as a folder's path with 在资源管理器中打开 / 更改位置…). A select outside the kit in a row uses `a.valueSelect`, never the capsule `paneSelect`. Its ⌄ points up where the list opens upward (`selectOpensUp`);
   - an action, its words with no capsule: `k.button` in the accent; `danger` greys it, red under the pointer; one that takes something away for good is `k.confirm`, which asks again. Adding to a list is a row of its own, `k.addRow` (+ and words in the accent).
-- A second control means a sub-row (`k.sub`), shown when it applies: 音效 is a switch, its 调节… a sub-row under it.
+- A second control means a sub-row (`k.sub`), shown when it applies: 淡入淡出 is a picker, its 时长 a sub-row under it.
 - Sliders (`settingSlider`) and the swatches of 主题色 stay: they are values that a menu can't hold. 主题色 is one row: our colours, then the desktop's, the cover's and the wheel (`accentSwatch`), the one chosen ringed.
 - A group has two rows or more: a lone row joins the group next to it.
 - Paths are a `k.menu` value of their last two names (`shortPath`); the whole path is in the row's tooltip.

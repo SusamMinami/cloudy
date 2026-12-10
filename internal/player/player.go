@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -63,10 +62,9 @@ type Player struct {
 	// queue) or to empty the queue: what plays still does, where it is.
 	Leaving func()
 
-	stretcher *stretch                // between the stream and what plays, for a speed
-	curSpeed  float64                 // the speed the track playing plays at
-	heardGen  int                     // the load whose listening was told, so it is told once
-	fx        atomic.Pointer[Effects] // the effects, which every track's sound goes through
+	stretcher *stretch // between the stream and what plays, for a speed
+	curSpeed  float64  // the speed the track playing plays at
+	heardGen  int      // the load whose listening was told, so it is told once
 
 	queue   []netease.Track
 	order   []int // the queue's indices in play order: shuffled or not
@@ -1154,13 +1152,12 @@ func (p *Player) opened(gen int, t netease.Track, info *netease.Stream, s stream
 	p.gain = p.startGain(gen, t, info, s)
 	p.stretcher = newStretch(checked, 1)
 	p.curSpeed = p.stretcher.speed
-	shaped := newShaper(p.stretcher, &p.fx)
-	dk := newDeck(shaped)
+	dk := newDeck(p.stretcher)
 	// An output that has its device to itself plays at the track's rate,
 	// opening again where it changes: one crossfading from another opens
 	// again too, its overlap dipping for a moment, rather than play a
 	// track of a higher rate below it. A shared output ignores it.
-	audio.SetRate(shaped.SampleRate())
+	audio.SetRate(p.stretcher.SampleRate())
 	dk.st = p.stretcher
 	p.deck, p.armed = dk, nil
 	p.out = audio.NewPlayer(dk)

@@ -246,34 +246,6 @@ func TestDialogFliesFromWhatWasPressed(t *testing.T) {
 	}
 }
 
-// A dialog that builds nothing while closed, as the shortcut editor did,
-// comes in again each time it opens, not only the first.
-func TestDialogOpensAgainWithMotion(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	tt := ui.NewTester(a.view, 1200, 800)
-	tt.Advance(time.Second)
-	tt.Frame()
-	for round := range 3 {
-		a.growFromRect("effects", ui.Rect{X: 900, Y: 400, W: 60, H: 30}, 14)
-		a.openEffects()
-		tt.Frame()
-		g := a.growKeep("effects")
-		if g.opens != round+1 || !g.use {
-			t.Fatalf("round %d: it opens at once rather than fly (seen opening %d times, from its button %v)", round, g.opens, g.use)
-		}
-		tt.Advance(time.Second)
-		tt.Frame()
-		a.effects.open = false
-		tt.Frame()
-		if !tt.HasText("音效") {
-			t.Errorf("round %d: closing, it went at once rather than fly back", round)
-		}
-		tt.Advance(time.Second)
-		tt.Frame()
-	}
-}
-
 // A select near the foot of the window, with room under it for a part of
 // its list, shows its list over its button as it grows, not under it first, and its list goes back into the button as
 // it closes rather than at once.

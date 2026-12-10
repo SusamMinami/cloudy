@@ -164,10 +164,8 @@ func (a *app) songMenu(c *ui.Context, tr *netease.Track, size float32, color ui.
 func (a *app) songMenuLabeled(c *ui.Context, tr *netease.Track, onDark bool, size float32, color ui.Color, label string, extra ...[]menuAction) ui.Element {
 	b := iconButton(c, iconMore, size, color, label)
 	if b.Clicked() {
-		// The details of what plays, which the sound effects shape too.
-		fx := menuAction{label: "音效", icon: iconWave, note: a.effectsNote(), do: a.openEffects}
 		// 下一首播放, or 再听一遍, under 音质 (the user, 2026-12-03).
-		first := append([]menuAction{fx, a.qualityAction(tr)}, a.nextActions(*tr)...)
+		first := append([]menuAction{a.qualityAction(tr)}, a.nextActions(*tr)...)
 		groups := append([][]menuAction{first}, extra...)
 		a.menuBelow(b, onDark, append(groups, a.songActionsNext(tr, 0, false)...), a.songHead(tr))
 	}

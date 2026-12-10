@@ -917,22 +917,6 @@ func (a *app) settingsPlaybackPage(k *settingsKit) {
 				})
 			})
 		}
-		// On, the preset is the row's value; off, what it is, its tooltip.
-		effectsRow, desc := k.row, "均衡器与预设音效，对所有歌曲生效"
-		if s.Effects.On {
-			effectsRow, desc = k.stateRow, a.presetLabel()
-		}
-		effectsRow("音效", desc, func() {
-			if settingSwitch(c.Key("effects-on"), &s.Effects.On).Label("开启音效").Changed() {
-				a.effectsChanged()
-			}
-		})
-		k.sub("均衡器与预设", "", true, func() {
-			if b := k.button("effects-open", "调节…", nil, false, false); b.Clicked() {
-				a.growFrom("effects", b, 14)
-				a.openEffects()
-			}
-		})
 		a.outputRow(c, k.row)
 		a.exclusiveRow(k)
 	})

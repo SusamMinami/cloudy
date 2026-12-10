@@ -5,7 +5,6 @@ import (
 	"io"
 	"math"
 	"os"
-	"sync/atomic"
 	"testing"
 )
 
@@ -60,10 +59,8 @@ func TestTrackReachesOutputAsDecoded(t *testing.T) {
 				bits = int(f.info.BitsPerSample)
 			}
 			want := readAll(t, raw)
-			var fx atomic.Pointer[Effects]
-			fx.Store(&Effects{}) // off
 			played := c.open()
-			got := readAll(t, newShaper(newStretch(&checkedStream{stream: played}, 1), &fx))
+			got := readAll(t, newStretch(&checkedStream{stream: played}, 1))
 			if len(got) != len(want) || len(want) == 0 {
 				t.Fatalf("%d samples through the effects, %d decoded", len(got), len(want))
 			}
