@@ -553,48 +553,8 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 	if spinning {
 		cover = 24
 	}
-	// Budget the room INSIDE the bar, not the window (whose sidebar can
-	// grow). The title gets its own share before progress takes the rest.
-	ww, _ := c.Size()
-	available := ww - 40
-	if floats {
-		available = ww - 2*glassBarSide - glassBarInset - 20
-	}
-	compact := available < 840
-	// The play mode goes into the menu only well under that.
-	noMode := available < barNoModeWidth
-	// The controls and the progress keep the middle, between sides that
-	// share what is left, as up to 1.2.12: in 1.3.0 the song took a fixed
-	// share with the counts beside its heart, which squeezed the progress
-	// and pushed the controls off center. The counts sit in notches of the
-	// icons now, and a compact bar keeps them in the tooltips.
-	// The song side keeps its cover, a readable title (96) and the heart.
-	// The queue always sits with the tools on the other side.
-	const toolIcon, toolGap = 18, 4
-	const toolButton = toolIcon + 16 // icon and the padding of roundButton
-	// What the tools draw in their room: 16 in a 2-point stroke (crisp),
-	// sharp on a screen at 150 %, as heavy as 18 in 1.75.
-	const toolGlyph = 16
-	gap := float32(20)
-	tools := float32(6*toolButton + 5*toolGap)
-	songMin := 48 + 12 + 96 + 2*(countSlot(16, true)+4)
-	if compact {
-		gap = 12
-		tools = 4*toolButton + 3*toolGap // translation, the queue, the speaker, the details
-		songMin = 48 + 12 + 96 + 2*(countSlot(16, false)+4)
-	}
-	// Sides of one width keep the controls centered when that leaves the
-	// middle a long progress; short of it, the sides keep only what they
-	// need and the middle takes the rest, off center but longest.
-	middle := min(float32(600), max(available*0.45, barCenteredMiddle))
-	centered := available-2*gap-2*max(songMin, tools) >= barCenteredMiddle
-	sideGrow := float32(1)
-	if centered {
-		middle = min(middle, available-2*gap-2*max(songMin, tools))
-	} else {
-		middle, sideGrow = 160, 0
-	}
-	bar := ui.Row(c).Absolute().Gap(gap).AlignItems(ui.Center)
+	r := a.barRoomOf(c, floats)
+	bar := ui.Row(c).Absolute().Gap(r.gap).AlignItems(ui.Center)
 	a.barBox = bar.LayoutBounds()
 	if floats {
 		bar.Left(glassBarSide).Right(glassBarSide).Bottom(glassBarFoot).Height(glassH).Padding(0, 20, 0, glassBarInset).
@@ -609,7 +569,7 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 	}
 	bar.Children(func() {
 		// What plays, with the heart.
-		ui.Row(c.Key("song-info")).Grow(sideGrow).Basis(0).MinWidth(songMin).Gap(4).AlignItems(ui.Center).Opacity(foreground).Children(func() {
+		ui.Row(c.Key("song-info")).Grow(r.sideGrow).Basis(0).MinWidth(r.songMin).Gap(4).AlignItems(ui.Center).Opacity(foreground).Children(func() {
 			if tr == nil {
 				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 					ui.Box(c).Size(48, 48).Radius(cover).Background(p.hover).Center().Children(func() {
@@ -679,13 +639,13 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			}
 			// Each in a slot of one width, so that they stand at even
 			// steps; roomy, the counts sit in notches of their icons.
-			a.countedHeart(c.Key("like"), tr, 16, muted, !compact).Shrink(0)
+			a.countedHeart(c.Key("like"), tr, 16, muted, !r.compact).Shrink(0)
 		})
 
 		// Controls over the progress.
-		ui.Column(c.Key("transport")).Width(middle).Grow(1 - sideGrow).Shrink(0).Gap(0).AlignItems(ui.Stretch).Opacity(foreground).Children(func() {
+		ui.Column(c.Key("transport")).Width(r.middle).Grow(1 - r.sideGrow).Shrink(0).Gap(0).AlignItems(ui.Stretch).Opacity(foreground).Children(func() {
 			a.playFlies = a.lifted
-			a.transportRow(c, p.text, muted, p.accent, 21, noMode)
+			a.transportRow(c, p.text, muted, p.accent, 21, r.noMode)
 			a.playFlies = nil
 			a.barSpot.play = a.playSpot
 			if tr == nil {
@@ -707,7 +667,7 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 		})
 
 		// The floating windows, the volume, and the song's details.
-		ui.Row(c.Key("bar-tools")).Grow(sideGrow).Basis(0).MinWidth(tools).Justify(ui.End).AlignItems(ui.Center).Gap(toolGap).Opacity(foreground).Children(func() {
+		ui.Row(c.Key("bar-tools")).Grow(r.sideGrow).Basis(0).MinWidth(r.tools).Justify(ui.End).AlignItems(ui.Center).Gap(toolGap).Opacity(foreground).Children(func() {
 			// The song's translation under each line of its lyrics, lit
 			// while it shows.
 			trans := muted
@@ -717,7 +677,7 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			if iconButton(c.Key("lyric-trans"), crisp(iconTranslate), toolGlyph, trans, "歌词翻译").Size(toolButton, toolButton).Clicked() {
 				a.toggleLyricTrans()
 			}
-			if !compact && tr != nil && tr.ID > 0 {
+			if !r.compact && tr != nil && tr.ID > 0 {
 				add := iconButton(c.Key("add-to-playlist"), crisp(iconBarAdd), toolGlyph, muted, "添加到歌单").Size(toolButton, toolButton)
 				if add.Clicked() {
 					a.addToPlaylistMenu(add, tr)
@@ -726,7 +686,7 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			a.queueButton(c, muted, toolGlyph)
 			a.volumeButton(c, p.text.Alpha(0.75), toolGlyph)
 			if tr != nil {
-				if compact {
+				if r.compact {
 					a.songMenuLabeled(c.Key("details"), tr, false, toolGlyph, muted, "歌曲详情", a.compactPlayerActions(tr)).Size(toolButton, toolButton)
 				} else {
 					a.songMenuLabeled(c.Key("details"), tr, false, toolGlyph, muted, "歌曲详情").Size(toolButton, toolButton)
