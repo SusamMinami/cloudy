@@ -23,4 +23,4 @@ require (
 	golang.org/x/text v0.43.0 // indirect
 )
 
-replace github.com/egoist/mygo => github.com/nya-owo/mygo v0.7.1-0.20261207100405-c83f2d9f3c53
+replace github.com/egoist/mygo => github.com/SusamMinami/mygo v0.7.1-0.20261210105240-381f34bc9f0b // shared D3D11 device
