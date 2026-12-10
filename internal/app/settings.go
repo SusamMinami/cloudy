@@ -191,6 +191,14 @@ type settings struct {
 	// was at first.
 	MiniW int `json:"miniW,omitempty"`
 	MiniH int `json:"miniH,omitempty"`
+
+	// MiniNoLike, MiniNoVolume, MiniNoLock and MiniNoGear leave the heart,
+	// the volume, the lock and the panel's gear out of the mini window: a
+	// file that says nothing of them shows them all.
+	MiniNoLike   bool `json:"miniNoLike,omitempty"`
+	MiniNoVolume bool `json:"miniNoVolume,omitempty"`
+	MiniNoLock   bool `json:"miniNoLock,omitempty"`
+	MiniNoGear   bool `json:"miniNoGear,omitempty"`
 	// MiniDesk keeps the mini window down on the desktop, under the other
 	// windows, rather than over them.
 	MiniDesk bool `json:"miniDesk,omitempty"`

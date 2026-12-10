@@ -25,6 +25,9 @@ import (
 
 const (
 	miniMinW, miniMaxW = 260, 720
+	// miniTitleLeft is where the standard layout's title starts: past
+	// the row's padding, the disc and the gap after it.
+	miniTitleLeft      = 14 + miniDisc + 13
 	miniMinH, miniMaxH = 64, 440
 	miniGrip           = 6  // how far in from an edge the pointer resizes
 	miniCorner         = 14 // and from a corner
@@ -380,10 +383,10 @@ func (a *app) miniTitle(c *ui.Context, tr *netease.Track, size float32, percent 
 // miniBack goes back to the main window, after the lock if lock and the
 // gear of its panel if gear.
 func (a *app) miniBack(c *ui.Context, over, lock, gear bool) {
-	if lock {
+	if lock && !a.settings.MiniNoLock {
 		a.miniLock(c, over)
 	}
-	if gear {
+	if gear && !a.settings.MiniNoGear {
 		a.miniGear(c, over)
 	}
 	ink := white.Alpha(0.35)
@@ -412,7 +415,7 @@ func (a *app) miniControls(c *ui.Context, tr *netease.Track, scale float32, extr
 	if !extras {
 		return
 	}
-	if tr != nil {
+	if tr != nil && !a.settings.MiniNoLike {
 		a.heartButton(c.Key("like"), tr, 14*scale, white, ui.Hex("#ff3b43"), iconHeart, iconHeartFill).Size(bw, bh)
 	}
 }
@@ -441,7 +444,9 @@ func (a *app) miniStripView(c *ui.Context, tr *netease.Track, w, h float32, over
 		})
 		a.miniBack(c, over, w >= 340, w >= 300)
 	})
-	a.miniScrubber(c).Absolute().Left(h / 2).Right(h / 2).Bottom(-3)
+	// From where its title starts, under the disc and the padding and
+	// gap before it, rather than from the middle of the disc.
+	a.miniScrubber(c).Absolute().Left(h + 2).Right(h / 2).Bottom(-3)
 }
 
 // miniStandardView is the mini window as it always was.
@@ -455,14 +460,14 @@ func (a *app) miniStandardView(c *ui.Context, tr *netease.Track, w float32, over
 			})
 			ui.Row(c).Gap(2).AlignItems(ui.Center).Margin(3, 0, 0, -6).Children(func() {
 				a.miniControls(c, tr, 1, w >= 330)
-				if w >= 380 {
+				if w >= 380 && !a.settings.MiniNoVolume {
 					ui.Spacer(c)
 					a.miniVolume(c, min(128, w-330))
 				}
 			})
 		})
 	})
-	a.miniScrubber(c).Absolute().Left(18).Right(18).Bottom(5)
+	a.miniScrubber(c).Absolute().Left(miniTitleLeft).Right(18).Bottom(5)
 }
 
 // miniLyric is the line sung, and under it what 原文下方 asks for or the
@@ -548,7 +553,7 @@ func (a *app) miniCardView(c *ui.Context, tr *netease.Track, w, h float32, over 
 			})
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 				a.miniScrubber(c).Grow(1)
-				if w-side >= 330 {
+				if w-side >= 330 && !a.settings.MiniNoVolume {
 					a.miniVolume(c, 120)
 				}
 			})
@@ -611,7 +616,7 @@ func (a *app) miniSquareView(c *ui.Context, tr *netease.Track, w, h float32, ove
 			})
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 				a.miniScrubber(c).Grow(1)
-				if w >= 340 {
+				if w >= 340 && !a.settings.MiniNoVolume {
 					a.miniVolume(c, 110)
 				}
 			})

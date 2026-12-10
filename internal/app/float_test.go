@@ -21,7 +21,7 @@ func TestMiniSeeksAndSetsVolume(t *testing.T) {
 	tt.Frame()
 
 	const y = miniH - 12
-	left, width := float32(18), float32(miniW-36)
+	left, width := float32(miniTitleLeft), float32(miniW-miniTitleLeft-18)
 	tt.Press(left+width/4, y)
 	tt.Frame()
 	tt.Move(left+width*3/4, y)

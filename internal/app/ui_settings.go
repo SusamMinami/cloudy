@@ -17,6 +17,7 @@ const (
 	settingsAccount settingsCategory = iota
 	settingsPlayback
 	settingsNowPlaying
+	settingsMini
 	settingsLyrics
 	settingsAppearance
 	settingsHome
@@ -37,6 +38,7 @@ var settingsCategories = [...]struct {
 	{"账号", false, iconUser},
 	{"播放", false, iconHeadset},
 	{"播放页", false, iconSparkles},
+	{"迷你窗", false, iconMini},
 	{"歌词", false, iconLyrics},
 	{"外观", true, iconSun},
 	{"首页与侧栏", false, iconHome},
@@ -47,6 +49,7 @@ var settingsCategories = [...]struct {
 
 var (
 	iconSparkles = strokeIcon(`<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>`)
+	iconMini     = strokeIcon(`<rect x="2.5" y="9" width="19" height="7" rx="3.5"/><circle cx="7" cy="12.5" r="2.2"/><path d="M11.5 12.5h3"/>`)
 	iconKeyboard = strokeIcon(`<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>`)
 	iconExternal = strokeIcon(`<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>`)
 	iconWarn     = strokeIcon(`<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/>`)
@@ -788,6 +791,8 @@ func (a *app) settingsPage(k *settingsKit, category settingsCategory) {
 		a.settingsPlaybackPage(k)
 	case settingsNowPlaying:
 		a.settingsNowPlayingPage(k)
+	case settingsMini:
+		a.settingsMiniPage(k)
 	case settingsLyrics:
 		a.settingsLyricsPage(k)
 	case settingsAppearance:
