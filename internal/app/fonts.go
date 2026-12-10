@@ -58,7 +58,7 @@ var uiFonts = []uiFont{
 	{id: "simhei", label: "黑体", family: "SimHei"},
 	{id: "noto-serif", label: "思源宋体", family: "Noto Serif SC"},
 	{id: "simsun", label: "宋体", family: "SimSun"},
-	{id: "wenkai", label: "霞鹜文楷", family: "LXGW WenKai", files: []string{"LXGWWenKai-Regular.ttf", "LXGWWenKai-Medium.ttf"}},
+	{id: "wenkai", label: "霞鹜文楷", family: "LXGW WenKai", files: []string{"LXGWWenKai-Regular.ttf"}},
 	{id: "kaiti", label: "楷体", family: "KaiTi"},
 	{id: "fangsong", label: "仿宋", family: "FangSong"},
 }
