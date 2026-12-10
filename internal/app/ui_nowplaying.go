@@ -237,120 +237,65 @@ func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, acc
 		// into their room. Too short for a cover over the title (under
 		// npCardCover), it goes beside it, small, as the mini window's card
 		// has it, and from there grows over it as the view calms.
+		f := a.npFrameOf(c, w, h, accent, calm)
 		cs := &a.more.npCalm
-		infoH, under := cs.infoH, cs.under
-		if infoH <= 0 {
-			infoH = 52
-		}
-		if under <= 0 {
-			under = npRestGuess - 80
-		}
-		bar := topBar(c)
-		big := func(room, under float32) float32 {
-			return min(npSideMax(w), room-npTitleGap-infoH-under)
-		}
-		coverA := big(h-bar-npRowFoot-2*(npTabsHeight+npTabsGap), under)
-		coverC := coverA
-		if a.settings.NpCalm {
-			coverC = max(coverA, big(h-bar-npCalmFoot, under-cs.foldedTotal()))
-		}
-		// With some slack, for a window resized about the threshold not to
-		// go between the two at every step.
-		card := func(cover float32, was bool) bool {
-			if was {
-				return cover < npCardCover+npCardSlack
-			}
-			return cover < npCardCover
-		}
-		cardA, cardC := card(coverA, cs.cardA), card(coverC, cs.cardC)
-		cs.cardA, cs.cardC = cardA, cardC
-		cardS := max(72, min(112, (h-bar)*0.2))
-		side := float32(npSideLeast)
-		if !cardA {
-			side = max(side, coverA)
-		}
-		if !cardC {
-			side = max(side, coverC)
-		}
-		lay := npCalmLay(calm)
-		// What is in the column is as wide as the cover as it is now, for the
-		// progress and the controls to line up with it; the room the column
-		// keeps past it, for the calm cover, stays empty.
-		inner := float32(npSideLeast)
-		switch {
-		case cardA && !cardC:
-			inner = max(inner, lerp(cardS, coverC, lay))
-		case !cardA:
-			inner = max(inner, lerp(coverA, coverC, lay))
-		}
-		// Narrow, the heart, comments and menu go under the artist: beside
-		// the title they left it a few letters.
-		// By the column awake, which calming does not change.
-		stacked := cardA || max(npSideLeast, coverA) < npStackWidth
-		// Calming, the controls first fade (npCalmFade), then the column
-		// closes up and the cover grows, on one curve (npCalmLay).
-		// Calm, the room under the column for the lyrics' tools is gone.
-		foot := lerp(npRowFoot, npCalmFoot, lay)
-		padX := npSideX(w)
-		padR := padX
-		a.more.npPaneW = w - padX - padR - side - npGapX(w)
 		tabs := npTabsRow(c, w)
 		npFade(reveal(tabs, pointerIn), npCalmFade(calm)).Children(func() { a.paneTabs(c, tabs) })
-		row := ui.Row(c.Key("np-row")).Grow(1).Padding(0, padR, foot, padX).Gap(npGapX(w)).AlignItems(ui.Stretch)
+		row := ui.Row(c.Key("np-row")).Grow(1).Padding(0, f.padR, f.foot, f.padX).Gap(npGapX(w)).AlignItems(ui.Stretch)
 		row.Children(func() {
 			var coverTop float32
 			var volume ui.Element
-			col := ui.Column(c.Key("np-side")).Width(inner).Justify(ui.Center).Gap(0)
+			col := ui.Column(c.Key("np-side")).Width(f.inner).Justify(ui.Center).Gap(0)
 			col.Children(func() {
 				coverTop = ui.Box(c.Key("cover-top")).Height(0).LayoutBounds().Y
 				// A card going over to a cover over the title: how far.
 				k := float32(0)
-				if cardA && !cardC {
-					k = lay
+				if f.cardA && !f.cardC {
+					k = f.lay
 				}
 				titleSize := float32(22)
-				if cardA {
+				if f.cardA {
 					titleSize = lerp(19, 22, k)
 				}
 				var infoEl ui.Element
 				info := func() { a.npInfo(c, tr, titleSize) }
 				actions := func(size float32) { a.npActions(c, tr, size) }
 				switch {
-				case cardA:
+				case f.cardA:
 					// The card, and on the way to a cover over the title: the
 					// cover and what plays placed by hand, each between where
 					// the card has it and where the cover over the title would.
-					cover := lerp(cardS, coverC, k)
-					if cardC {
-						cover = cardS
+					cover := lerp(f.cardS, f.coverC, k)
+					if f.cardC {
+						cover = f.cardS
 					}
-					cardH := max(cardS, infoH)
+					cardH := max(f.cardS, f.infoH)
 					// Room for what plays under the cover is made by the time it
 					// fades in there, halfway.
-					blockH := max(cardH, cover+(npTitleGap+infoH)*clamp01(k*2))
-					ui.Box(c.Key("np-card")).Width(inner).Height(blockH).Children(func() {
-						ui.Box(c.Key("np-card-cover")).Absolute().Left(0).Top(lerp((cardH-cardS)/2, 0, k)).Children(func() {
+					blockH := max(cardH, cover+(npTitleGap+f.infoH)*clamp01(k*2))
+					ui.Box(c.Key("np-card")).Width(f.inner).Height(blockH).Children(func() {
+						ui.Box(c.Key("np-card-cover")).Absolute().Left(0).Top(lerp((cardH-f.cardS)/2, 0, k)).Children(func() {
 							a.npCover(c, tr, art, cover)
 						})
 						// What plays cannot slide across the cover growing under
 						// it: it fades out beside the cover, and in under it.
 						infoEl = ui.Column(c.Key("np-info")).Absolute().Gap(4)
 						if k < 0.5 {
-							infoEl.Left(cover + 16).Top((max(cover, infoH) - infoH) / 2).Width(max(40, inner-cover-16)).Opacity(1 - k*2)
+							infoEl.Left(cover + 16).Top((max(cover, f.infoH) - f.infoH) / 2).Width(max(40, f.inner-cover-16)).Opacity(1 - k*2)
 						} else {
-							infoEl.Left(0).Top(cover + npTitleGap).Width(inner).Opacity(k*2 - 1)
+							infoEl.Left(0).Top(cover + npTitleGap).Width(f.inner).Opacity(k*2 - 1)
 						}
 						infoEl.Children(info)
 					})
 				default:
-					a.npCover(c, tr, art, lerp(coverA, coverC, lay))
-					if stacked {
+					a.npCover(c, tr, art, lerp(f.coverA, f.coverC, f.lay))
+					if f.stacked {
 						infoEl = ui.Column(c.Key("np-info")).Margin(npTitleGap, 0, 0, 0).Gap(4).Children(info)
 					}
 				}
-				if stacked {
+				if f.stacked {
 					gap := float32(6)
-					if cardA {
+					if f.cardA {
 						gap = lerp(14, 6, k)
 					}
 					// The heart and the comments at the left, the menu at the
@@ -363,7 +308,7 @@ func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, acc
 						})
 					})
 					// Folded, what plays keeps some room under it.
-					ui.Box(c).Height(10 * lay)
+					ui.Box(c).Height(10 * f.lay)
 				} else {
 					ui.Row(c).Gap(8).AlignItems(ui.Center).Margin(npTitleGap+8, 0, 18, 0).Children(func() {
 						infoEl = ui.Column(c.Key("np-info")).Grow(1).Shrink(1).MinWidth(0).Gap(4).Children(info)
@@ -388,7 +333,7 @@ func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, acc
 				}
 			})
 			// The rest of the column's room, for the lyrics to stay put.
-			ui.Box(c.Key("np-side-room")).Width(side-inner).Margin(0, -npGapX(w), 0, 0)
+			ui.Box(c.Key("np-side-room")).Width(f.side-f.inner).Margin(0, -npGapX(w), 0, 0)
 			tools := lyricToolsNone
 
 			pane := ui.Column(c.Key("pane")).Grow(1).Basis(0).MinWidth(0)
@@ -412,7 +357,7 @@ func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, acc
 				tools = a.npPaneBody(c, tr, h)
 			})
 			// The lyrics' tools go under the volume, in the room the column
-			// leaves at its foot: out of its flow, which moves nothing in it.
+			// leaves at its f.foot: out of its flow, which moves nothing in it.
 			if tools != lyricToolsNone && calm < 0.5 {
 				r, s, v := row.LayoutBounds(), col.LayoutBounds(), volume.LayoutBounds()
 				if v.H == 0 {
@@ -903,152 +848,15 @@ func (a *app) placeLine(line ui.Element, st linesStyle, view ui.Rect, lag float3
 // to it. The lines are held back by lag, how far the glide to the line
 // lit has still to go (lyricGlide). foot, if set, follows the lines.
 func (a *app) timedLines(c *ui.Context, scroll ui.Element, lines []lyrics.Line, pos time.Duration, cur int, lag float32, st linesStyle, foot func()) {
-	pl := a.pl
-	var active ui.Element
 	view := scroll.LayoutBounds()
-	// Through a long break, three dots where the next line will come (#428).
-	d := &a.lyricDots
-	dotsOn := false
-	if st.dots {
-		if next, from, to := interludeAfterLine(lines, cur); next >= 0 && pos >= from && pos < to {
-			if !d.shown || d.next != next {
-				*d = lyricDots{shown: true, fresh: true, next: next}
-			}
-			d.from, d.to, dotsOn = from, to, true
-		} else if next >= 0 && pos < from && pl.Playing() {
-			c.After(from - pos + 20*time.Millisecond)
-		}
-	} else {
-		d.shown = false
-	}
-	// The room they took in the layout the lines were placed by, and
-	// where: they may close up at once this frame.
-	dotsLaid, dotsWere, dotsNext := d.space, d.shown, d.next
+	ds := a.lyricDotsHere(c, lines, pos, cur, st)
+	var active ui.Element
 	scroll.Children(func() {
 		ui.Column(c).Gap(interludeGap).Translate(0, -lag).Children(func() {
 			for i, l := range lines {
-				if d.shown && i == d.next {
-					if dots := a.interludeDots(c, d, dotsOn, pos, st, view, lag); dotsOn {
-						active = dots
-					}
-				}
-				l = a.npLine(l)
-				align := ui.Start
-				if st.center {
-					align = ui.Center
-				}
-				line := ui.ButtonBase(c.Key(i)).Column().AlignItems(align).Padding(10, 12).Radius(14).Gap(6).FocusRing(false).Label(l.Text)
-				// Through a break the line before is sung: the dots stand
-				// for the one to come.
-				on := i == cur && !dotsOn
-				hovered := line.Hovered()
-				alpha := float32(0.28)
-				if on {
-					alpha = 1
-				} else if hovered {
-					alpha = 0.55
-				}
-				blur := float32(0)
-				if st.blur && cur >= 0 && !on && !hovered && !line.FocusVisible() {
-					distance := abs32(float32(i - cur))
-					alpha *= 1 - 0.5*clamp01((distance-1)/4)
-					k := 2 * st.blurLevel
-					blur = min(4*k, 0.9*distance*k)
-				}
-				if hovered {
-					line.Background(white.Alpha(0.06))
-				}
-				// The line sung stands up out of the rest (#354): they are
-				// drawn smaller, it at its size, 1.25 times theirs,
-				// so that it wraps where it is laid out. On the drum the
-				// drum sizes them, and they keep near it.
-				scale := float32(npLineRest)
-				if st.drumR > 0 {
-					scale = 0.94
-				}
-				if on {
-					scale = 1
-				}
-				if st.center {
-					line.TransformOrigin(0.5, 0.5)
-				} else {
-					line.TransformOrigin(0, 0.5)
-				}
-				a.placeLine(line, st, view, lag)
-				line.AnimatePose(ui.Pose{Scale: scale}, a.npLineMotion())
-				glows := on && a.settings.NpLight
-				line.Children(func() {
-					// The line fades as a pose, in frames that only paint, rather
-					// than building the view at the display's rate as it does.
-					text := ui.Column(c).AlignItems(align).Gap(6)
-					text.AnimatePose(ui.Pose{Fade: 1 - alpha}, ui.Animation{Duration: 380 * time.Millisecond})
-					if st.blur {
-						text.Blur(text.AnimateTo("depth", blur, ui.Animation{Duration: 300 * time.Millisecond}))
-					}
-					var sungAt ui.Element
-					hasSung := false
-					text.Children(func() {
-						sung := ui.Box(c.Key("sung"))
-						sungAt, hasSung = sung, true
-						sung.Children(func() {
-							if len(l.Words) > 0 {
-								// Every line of words is built the same, lit or not:
-								// the line coming in turned from one text into
-								// a run per word, laid out anew, and the
-								// lyrics hitched as they moved on (a viewer, 1.3.1).
-								// The line sung keeps it for its room, unseen,
-								// and is painted over it lit as far as it is
-								// sung, through and across its words (跟唱高亮).
-								words := ui.RichText(c.Key("words")).FontSize(st.size).FontWeight(st.weight).LineHeight(st.lineHeight).LetterSpacing(npLyricSpacing)
-								if st.center {
-									words.TextAlign(ui.Center)
-								}
-								words.Children(func() {
-									for wi, wd := range l.Words {
-										ui.Text(c.Key(wi), wd.Text).TextColor(white)
-									}
-								})
-								if on {
-									words.Opacity(0)
-									sung.Draw(func(p *ui.Painter, r ui.Rect) { a.paintLineSung(p, r, l, st) })
-								}
-							} else {
-								t := ui.Text(c, l.Text).FontSize(st.size).FontWeight(st.weight).LineHeight(st.lineHeight).LetterSpacing(npLyricSpacing).TextColor(white)
-								if st.center {
-									t.TextAlign(ui.Center)
-								}
-							}
-						})
-						if l.Translation != "" && a.settings.LyricTrans {
-							t := ui.Text(c, l.Translation).FontSize(17).FontWeight(600).TextColor(white.Alpha(0.7))
-							if st.center {
-								t.TextAlign(ui.Center)
-							}
-						} else if l.Roman != "" && a.settings.LyricRoman {
-							// How it reads, where the translation goes (1.4.0).
-							t := ui.Text(c.Key("roman"), l.Roman).FontSize(17).FontWeight(600).TextColor(white.Alpha(0.7))
-							if st.center {
-								t.TextAlign(ui.Center)
-							}
-						}
-					})
-					// The glow over the line sung, where it was laid out, outside
-					// the text: in it, the depth blur clearing as the line came on
-					// cut the glow to the text's box, a hard-edged block for the
-					// first 0.3 s of each line (test.41).
-					if glows && hasSung {
-						if sb, lb := sungAt.LayoutBounds(), line.LayoutBounds(); sb.W > 0 && sb.H > 0 {
-							ui.Box(c.Key("glow-at")).Absolute().Left(sb.X-lb.X).Top(sb.Y-lb.Y).Size(sb.W, sb.H).PassThrough().Children(func() {
-								a.lineGlow(c, l, st)
-							})
-						}
-					}
-				})
-				if line.Clicked() {
-					pl.Seek(l.At - st.shift)
-				}
-				if on {
-					active = line
+				_, on := a.lyricLineOf(c, i, l, cur, ds.on, pos, st, view, lag)
+				if on.Valid() {
+					active = on
 				}
 			}
 		})
@@ -1056,59 +864,7 @@ func (a *app) timedLines(c *ui.Context, scroll ui.Element, lines []lyrics.Line, 
 			foot()
 		}
 	})
-	box := scroll.LayoutBounds()
-	// The pane narrows and widens, the lines wrap again, and the offset kept
-	// would show lines not sung yet until the next one came (#56).
-	focus := lyricFocus{st.focusY, box.W, box.H, st.size, st.tilt, a.lyricFamily(), a.settings.LyricTrans, a.settings.LyricRoman}
-	// Wait for layout to take the new padding or type size before measuring the target.
-	if focus != a.lyricGlide.focus {
-		a.lyricGlide.focus = focus
-		// The new layout may move the offset to keep it in range: not the
-		// listener scrolling.
-		a.lyricGlide.reflowed = true
-		a.lyricAt = -2
-		c.AnimationFrame()
-		return
-	}
-	// Bring the line sung to the center of the arc, or a third of the way down.
-	// Not while the listener looks through the lines.
-	// The dots through a break are a place of their own to go to.
-	at := cur
-	if dotsOn {
-		at = -3 - d.next
-	}
-	if at != a.lyricAt && !a.lyricGlide.holding(c, scroll) {
-		if st.focusY == 0 {
-			box = scroll.Bounds()
-		}
-		target := float32(0)
-		if active.Valid() {
-			// Where the glide is going, without where it still is.
-			lb := active.LayoutBounds()
-			laid := lb.H > 0
-			if dotsOn {
-				// They grow from nothing: where they will be, open.
-				laid, lb.H = lb.W > 0, interludeHeight(st)
-			} else if dotsWere && dotsNext <= cur {
-				// The dots before it close up: it goes up by their room.
-				lb.Y -= dotsLaid
-			}
-			if laid && box.H > 0 {
-				target = lb.Y - box.Y + a.lyricScroll.Y - box.H*0.3
-				if st.focusY > 0 {
-					target = lb.Y + lb.H/2 - box.Y + a.lyricScroll.Y - st.focusY
-				}
-			} else {
-				return // not laid out yet: the next frame scrolls
-			}
-		}
-		a.lyricAt = at
-		a.lyricGlide.to(c, &a.lyricScroll, min(max(0, target), a.lyricScroll.MaxY), st.bounce)
-		if a.npK < 0.5 {
-			// Opening: they are there, rather than scrolling as the view grows.
-			a.lyricGlide.on = false
-		}
-	}
+	a.lyricGo(c, scroll, active, cur, ds, st)
 }
 
 // lyricFocus records the layout inputs that can move the line relative to the arc.
