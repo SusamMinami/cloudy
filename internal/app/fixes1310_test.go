@@ -169,7 +169,7 @@ func TestSidebarAsChosen(t *testing.T) {
 	// Reordered, the hidden stay where they were.
 	b := newTestApp()
 	b.settings = defaultSettings()
-	b.settings.SideHidden = []string{"cloud"}
+	b.settings.SideHidden = []string{"recent"}
 	shown := []string{}
 	for _, id := range b.settings.sideOrder() {
 		if b.settings.sideOn(id) {
@@ -179,7 +179,7 @@ func TestSidebarAsChosen(t *testing.T) {
 	shown[0], shown[1] = shown[1], shown[0] // 私人 FM over 为你推荐
 	b.sideReorder(shown)
 	got := b.settings.sideOrder()
-	if got[0] != "fm" || got[1] != "home" || slices.Index(got, "cloud") != slices.Index(got, "recent")+1 {
+	if got[0] != "fm" || got[1] != "home" || slices.Index(got, "recent") != slices.Index(got, "local")+1 {
 		t.Errorf("reordered %v", got)
 	}
 

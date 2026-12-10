@@ -85,16 +85,6 @@ func TestListHeadFrames(t *testing.T) {
 			a.dl.queue.waiting = []netease.Track{songs[0]}
 			a.open(route{page: pageDownloads})
 		}},
-		{"cloud", func(a *app) {
-			a.profile = &netease.Profile{UserID: 1, Nickname: "测试用户"}
-			var drive []netease.Track
-			for _, tr := range songs {
-				tr.Privilege = &netease.Privilege{ID: tr.ID, Pl: 320000, Cs: true}
-				drive = append(drive, tr)
-			}
-			a.cloud.drive = &netease.CloudDrive{Songs: drive, Used: 238 << 20, Max: 60 << 30}
-			a.open(route{page: pageCloud})
-		}},
 		{"playlist", func(a *app) {
 			pl := &netease.Playlist{ID: 77, Name: "测试用户喜欢的音乐", SpecialType: 5, PlayCount: 9347, SubscribedCount: 1,
 				CoverURL: covers[0], Tracks: songs, TrackCount: len(songs)}

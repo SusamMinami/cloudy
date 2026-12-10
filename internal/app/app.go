@@ -26,7 +26,6 @@ const (
 	pageUser
 	pageDownloads
 	pageRecent
-	pageCloud
 	pageStyle // the day's songs in the styles picked
 	pageLocal // the listener's own music, in the folders they chose
 	// pageHistoryDaily shows the past daily recommendations NetEase keeps.
@@ -224,7 +223,6 @@ type app struct {
 	sideDragging  bool            // the sidebar's edge is being dragged
 	shownTracks   []netease.Track // the songs the page lists now, for choosing among them
 	recent        recentState     // the songs played on this computer
-	cloud         cloudState      // the listener's music cloud drive
 	outputList    outputList      // the audio outputs, as last listed
 
 	fmMode        int // the FM mode chosen, in fmModes
@@ -262,7 +260,6 @@ type app struct {
 	dialogFlyK            float32
 	playFlies             func(ui.Element)   // what hides the play button being built as it flies
 	pageDir               int                // the way the page last changed: 1 in, -1 back, 0 across
-	feedback              feedbackState      // the message being written, in the settings
 	roam                  *roamer            // what deals the songs of styles
 	miniWin               *mygo.Window       // the window that floats, once opened
 	splashed              bool               // the record has come in, as the app started

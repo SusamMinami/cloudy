@@ -31,7 +31,6 @@ var sideItems = []sideItem{
 	{id: "downloads", label: "下载歌曲", icon: iconDownload},
 	{id: "local", label: "本地音乐", icon: iconLibrary},
 	{id: "recent", label: "最近播放", icon: iconHistory},
-	{id: "cloud", label: "我的音乐云盘", icon: iconCloud},
 	{id: "mine", label: "我的歌单", icon: iconNote, group: true},
 	{id: "saved", label: "收藏的歌单", icon: iconNote, group: true},
 	{id: "albums", label: "我的专辑", icon: iconAlbum, group: true},
@@ -166,10 +165,6 @@ func (a *app) sideList(c *ui.Context) {
 			a.navItem(c, it.icon, it.label, route{page: pageLocal})
 		case "recent":
 			a.navItem(c, it.icon, it.label, route{page: pageRecent})
-		case "cloud":
-			if a.profile != nil {
-				a.navItem(c, it.icon, it.label, route{page: pageCloud})
-			}
 		case "mine":
 			a.myPlaylists(c, it.label, a.mine, true, &a.mineCollapsed)
 		case "saved":

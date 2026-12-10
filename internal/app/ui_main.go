@@ -144,7 +144,6 @@ func (a *app) view(c *ui.Context) {
 	a.deletePlaylistDialog(c)
 	a.downloadDeleteDialog(c)
 	a.downloadConfirmDialog(c)
-	a.cloudDeleteDialog(c)
 	a.settingsPanel(c)
 	a.globalGlassDialog(c)
 	a.signOutDialog(c)
@@ -412,8 +411,6 @@ func (a *app) load(r route) {
 		a.recent.sure = false
 	case pageHistoryDaily:
 		a.loadHistoryDays()
-	case pageCloud:
-		a.loadCloud(false)
 	case pageLocal:
 		a.loadLibrary(false)
 	case pageStyle:
@@ -758,8 +755,6 @@ func (a *app) content(c *ui.Context, foreground float32) {
 			a.downloadsPage(c)
 		case pageRecent:
 			a.recentPage(c)
-		case pageCloud:
-			a.cloudPage(c)
 		case pageLocal:
 			a.localPage(c)
 		case pageStyle:

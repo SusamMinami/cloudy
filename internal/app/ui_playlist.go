@@ -382,12 +382,6 @@ func (a *app) pageArt() string {
 		if covers := listCovers(a.lib.tracks); len(covers) > 0 {
 			return covers[0]
 		}
-	case pageCloud:
-		if d := a.cloud.drive; d != nil {
-			if covers := listCovers(d.Songs); len(covers) > 0 {
-				return covers[0]
-			}
-		}
 	case pageStyle:
 		if url := styleCover(a.style.songs.Songs); url != "" {
 			return url

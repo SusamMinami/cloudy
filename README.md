@@ -73,7 +73,6 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 
 - 风格漫游：语种、心情、场景、曲风可以叠加
 - 私人 FM、心动模式、历史日推
-- 云盘：删除、读取你上传的歌词
 - 下载：按歌手、专辑分文件夹，自定义文件名，写入标签、封面和歌词
 - 本地音乐：MP3、FLAC、M4A、WAV、AIFF、WMA、DSD
 - 歌曲百科

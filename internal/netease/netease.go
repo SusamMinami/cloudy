@@ -821,14 +821,6 @@ func LyricsWithRoman(id int64) (LyricTexts, error) {
 	if yrc != "" && words.Yromlrc.Lyric != "" {
 		roman = words.Yromlrc.Lyric
 	}
-	if placeholderLyrics(lrc) && yrc == "" {
-		// None in the catalog: a song of the listener's cloud drive may
-		// have its own there (cloud_lyrics.go).
-		lrc, translation, roman = "", "", ""
-		if clrc, cyrc, err := cloudLyricsOf(id); err == nil {
-			lrc, yrc = clrc, cyrc
-		}
-	}
 	return LyricTexts{LRC: lrc, Translation: translation, YRC: yrc, Roman: roman}, nil
 }
 

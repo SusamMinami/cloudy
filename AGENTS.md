@@ -75,7 +75,7 @@ The settings follow one design (decided 2026-11-28, revised the same day; mockup
 - Sliders (`settingSlider`) and the swatches of 主题色 stay: they are values that a menu can't hold. 主题色 is one row: our colours, then the desktop's, the cover's and the wheel (`accentSwatch`), the one chosen ringed.
 - A group has two rows or more: a lone row joins the group next to it.
 - Paths are a `k.menu` value of their last two names (`shortPath`); the whole path is in the row's tooltip.
-- Exceptions are the rich cards (`k.block`: account, about, support, feedback and the glass preview), which have their own layout.
+- Exceptions are the rich cards (`k.block`: account, about, support and the glass preview), which have their own layout.
 - Corners are 8, 14, 20 or 26 (`TestCornersKeepToFour`).
 
 ## Tests

@@ -93,7 +93,6 @@ func (a *app) signedIn(prof *netease.Profile) {
 	a.style = styleState{}
 	a.radar = radarState{open: a.radar.open}
 	a.myAlbums, a.myAlbumsErr, a.myAlbumsBusy = nil, "", false
-	a.cloud = cloudState{}
 	// What the listener may play, and follows, changed: load the pages
 	// again.
 	a.playlists = map[int64]*netease.Playlist{}

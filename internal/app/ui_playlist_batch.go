@@ -483,13 +483,6 @@ func (a *app) songsBar(c *ui.Context, tracks []netease.Track, liked bool, foregr
 		queue := pillButton(c.Key("batch-queue"), iconQueue, "加入队列", pal.hover.Over(pal.bg), pal.text)
 		toList := pillButton(c.Key("batch-playlist"), iconPlus, "加入歌单", pal.hover.Over(pal.bg), pal.text)
 		buttons := []ui.Element{download, like, next, queue, toList}
-		// The drive's songs can leave it (#75), after a dialog that asks.
-		var cloudDel ui.Element
-		onCloud := a.route.page == pageCloud
-		if onCloud {
-			cloudDel = pillButton(c.Key("batch-cloud-delete"), iconTrash, "删除", pal.hover.Over(pal.bg), dangerColor)
-			buttons = append(buttons, cloudDel)
-		}
 		if chosenN == 0 {
 			for _, b := range buttons {
 				b.Disabled(true).Opacity(0.5)
@@ -519,9 +512,6 @@ func (a *app) songsBar(c *ui.Context, tracks []netease.Track, liked bool, foregr
 			// The choice stays until a playlist is picked: the menu may
 			// be closed without one.
 			a.addAllMenu(toList, false, a.chosenOf(tracks))
-		case onCloud && cloudDel.Clicked():
-			// The choice stays until the songs are deleted.
-			a.confirmCloudDelete(a.chosenOf(tracks))
 		}
 		if pillButton(c.Key("batch-cancel"), nil, "取消", pal.hover.Over(pal.bg), pal.text).Clicked() {
 			a.cancelBatch()
