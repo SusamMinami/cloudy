@@ -6,7 +6,7 @@ import (
 	"netease-music-mygo/internal/netease"
 )
 
-// The pages of the listener's own songs (本地音乐, 下载歌曲)
+// The pages of the listener's own songs
 // head their lists as a playlist or an album heads its: a cover, what kind
 // of list it is, its name, a line of what it holds, and a row of buttons
 // that starts with 播放 and 随机播放, has what the page does most, and ends

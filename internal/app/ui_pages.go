@@ -323,9 +323,9 @@ func (a *app) playlistHeader(c *ui.Context, pl *netease.Playlist) {
 			ui.Text(c, strings.Join(meta, " · ")).FontSize(13).TextColor(p.muted)
 			a.introLine(c, "歌单简介", pl.Description, 0)
 			if a.batchActive(pl.ID) {
-				hint := "选择歌曲，完成后在下方选择下载、喜欢、下一首播放或加入队列"
+				hint := "选择歌曲，完成后在下方选择喜欢、下一首播放或加入队列"
 				if pl.SpecialType == 5 {
-					hint = "选择歌曲，完成后在下方选择下载、取消喜欢或加入队列"
+					hint = "选择歌曲，完成后在下方选择取消喜欢或加入队列"
 				}
 				if a.batch.order {
 					hint = "按住歌曲拖到想要的位置；先点选几首，可以一起拖"
@@ -568,11 +568,9 @@ func (a *app) trackRowsGrouped(c *ui.Context, tracks []netease.Track, groups []a
 			})
 		}
 		// A liked song's heart shows; the others' as the pointer is on them.
-		// A downloaded song, NetEase's still, has one too (1.3.10); a
-		// file NetEase knows nothing of keeps the room, its row in line.
 		if !batch {
 			ui.Box(c).Size(32, 32).Center().Children(func() {
-				if !heartless(tr) && (a.liked[tr.ID] || hovered) {
+				if a.liked[tr.ID] || hovered {
 					a.likeButton(c.Key("like"), tr, 15, p.muted)
 				}
 			})

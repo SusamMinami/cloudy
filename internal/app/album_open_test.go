@@ -85,7 +85,7 @@ var timeZero time.Time
 // found again: the switch and the album index stay.
 func TestAlbumSortAgain(t *testing.T) {
 	a := newTestApp()
-	a.route = route{page: pageDownloads}
+	a.route = route{page: pageRecent}
 	song := func(name, album string) netease.Track {
 		return netease.Track{Name: name, Album: netease.Album{Name: album}, Artists: []netease.Artist{{Name: "r"}}}
 	}

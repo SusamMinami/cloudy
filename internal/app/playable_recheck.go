@@ -25,7 +25,7 @@ const queueRecheckGap = 10 * time.Minute
 // looksUnplayable reports whether tr is a NetEase song its privilege keeps
 // from playing: one a membership could let play.
 func looksUnplayable(tr *netease.Track) bool {
-	return tr.ID > 0 && tr.LocalPath == "" && !tr.Playable()
+	return tr.ID > 0 && !tr.Playable()
 }
 
 // recheckPlayable asks NetEase what the listener may play now of those of
@@ -73,7 +73,7 @@ func (a *app) privilegesCame(gen int, tracks []netease.Track, by map[int64]netea
 		return
 	}
 	for i := range tracks {
-		if pr, ok := by[tracks[i].ID]; ok && tracks[i].LocalPath == "" {
+		if pr, ok := by[tracks[i].ID]; ok {
 			tracks[i].Privilege = &pr
 		}
 	}
@@ -101,7 +101,7 @@ func (a *app) knownPrivileges(tracks []netease.Track) {
 	ask := false
 	for i := range tracks {
 		tr := &tracks[i]
-		if pr, ok := a.privKnown[tr.ID]; ok && tr.LocalPath == "" {
+		if pr, ok := a.privKnown[tr.ID]; ok {
 			tr.Privilege = &pr
 		} else if looksUnplayable(tr) {
 			ask = true

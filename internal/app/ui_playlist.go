@@ -116,10 +116,6 @@ func albumLead(t *netease.Track) string {
 	if a := strings.TrimSpace(t.Album.TagArtist); a != "" {
 		return a
 	}
-	if t.LocalPath != "" && len(t.Artists) > 0 && t.Artists[0].ID == 0 {
-		// Named by its tags, not by NetEase, whose artists come apart.
-		return leadArtist(firstArtist(t))
-	}
 	return firstArtist(t)
 }
 
@@ -376,12 +372,6 @@ func (a *app) pageArt() string {
 			}
 			return d.profile.PicURL
 		}
-	case pageDownloads:
-		return a.downloadArtURL()
-	case pageLocal:
-		if covers := listCovers(a.lib.tracks); len(covers) > 0 {
-			return covers[0]
-		}
 	case pageStyle:
 		if url := styleCover(a.style.songs.Songs); url != "" {
 			return url
@@ -477,9 +467,9 @@ func (a *app) queueShown(tracks []netease.Track, i int) ([]netease.Track, int) {
 	return tracks, i
 }
 
-// sameSong reports whether x and y are one song: of NetEase, or a file.
+// sameSong reports whether x and y are one song of NetEase's.
 func sameSong(x, y *netease.Track) bool {
-	return x.ID == y.ID && x.LocalPath == y.LocalPath
+	return x.ID == y.ID
 }
 
 // playList plays tracks from the first that can, shuffled or not.
@@ -633,8 +623,8 @@ func (a *app) listTools(c *ui.Context, tracks, shown []netease.Track) {
 		}
 		// Back to the song playing is a button floating over the list
 		// (listFloats), as it scrolls out of view.
-		// A playlist's and the downloads' own menus start theirs.
-		if pg := a.route.page; pg != pagePlaylist && pg != pageDownloads && pg != pageLocal {
+		// A playlist's own menu starts theirs.
+		if pg := a.route.page; pg != pagePlaylist {
 			a.batchEntry(c)
 		}
 		field := ui.Row(c).Width(210).Height(32).PaddingX(12).Gap(7).Radius(999).AlignItems(ui.Center)

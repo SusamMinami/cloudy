@@ -3,10 +3,8 @@ package player
 import (
 	"context"
 	"errors"
-	"fmt"
 	"math"
 	"math/rand/v2"
-	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -14,7 +12,6 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/audio"
 
-	"netease-music-mygo/internal/local"
 	"netease-music-mygo/internal/lyrics"
 	"netease-music-mygo/internal/netease"
 )
@@ -40,11 +37,6 @@ type Player struct {
 	Cache *Cache
 	// Loud keeps how loud tracks were measured to be, if set.
 	Loud *Loudness
-	// LocalFile, if set, returns the listener's file of a song, or "": a
-	// song downloaded, or a file found to be it, plays from it wherever it
-	// was started from, not from the network. It is called off the
-	// window's goroutine.
-	LocalFile func(t netease.Track) string
 	// Changed, if set, hears that what plays, where it is or whether it
 	// plays changed.
 	Changed func()
@@ -1219,53 +1211,9 @@ var songURL = netease.SongURLContext
 // lyricsOf fetches a song's lyrics; tests keep it off the network.
 var lyricsOf = netease.LyricsWithRoman
 
-// openLocal opens the song in the file at path, of a format local.Playable
-// takes.
-func openLocal(path string, d int64) (*netease.Stream, stream, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, nil, fmt.Errorf("本地文件无法读取：%s", filepath.Base(path))
-	}
-	info, err := f.Stat()
-	if err != nil {
-		f.Close()
-		return nil, nil, fmt.Errorf("本地文件无法读取：%s", filepath.Base(path))
-	}
-	ext := strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")
-	if !local.Playable("." + ext) {
-		f.Close()
-		return nil, nil, &UnsupportedError{Format: strings.ToUpper(ext)}
-	}
-	st := &netease.Stream{Size: info.Size(), Type: ext, Level: "exhigh", Path: path}
-	switch ext {
-	case "flac", "wav", "aif", "aiff", "aifc":
-		st.Level = "lossless"
-	case "dsf", "dff":
-		st.Level = "hires"
-	}
-	s, err := openStream(opened(f, info.Size()), d)
-	if err != nil {
-		f.Close()
-		return nil, nil, err
-	}
-	return st, s, nil
-}
-
 func (p *Player) openContext(ctx context.Context, t netease.Track, level string) (*netease.Stream, stream, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, nil, err
-	}
-	if t.LocalPath != "" {
-		return openLocal(t.LocalPath, t.Duration)
-	}
-	if p.LocalFile != nil && t.ID > 0 {
-		// Downloaded: from its file, whatever page it was started from. A
-		// file that fails to open plays from the network instead.
-		if path := p.LocalFile(t); path != "" {
-			if st, s, err := openLocal(path, t.Duration); err == nil {
-				return st, s, nil
-			}
-		}
 	}
 	dl, info, ok := p.Cache.lookup(t.ID, level)
 	if ok {
@@ -1435,7 +1383,7 @@ func (p *Player) RefreshCover() {
 }
 
 func (p *Player) Requality() {
-	if p.track == nil || p.track.LocalPath != "" || p.at < 0 || p.at >= len(p.order) {
+	if p.track == nil || p.at < 0 || p.at >= len(p.order) {
 		return
 	}
 	lines, loaded := p.lyrics, p.lyricsLoaded

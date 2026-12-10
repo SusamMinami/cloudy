@@ -1,7 +1,6 @@
 package app
 
 import (
-	"path/filepath"
 	"strings"
 	"unicode"
 
@@ -39,12 +38,8 @@ func cmpUnknownLast(x, y int) int {
 	return 1
 }
 
-// sortName is what names t for its order in an album: its file's name for
-// a file, else its title.
+// sortName is what names t for its order in an album: its title.
 func sortName(t *netease.Track) string {
-	if t.LocalPath != "" {
-		return strings.TrimSuffix(filepath.Base(t.LocalPath), filepath.Ext(t.LocalPath))
-	}
 	return t.Name
 }
 

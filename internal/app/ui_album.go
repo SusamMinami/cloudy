@@ -100,20 +100,6 @@ func (a *app) albumHeader(c *ui.Context, d *albumData) {
 					a.toggleAlbum(*al)
 				}
 				a.sharePill(c, "专辑", al.Name, al.URL(), d.counts.Shares, fit)
-				// The whole album at once (#86). It says 已下载 once every
-				// song it may download is on the disk, and still downloads
-				// again one deleted by hand since.
-				label, icon, color := "下载", iconDownload, p.text
-				switch a.albumDownloadState(al) {
-				case albumDownloaded:
-					label, icon, color = "已下载", iconCheck, p.muted
-				case albumDownloading:
-					label = "下载中"
-				}
-				if b := pillIcon(c.Key("download"), icon, label, p.hover.Over(p.bg), color); b.Clicked() {
-					a.growFrom("download-confirm", b, 18)
-					a.confirmAlbumDownload(al)
-				}
 			})
 		})
 	})
@@ -168,58 +154,4 @@ func (a *app) albumCard(c *ui.Context, al *netease.AlbumProfile) ui.Element {
 		a.open(route{page: pageAlbum, id: al.ID})
 	}
 	return card
-}
-
-// How far an album's songs are downloaded, for its 下载 button.
-const (
-	albumNotDownloaded = iota
-	albumDownloading   // the rest wait in the download queue
-	albumDownloaded    // every song that may download is on the disk
-)
-
-// albumDownloadState says how far the album's songs are downloaded, by the
-// index the player keeps (no disk read each frame).
-func (a *app) albumDownloadState(al *netease.AlbumProfile) int {
-	files, _ := a.dl.files.Load().(map[int64]string)
-	may, have, pending := 0, 0, 0
-	for i := range al.Songs {
-		tr := &al.Songs[i]
-		if !tr.Playable() {
-			continue
-		}
-		may++
-		switch {
-		case files[tr.ID] != "":
-			have++
-		case a.downloadPending(tr.ID):
-			pending++
-		}
-	}
-	switch {
-	case may == 0 || have+pending < may:
-		return albumNotDownloaded
-	case pending > 0:
-		return albumDownloading
-	}
-	return albumDownloaded
-}
-
-// confirmAlbumDownload asks before queueing the album's songs not
-// downloaded yet. The album's own cover and name go with songs the album's
-// answer left without them, for their tags.
-func (a *app) confirmAlbumDownload(al *netease.AlbumProfile) {
-	tracks := make([]netease.Track, len(al.Songs))
-	copy(tracks, al.Songs)
-	for i := range tracks {
-		if tracks[i].Album.PicURL == "" {
-			tracks[i].Album.PicURL = al.PicURL
-		}
-		if tracks[i].Album.Name == "" {
-			tracks[i].Album.Name = al.Name
-		}
-		if tracks[i].Album.ID == 0 {
-			tracks[i].Album.ID = al.ID
-		}
-	}
-	a.confirmDownload(tracks, al.Name)
 }

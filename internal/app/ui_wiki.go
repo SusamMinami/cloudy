@@ -30,7 +30,7 @@ type wikiState struct {
 
 // wikiShown reports whether tr has a wiki: a song of NetEase's.
 func wikiShown(tr *netease.Track) bool {
-	return tr != nil && tr.ID > 0 && tr.LocalPath == ""
+	return tr != nil && tr.ID > 0
 }
 
 // wikiFor returns the wiki of tr, loading it the first time.

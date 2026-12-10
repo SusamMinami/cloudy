@@ -91,23 +91,3 @@ func TestSharePage(t *testing.T) {
 		t.Error("a private playlist offers its link")
 	}
 }
-
-// 下载 on an album's page asks first, and queues its songs only once
-// confirmed.
-func TestAlbumDownloadAsks(t *testing.T) {
-	a, tt := socialAlbum(1200)
-	if err := tt.Click("下载"); err != nil {
-		t.Fatal(err)
-	}
-	settle(tt)
-	if !a.dl.confirm.open || a.dl.queue.running != nil {
-		t.Fatalf("asked %v, job %+v", a.dl.confirm.open, a.dl.queue.running)
-	}
-	if err := tt.Click("取消"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Frame()
-	if a.dl.confirm.open || a.dl.queue.running != nil || len(a.dl.queue.waiting) != 0 {
-		t.Error("cancelling downloaded")
-	}
-}

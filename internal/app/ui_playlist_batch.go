@@ -7,7 +7,6 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/netease"
 )
 
@@ -54,45 +53,6 @@ func (a *app) playlistDetailsHead(pl *netease.Playlist) func(c *ui.Context, ink 
 			})
 		})
 	}
-}
-
-// downloadAll queues every song of tracks the listener may play and does
-// not have yet, in their order.
-func (a *app) downloadAll(tracks []netease.Track) {
-	a.loadDownloads(false)
-	queued, skipped, have := 0, 0, 0
-	for _, tr := range tracks {
-		if tr.LocalPath != "" || a.downloaded(tr.ID) {
-			skipped++
-			have++
-			continue
-		}
-		if !tr.Playable() || a.downloadPending(tr.ID) {
-			skipped++
-			continue
-		}
-		a.dl.queue.add(tr)
-		queued++
-	}
-	switch {
-	case queued == 0 && have > 0 && have == len(tracks):
-		a.toast = "这些歌都已经下载过了"
-	case queued == 0:
-		a.toast = "没有可下载的歌曲"
-	case skipped > 0:
-		a.toast = fmt.Sprintf("已加入 %d 首下载，跳过 %d 首", queued, skipped)
-	default:
-		a.toast = fmt.Sprintf("已加入 %d 首下载", queued)
-	}
-	a.pumpDownload()
-	a.saveDownloadQueue()
-	a.redraw()
-}
-
-// downloadPending reports whether the song is being saved or waits in the
-// download queue.
-func (a *app) downloadPending(id int64) bool {
-	return a.dl.queue.pending(songKey{}.key(netease.Track{ID: id}))
 }
 
 // likeAll likes every song of tracks not liked yet. The hearts fill at
@@ -201,7 +161,7 @@ func (a *app) addAllToQueue(tracks []netease.Track) {
 	var add []netease.Track
 	skipped := 0
 	for _, tr := range tracks {
-		if tr.Playable() && tr.LocalPath == "" {
+		if tr.Playable() {
 			add = append(add, tr)
 		} else {
 			skipped++
@@ -220,13 +180,12 @@ func (a *app) addAllToQueue(tracks []netease.Track) {
 }
 
 type batchSelection struct {
-	on        bool
-	playlist  int64
-	songs     bool  // the songs a page other than a playlist lists
-	at        route // that page
-	downloads bool
-	order     bool // to change the playlist's order (ui_order_mode.go)
-	selected  map[int64]bool
+	on       bool
+	playlist int64
+	songs    bool  // the songs a page other than a playlist lists
+	at       route // that page
+	order    bool  // to change the playlist's order (ui_order_mode.go)
+	selected map[int64]bool
 	// anchor is the song last clicked without Shift: a Shift-click chooses
 	// the songs from it to the one clicked, as in Explorer.
 	anchor int64
@@ -239,11 +198,6 @@ func (a *app) startBatch(pl *netease.Playlist) {
 	a.redraw()
 }
 
-func (a *app) startDownloadBatch() {
-	a.batch = batchSelection{on: true, downloads: true, selected: map[int64]bool{}}
-	a.redraw()
-}
-
 func (a *app) cancelBatch() {
 	if !a.batch.on {
 		return
@@ -253,11 +207,7 @@ func (a *app) cancelBatch() {
 }
 
 func (a *app) batchActive(plID int64) bool {
-	return a.batch.on && !a.batch.downloads && a.route.page == pagePlaylist && a.route.id == plID && a.batch.playlist == plID
-}
-
-func (a *app) downloadBatchActive() bool {
-	return a.batch.on && a.batch.downloads && a.route.page == pageDownloads
+	return a.batch.on && a.route.page == pagePlaylist && a.route.id == plID && a.batch.playlist == plID
 }
 
 func (a *app) rowsBatchActive() bool {
@@ -266,9 +216,6 @@ func (a *app) rowsBatchActive() bool {
 	}
 	if a.batch.songs {
 		return a.route == a.batch.at
-	}
-	if a.batch.downloads {
-		return a.route.page == pageDownloads
 	}
 	return a.batchActive(a.route.id)
 }
@@ -367,42 +314,6 @@ func (a *app) batchAll(pl *netease.Playlist) bool {
 	return len(pl.Tracks) > 0 && a.batchCount(pl) == len(pl.Tracks)
 }
 
-func (a *app) downloadBatchCount() int {
-	n := 0
-	for _, it := range a.dl.items {
-		if a.batch.selected[it.Track.ID] {
-			n++
-		}
-	}
-	return n
-}
-
-func (a *app) downloadBatchAll() bool {
-	return len(a.dl.items) > 0 && a.downloadBatchCount() == len(a.dl.items)
-}
-
-func (a *app) downloadBatchSelectAll() {
-	if a.downloadBatchAll() {
-		a.batch.selected = map[int64]bool{}
-	} else {
-		a.batch.selected = make(map[int64]bool, len(a.dl.items))
-		for _, it := range a.dl.items {
-			a.batch.selected[it.Track.ID] = true
-		}
-	}
-	a.redraw()
-}
-
-func (a *app) downloadBatchItems() []download.Item {
-	var out []download.Item
-	for _, it := range a.dl.items {
-		if a.batch.selected[it.Track.ID] {
-			out = append(out, it)
-		}
-	}
-	return out
-}
-
 // batchCheck is the mark of a song chosen in the playlist.
 func (a *app) batchCheck(c *ui.Context, selected bool) {
 	pal := a.pal
@@ -419,12 +330,6 @@ func (a *app) batchCheck(c *ui.Context, selected bool) {
 // how many are chosen, Select All, the three actions, and Cancel.
 func (a *app) batchBar(c *ui.Context, foreground float32) {
 	if !a.batch.on {
-		return
-	}
-	if a.batch.downloads {
-		if a.route.page == pageDownloads {
-			a.downloadBatchBar(c, foreground)
-		}
 		return
 	}
 	if a.songsBatchActive() {
@@ -471,7 +376,6 @@ func (a *app) songsBar(c *ui.Context, tracks []netease.Track, liked bool, foregr
 			}
 		}
 		ui.Spacer(c)
-		download := pillButton(c.Key("batch-download"), iconDownload, "下载", pal.accent, pal.onAccent)
 		// 喜欢, as the heart says everywhere else: 收藏 is for playlists
 		// and albums.
 		likeLabel, likeIcon := "喜欢", iconHeart
@@ -482,7 +386,7 @@ func (a *app) songsBar(c *ui.Context, tracks []netease.Track, liked bool, foregr
 		next := pillButton(c.Key("batch-next"), iconNext, "下一首播放", pal.hover.Over(pal.bg), pal.text)
 		queue := pillButton(c.Key("batch-queue"), iconQueue, "加入队列", pal.hover.Over(pal.bg), pal.text)
 		toList := pillButton(c.Key("batch-playlist"), iconPlus, "加入歌单", pal.hover.Over(pal.bg), pal.text)
-		buttons := []ui.Element{download, like, next, queue, toList}
+		buttons := []ui.Element{like, next, queue, toList}
 		if chosenN == 0 {
 			for _, b := range buttons {
 				b.Disabled(true).Opacity(0.5)
@@ -494,10 +398,6 @@ func (a *app) songsBar(c *ui.Context, tracks []netease.Track, liked bool, foregr
 			return chosen
 		}
 		switch {
-		case download.Clicked():
-			// The choice stays until the dialog says which of the songs
-			// are downloaded already and the listener confirms (#86).
-			a.confirmBatchDownload(a.chosenOf(tracks))
 		case like.Clicked():
 			if liked {
 				a.unlikeAll(take())
@@ -534,34 +434,4 @@ func (a *app) floatBar(c *ui.Context) ui.Element {
 	p := a.pal
 	return bar.Padding(0, 20, 0, glassBarInset+6).Radius(h/2).Shadow(0, 6, 24, -6, ui.RGBA(0, 0, 0, 0.3)).
 		Material(a.barMaterial(p.dark))
-}
-
-// downloadBatchBar is the row over the player bar while downloaded songs
-// are chosen for deletion.
-func (a *app) downloadBatchBar(c *ui.Context, foreground float32) {
-	pal := a.pal
-	count := a.downloadBatchCount()
-	bar := a.floatBar(c.Key("batch-bar")).Opacity(foreground)
-	bar.Children(func() {
-		ui.Icon(c, iconCheck).Size(15, 15).TextColor(pal.accent)
-		ui.Textf(c, "已选 %d 首", count).FontSize(12.5).FontWeight(600).TextColor(pal.text)
-		label := "全选"
-		if a.downloadBatchAll() {
-			label = "取消全选"
-		}
-		if pillButton(c.Key("batch-all"), nil, label, pal.hover.Over(pal.bg), pal.text).Clicked() {
-			a.downloadBatchSelectAll()
-		}
-		ui.Spacer(c)
-		remove := pillButton(c.Key("download-batch-delete"), iconTrash, "删除选中", pal.accent, pal.onAccent)
-		if count == 0 {
-			remove.Disabled(true).Opacity(0.5)
-		}
-		if remove.Clicked() {
-			a.confirmDeleteSelectedDownloads()
-		}
-		if pillButton(c.Key("batch-cancel"), nil, "取消", pal.hover.Over(pal.bg), pal.text).Clicked() {
-			a.cancelBatch()
-		}
-	})
 }

@@ -40,7 +40,7 @@ var settingsCategories = [...]struct {
 	{"歌词", false, iconLyrics},
 	{"外观", true, iconSun},
 	{"首页与侧栏", false, iconHome},
-	{"下载与缓存", true, iconDownload},
+	{"缓存", true, iconDownload},
 	{"快捷键与窗口", false, iconKeyboard},
 	{"关于", true, iconInfo},
 }
@@ -63,7 +63,6 @@ var dangerColor = ui.Hex("#e5484d")
 func (a *app) openSettings() {
 	a.measureCache()
 	a.measureOtherCache()
-	a.dl.pathDraft = a.downloadFolder()
 	a.settingsView.query = ""
 	a.settingsView.open = true
 	a.showMain()
@@ -1074,89 +1073,12 @@ func (a *app) accentSwatch(c *ui.Context, ink paneInk, label string, on bool, fi
 
 func (a *app) settingsStoragePage(k *settingsKit) {
 	s := &a.settings
-	k.group("下载", func() {
-		k.row("下载音质", "可以和播放音质不同；无损、Hi-Res 与超清母带占用的空间大得多", func() {
-			labels := make([]string, len(downloadLevels))
-			chosen := downloadLevels[0].label
-			for i, d := range downloadLevels {
-				labels[i] = d.label
-				if d.level == s.DownloadQuality {
-					chosen = d.label
-				}
-			}
-			k.choose("download-quality", "下载音质", chosen, labels, func(i int) {
-				s.DownloadQuality = downloadLevels[i].level
-				a.changed()
-			})
-		})
-		folder := a.downloadFolder()
-		k.row("存放位置", "下载文件夹："+folder+"\n歌曲会写入歌名、歌手、封面和歌词", func() {
-			k.menu("download-folder", "下载文件夹", shortPath(folder), []string{"在资源管理器中打开", "更改位置…"}, func(i int) {
-				if i == 0 {
-					a.openDownloadFolder()
-				} else {
-					a.pickDownloadFolder()
-				}
-			})
-		})
-		a.downloadLayoutRows(k)
-	})
-	k.group("本地音乐", func() {
-		for _, dir := range s.LocalFolders {
-			k.row(filepath.Base(dir), dir, func() {
-				k.menu("local-"+dir, filepath.Base(dir), shortPath(dir), []string{"在资源管理器中打开", "从本地音乐移除"}, func(i int) {
-					if i == 0 {
-						mygo.Shell.OpenPath(dir)
-					} else {
-						a.removeLibraryFolder(dir)
-					}
-				})
-			})
-		}
-		k.addRow("local-add", "添加文件夹", a.pickLibraryFolder)
-		k.row("优先播放本地同名歌曲", "在线歌曲和本地音乐、下载文件夹里的文件歌名、歌手相同且时长相差 2 秒以内时，直接播放本地文件。网易云客户端下载的文件不用打开也能认出", func() {
-			k.toggle("prefer-local", "优先播放本地同名歌曲", &s.PreferLocal, false, a.noteLocalFiles)
-		})
-		if canRegisterOpenWith {
-			if a.openWithOn == nil {
-				on := openWithRegistered()
-				a.openWithOn = &on
-			}
-			k.row("用 Cloudy 打开音乐文件", "加入 MP3、FLAC 的「打开方式」；要设为默认播放器，请在系统的默认应用设置里选择 Cloudy", func() {
-				value, first := "未加入", "加入打开方式"
-				if *a.openWithOn {
-					value, first = "已加入", "从打开方式移除"
-				}
-				k.menu("open-with", "用 Cloudy 打开音乐文件", value, []string{first, "系统默认应用设置"}, func(i int) {
-					switch {
-					case i == 1:
-						mygo.Shell.OpenExternal("ms-settings:defaultapps")
-						return
-					case *a.openWithOn:
-						if err := unregisterOpenWith(); err != nil {
-							a.toast = "移除失败：" + err.Error()
-						} else {
-							a.toast = "已移除；如果 Cloudy 是默认播放器，请在系统的默认应用设置里换一个"
-						}
-					default:
-						if err := registerOpenWith(); err != nil {
-							a.toast = "添加失败：" + err.Error()
-						} else {
-							a.toast = "已添加：在音乐文件上右键「打开方式」就能选择 Cloudy"
-						}
-					}
-					on := openWithRegistered()
-					a.openWithOn = &on
-				})
-			})
-		}
-	})
 	k.group("缓存", func() {
 		k.cacheMeter("song-cache", "歌曲", a.cacheUsed, s.CacheMB, k.a.pal.accent, a.clearCache)
 		if a.art.disk != nil {
 			k.cacheMeter("other-cache", "图片", a.otherUsed, s.OtherCacheMB, k.ink.muted, a.clearOtherCache)
 		}
-		k.row("歌曲缓存上限", "听过的歌保存在本机，再听不用等也不耗流量；满了先删最久没听的，下载的歌不算在里面", func() {
+		k.row("歌曲缓存上限", "听过的歌保存在本机，再听不用等也不耗流量；满了先删最久没听的", func() {
 			labels := make([]string, len(cacheLimits))
 			chosen := cacheLimits[2].label
 			for i, l := range cacheLimits {

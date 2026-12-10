@@ -50,6 +50,22 @@ func openLoudness() *player.Loudness {
 	return player.OpenLoudness(filepath.Join(dir, "loudness.json"))
 }
 
+// chooseFolder asks for a folder, under title; tests replace it.
+var chooseFolder = func(parent *mygo.Window, title, start string) (string, error) {
+	paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+		Parent:            parent,
+		Title:             title,
+		DefaultPath:       start,
+		ButtonLabel:       "选择",
+		Directory:         true,
+		CreateDirectories: true,
+	})
+	if err != nil || len(paths) == 0 {
+		return "", err
+	}
+	return paths[0], nil
+}
+
 // pickCacheFolder asks for the folder to keep the songs played in.
 func (a *app) pickCacheFolder() {
 	start := filepath.Dir(songCacheDir(a.settings.CacheFolder))

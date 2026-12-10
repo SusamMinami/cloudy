@@ -412,7 +412,7 @@ func (a *app) miniControls(c *ui.Context, tr *netease.Track, scale float32, extr
 	if !extras {
 		return
 	}
-	if tr != nil && tr.LocalPath == "" {
+	if tr != nil {
 		a.heartButton(c.Key("like"), tr, 14*scale, white, ui.Hex("#ff3b43"), iconHeart, iconHeartFill).Size(bw, bh)
 	}
 }

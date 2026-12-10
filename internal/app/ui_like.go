@@ -18,9 +18,6 @@ var likeSong = netease.Like
 // NetEase, which may refuse: the heart goes back then. Signed out, it asks
 // the listener to sign in.
 func (a *app) toggleLike(tr *netease.Track) {
-	if heartless(tr) {
-		return
-	}
 	if a.profile == nil {
 		a.showMain()
 		a.openLogin()
@@ -33,14 +30,6 @@ func (a *app) toggleLike(tr *netease.Track) {
 }
 
 // isLiked reports whether the listener likes tr, a song.
-// heartless reports whether tr is a file NetEase knows no song of, which
-// has no heart there: one put in a folder by hand. A song downloaded, or a
-// file found on NetEase, is NetEase's song still, and can be liked, as in
-// NetEase's own apps (1.3.9 gave no heart to any file).
-func heartless(tr *netease.Track) bool {
-	return tr.LocalPath != "" && tr.ID <= 0
-}
-
 func (a *app) isLiked(tr *netease.Track) bool {
 	return a.liked[tr.ID]
 }
@@ -49,7 +38,7 @@ func (a *app) isLiked(tr *netease.Track) bool {
 // (⌘D), which shows no heart: a toast says which it did.
 func (a *app) likeCurrent() {
 	tr := a.pl.Current()
-	if tr == nil || heartless(tr) {
+	if tr == nil {
 		return
 	}
 	a.toggleLike(tr)
@@ -82,10 +71,6 @@ func (a *app) likeButton(c *ui.Context, tr *netease.Track, size float32, color u
 }
 
 func (a *app) heartButton(c *ui.Context, tr *netease.Track, size float32, color, likedColor ui.Color, outline, filled *ui.SVG) ui.Element {
-	// A file NetEase knows nothing of has no heart there.
-	if heartless(tr) {
-		return ui.Box(c).Size(size+16, size+16)
-	}
 	liked := a.isLiked(tr)
 	icon, label := outline, "喜欢"
 	if liked {

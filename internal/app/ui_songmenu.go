@@ -27,31 +27,11 @@ func (a *app) songActions(tr *netease.Track, pid int64) [][]menuAction {
 // songActionsNext is songActions with 下一首播放 or without it: the player
 // bar's menu has it under 音质 instead.
 func (a *app) songActionsNext(tr *netease.Track, pid int64, withNext bool) [][]menuAction {
-	// A file put in the folder by hand is no NetEase song: only its file
-	// can be acted on. A downloaded song is still one, with its file too.
-	if tr.LocalPath != "" && tr.ID <= 0 {
-		groups := a.downloadedSongActions(tr)
-		if next := a.nextActions(*tr); withNext && len(next) > 0 {
-			groups = append([][]menuAction{next}, groups...)
-		}
-		return a.withCoverAction(groups, tr)
-	}
 	// The list can move under the menu; the song it names cannot.
 	song := *tr
 	var next []menuAction
 	if withNext {
 		next = a.nextActions(song)
-	}
-	a.loadDownloads(false)
-	save := menuAction{label: "下载到本机", icon: iconDownload, do: func() { a.startDownload(song) }}
-	if tr.LocalPath != "" && a.inDownloads(tr.LocalPath) || tr.LocalPath == "" && a.downloaded(tr.ID) {
-		save = menuAction{label: "从本地删除", icon: iconTrash, danger: true, do: func() { a.confirmDeleteDownload(song) }}
-	} else if tr.LocalPath != "" {
-		// A file of the listener's own music, which NetEase knows.
-		save = menuAction{label: "下载到本机", icon: iconDownload, do: func() {
-			song.LocalPath = ""
-			a.startDownload(song)
-		}}
 	}
 	groups := [][]menuAction{
 		append([]menuAction{}, next...),
@@ -61,13 +41,7 @@ func (a *app) songActionsNext(tr *netease.Track, pid int64, withNext bool) [][]m
 			{label: "复制链接", icon: iconLink, do: func() { copyText(tr.URL()) }},
 		},
 	}
-	if tr.LocalPath != "" {
-		groups = append(groups, []menuAction{
-			{label: "在文件夹中显示", icon: iconFolder, do: func() { mygo.Shell.ShowItemInFolder(song.LocalPath) }},
-			{label: "复制文件路径", icon: iconCopy, do: func() { copyText(song.LocalPath) }},
-		})
-	}
-	files := []menuAction{save, {label: "下载歌词", icon: iconLyrics, do: func() { a.openLyricDownload(song) }}}
+	files := []menuAction{{label: "下载歌词", icon: iconLyrics, do: func() { a.openLyricDownload(song) }}}
 	files = append(files, a.ownLyricsActions(song)...)
 	if tr.Album.PicURL != "" {
 		files = append(files, a.coverAction(tr))
@@ -101,7 +75,7 @@ func (a *app) songActionsNext(tr *netease.Track, pid int64, withNext bool) [][]m
 // it plays once more as it ends, and a second press takes that back.
 func (a *app) nextActions(song netease.Track) []menuAction {
 	cur := a.pl.Current()
-	if cur == nil || cur.ID != song.ID || cur.LocalPath != song.LocalPath {
+	if cur == nil || cur.ID != song.ID {
 		return []menuAction{{label: "下一首播放", icon: iconNext, do: func() { a.playNext([]netease.Track{song}) }}}
 	}
 	on := a.pl.Again()
@@ -113,15 +87,6 @@ func (a *app) nextActions(song netease.Track) []menuAction {
 		}
 		a.redraw()
 	}}}
-}
-
-// withCoverAction adds saving the cover, in a group of its own, to the
-// menus that have no download row to put it beside.
-func (a *app) withCoverAction(groups [][]menuAction, tr *netease.Track) [][]menuAction {
-	if tr.Album.PicURL == "" {
-		return groups
-	}
-	return append(groups, []menuAction{a.coverAction(tr)})
 }
 
 // playNext puts tracks right after the song playing, and says so.

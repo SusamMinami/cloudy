@@ -72,8 +72,6 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 
 - 风格漫游：语种、心情、场景、曲风可以叠加
 - 私人 FM、心动模式、历史日推
-- 下载：按歌手、专辑分文件夹，自定义文件名，写入标签、封面和歌词
-- 本地音乐：MP3、FLAC、M4A、WAV、AIFF、WMA、DSD
 - 歌曲百科
 - 歌单、专辑、搜索结果里批量操作
 
@@ -166,7 +164,6 @@ curl -fsSL https://github.com/nya-owo/cloudy/releases/latest/download/install.sh
 - Wayland 下窗口位置记不住，全局快捷键要经系统授权
 - 没有任务栏缩略图和缩略图按钮
 - 不能选择音频输出设备
-- 本地音乐文件夹不会自动刷新
 
 反馈时请写上发行版和桌面环境（GNOME / KDE…，X11 还是 Wayland）。
 

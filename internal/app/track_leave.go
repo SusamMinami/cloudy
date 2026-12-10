@@ -17,19 +17,13 @@ import (
 // the order they were. Anything else, a list loaded again, sorted or
 // searched, shows as it is.
 
-// trackKey is a song's identity in a list: a file NetEase knows nothing
-// of by its path.
+// trackKey is a song's identity in a list: NetEase's id.
 type trackKey struct {
-	id   int64
-	path string
+	id int64
 }
 
 func keyOfTrack(tr *netease.Track) trackKey {
-	k := trackKey{id: tr.ID}
-	if tr.ID == 0 {
-		k.path = tr.LocalPath
-	}
-	return k
+	return trackKey{id: tr.ID}
 }
 
 // trackLeaveMost is the most songs that leave a list at once, row by row:

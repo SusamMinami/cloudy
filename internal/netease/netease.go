@@ -73,8 +73,9 @@ type Track struct {
 	Privilege *Privilege `json:"privilege"`
 	// Description says what the track is about, where NetEase tells.
 	Description string `json:"description,omitempty"`
-	// LocalPath is where a downloaded or otherwise local song is, rather
-	// than streamed from NetEase: its cover is a file too, in PicURL.
+	// LocalPath is where a local song's file was, in files written while
+	// the app still played local music. Nothing reads it now; it stays so
+	// that an old session or history still loads.
 	LocalPath string `json:"localPath,omitempty"`
 }
 

@@ -19,7 +19,6 @@ import (
 func playerBarLayoutApp() *app {
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.dl.loaded = true
 	a.route = route{page: pageRecent}
 	song := netease.Track{ID: 7, Name: "Only Love", Artists: []netease.Artist{{Name: "Ben Howard"}},
 		Album: netease.Album{PicURL: "bar-cover"}, Duration: 249000}

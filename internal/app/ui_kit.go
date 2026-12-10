@@ -195,9 +195,6 @@ func (a *app) trackCoverIdentity(tr *netease.Track) any {
 	if tr.ID != 0 {
 		return trackCoverKey{account: a.accountGen, id: tr.ID}
 	}
-	if tr.LocalPath != "" {
-		return trackCoverKey{account: a.accountGen, local: tr.LocalPath}
-	}
 	return nil
 }
 

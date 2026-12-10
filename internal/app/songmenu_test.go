@@ -130,7 +130,7 @@ func TestPlayerBarDetailsMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	for _, label := range []string{"复制歌名", "复制歌名和歌手", "下载到本机", "复制链接"} {
+	for _, label := range []string{"复制歌名", "复制歌名和歌手", "下载歌词", "复制链接"} {
 		if !slices.Contains(tt.Texts(), label) {
 			t.Fatalf("the details menu has no %s: %q", label, tt.Texts())
 		}

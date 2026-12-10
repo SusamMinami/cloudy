@@ -11,7 +11,6 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/lyrics"
 	"netease-music-mygo/internal/netease"
 	"netease-music-mygo/internal/player"
@@ -76,7 +75,6 @@ func TestPlainLyricsExport(t *testing.T) {
 // Switching songs or replacing the playback cache cannot change an export already requested.
 func TestLyricDownloadSnapshotsSong(t *testing.T) {
 	a := newTestApp()
-	a.settings.DownloadFolder = t.TempDir()
 	song := netease.Track{ID: 7, Name: "original", Duration: 10000}
 	a.pl.Cue([]netease.Track{song})
 	lines := lyrics.Build("[00:01.25]original lyrics", "", "")
@@ -103,29 +101,26 @@ func TestLyricDownloadSnapshotsSong(t *testing.T) {
 	}
 }
 
-// Local sidecars work offline; an error, a missing lyric or cancelling never creates an export.
+// An error or a missing lyric never opens the save dialog; cancelling it writes nothing.
 func TestLyricDownloadOfflineAndCancel(t *testing.T) {
 	dir := t.TempDir()
-	song := netease.Track{ID: 7, LocalPath: filepath.Join(dir, "song.mp3")}
-	if err := os.WriteFile(download.LyricsPath(song.LocalPath), []byte("[00:02]offline"), 0o644); err != nil {
-		t.Fatal(err)
-	}
 	oldFetch, oldChoose := downloadLyricsOf, chooseLyricPath
 	defer func() { downloadLyricsOf, chooseLyricPath = oldFetch, oldChoose }()
 	downloadLyricsOf = func(int64) (netease.LyricTexts, error) { return netease.LyricTexts{}, errors.New("offline") }
 	called := 0
 	chooseLyricPath = func(opts mygo.SaveDialogOptions) (string, error) { called++; return "", nil }
-	r := lyricDownloadRequest{song: song, format: "txt", folder: dir}
+	r := lyricDownloadRequest{song: netease.Track{ID: 7}, format: "txt", folder: dir}
+	if path, err := r.save(); path != "" || err == nil || called != 0 {
+		t.Fatalf("offline = %q, %v, dialog calls %d", path, err, called)
+	}
+	downloadLyricsOf = func(int64) (netease.LyricTexts, error) {
+		return netease.LyricTexts{LRC: "[00:02]offline"}, nil
+	}
 	if path, err := r.save(); path != "" || err != nil || called != 1 {
 		t.Fatalf("cancel = %q, %v, calls %d", path, err, called)
 	}
-	files, err := os.ReadDir(dir)
-	if err != nil || len(files) != 1 {
+	if files, err := os.ReadDir(dir); err != nil || len(files) != 0 {
 		t.Fatalf("cancelling changed directory: %v, %v", files, err)
-	}
-	r.song.LocalPath = ""
-	if _, err := r.save(); err == nil || called != 1 {
-		t.Fatal("network failure opened the save dialog")
 	}
 	downloadLyricsOf = func(int64) (netease.LyricTexts, error) { return netease.LyricTexts{}, nil }
 	if _, err := r.save(); err == nil || called != 1 {
@@ -172,8 +167,6 @@ func TestLyricDownloadMenuOptions(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			a := newTestApp()
 			a.settings = defaultSettings()
-			a.settings.DownloadFolder = t.TempDir()
-			a.dl.loaded = true
 			a.pl.Cue([]netease.Track{{ID: 7, Name: "song", Duration: 10000}})
 			a.pl.SetLyrics(lyrics.Build("[00:01]lyrics", "", ""))
 			a.nowPlaying = tc.nowPlaying
@@ -247,7 +240,6 @@ func TestLyricsExportWithoutTranslations(t *testing.T) {
 func TestLyricDownloadTranslationToggle(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.settings.DownloadFolder = t.TempDir()
 	song := netease.Track{ID: 7, Name: "song"}
 	a.pl.Cue([]netease.Track{song})
 	a.pl.SetLyrics(lyrics.Build("[00:01]original", "[00:01]translation", ""))

@@ -2,15 +2,12 @@ package player
 
 import (
 	"context"
-	"os"
-	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"time"
 
 	"github.com/egoist/mygo/audio"
 
-	"netease-music-mygo/internal/local"
 	"netease-music-mygo/internal/lyrics"
 	"netease-music-mygo/internal/netease"
 )
@@ -202,17 +199,6 @@ func FetchLyrics(t netease.Track, of func(id int64) (netease.LyricTexts, error))
 			if lines := lyrics.AddRoman(lyrics.Build(got.LRC, got.Translation, got.YRC), got.Roman); len(lines) > 0 {
 				return lines, nil
 			}
-		}
-	}
-	if t.LocalPath != "" {
-		if b, e := os.ReadFile(strings.TrimSuffix(t.LocalPath, filepath.Ext(t.LocalPath)) + ".lrc"); e == nil {
-			if lines := lyrics.FromText(string(b)); len(lines) > 0 {
-				return lines, nil
-			}
-		}
-		// Lyrics a tagging app wrote into the file itself.
-		if lines := lyrics.FromText(local.LyricsOf(t.LocalPath)); len(lines) > 0 {
-			return lines, nil
 		}
 	}
 	return nil, err

@@ -179,20 +179,6 @@ func TestSharedWAVLeavesPlaybackOpen(t *testing.T) {
 	checkSharedPlayback(t, wavFile(2, 16, false, false, 44100), 1000)
 }
 
-// A WAV of the listener's folder opens where it is, as lossless.
-func TestOpenLocalWAV(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "tone.WAV")
-	os.WriteFile(path, wavFile(2, 24, false, false, 96000), 0o644)
-	st, s, err := openLocal(path, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer s.Close()
-	if st.Type != "wav" || st.Level != "lossless" || s.SampleRate() != 96000 {
-		t.Fatalf("stream %+v, rate %d", st, s.SampleRate())
-	}
-}
-
 // A WAV or an AIFF whose header says a rate or a channel count no file has
 // is refused at once: the audio output would size its buffers by it and
 // crash the app (1.4.5 review 3.3).

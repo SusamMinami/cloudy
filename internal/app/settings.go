@@ -230,9 +230,6 @@ type settings struct {
 	// CacheMB is how many megabytes the songs kept on disk may take; 0
 	// keeps none.
 	CacheMB int `json:"cacheMB"`
-	// DownloadFolder is where the songs they download are kept; empty for
-	// the Cloudy Downloads folder among their music.
-	DownloadFolder string `json:"downloadFolder,omitempty"`
 	// CacheFolder is the folder the songs played are kept in, in a folder of
 	// their own; empty for the app's cache directory.
 	CacheFolder string `json:"cacheFolder,omitempty"`
@@ -249,9 +246,6 @@ type settings struct {
 	// id; HomeHidden those it does not show (#228).
 	HomeOrder  []string `json:"homeOrder,omitempty"`
 	HomeHidden []string `json:"homeHidden,omitempty"`
-	// LocalFolders are the folders of the listener's own music, which the
-	// 本地音乐 page lists and watches.
-	LocalFolders []string `json:"localFolders,omitempty"`
 	// SearchHistory keeps submitted keywords, most recent first.
 	SearchHistory []string `json:"searchHistory,omitempty"`
 	// LyricTrans shows the translation under each line of lyrics. Off is
@@ -260,19 +254,6 @@ type settings struct {
 	// LyricRoman shows over each line how it reads in Latin letters (音译),
 	// for the lyrics that have it.
 	LyricRoman bool `json:"lyricRoman,omitempty"`
-	// DownloadQuality is the level songs download at; empty for Quality.
-	DownloadQuality string `json:"downloadQuality,omitempty"`
-	// DownloadDirs and DownloadName lay downloads out in DownloadFolder:
-	// the folders a song goes in, and its file's name, templates of
-	// download.Layout (#83). Empty, in the folder itself, as
-	// "{artist} - {title}".
-	DownloadDirs string `json:"downloadDirs,omitempty"`
-	DownloadName string `json:"downloadName,omitempty"`
-	// PreferLocal plays a NetEase song from a file of the local music
-	// folders or the download folder of the same title and artist, as long
-	// within 2 s, rather than from the network (#84). Off by default: a
-	// file of the same name may be another take.
-	PreferLocal bool `json:"preferLocal,omitempty"`
 	// StartHidden opens the app to the tray, its window hidden, when it
 	// starts as the listener logs in.
 	StartHidden bool `json:"startHidden,omitempty"`

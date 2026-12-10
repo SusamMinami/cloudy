@@ -12,7 +12,6 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/netease"
 )
 
@@ -43,9 +42,9 @@ func saveTrackCover(song netease.Track, parent *mygo.Window) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	name := "封面 - " + download.FileName(song, ext)
+	name := "封面 - " + lyricsFileName(song, ext)
 	path, err := chooseCoverFile(mygo.SaveDialogOptions{
-		Parent: parent, Title: "下载封面", ButtonLabel: "保存",
+		Parent: parent, Title: "保存封面", ButtonLabel: "保存",
 		DefaultPath: filepath.Join(dir, name),
 		Filters:     []mygo.FileFilter{{Name: strings.ToUpper(format) + " 图片", Extensions: []string{ext}}},
 	})
@@ -98,7 +97,7 @@ func (a *app) startCoverDownload(song netease.Track) {
 
 func (a *app) coverAction(tr *netease.Track) menuAction {
 	song := *tr
-	return menuAction{label: "下载封面", icon: iconDownload, do: func() { a.startCoverDownload(song) }}
+	return menuAction{label: "保存封面", icon: iconDownload, do: func() { a.startCoverDownload(song) }}
 }
 
 // coverContext uses the same glass pane and row styling as the song menu.

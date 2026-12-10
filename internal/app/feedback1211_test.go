@@ -2,14 +2,10 @@ package app
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/netease"
 )
 
@@ -60,21 +56,6 @@ func TestSortByAlbum(t *testing.T) {
 	}
 }
 
-// The player hears where the downloaded songs are as the list changes.
-func TestDownloadsTellThePlayer(t *testing.T) {
-	a := newTestApp()
-	a.dl.items = []download.Item{{Track: netease.Track{ID: 7}, Path: `C:\m\7.mp3`}}
-	a.noteDownloads()
-	if a.downloadedFile(7) != `C:\m\7.mp3` || a.downloadedFile(8) != "" {
-		t.Fatal("the player does not know the downloads")
-	}
-	a.dl.items = nil
-	a.noteDownloads()
-	if a.downloadedFile(7) != "" {
-		t.Fatal("a deleted download still plays from its file")
-	}
-}
-
 // Signing out asks first.
 func TestSignOutAsks(t *testing.T) {
 	a := newTestApp()
@@ -85,65 +66,12 @@ func TestSignOutAsks(t *testing.T) {
 	}
 }
 
-// Files and folders dropped become songs; what is not a song is counted.
-func TestDroppedTracks(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "player", "testdata", "seek.mp3"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	dir := t.TempDir()
-	sub := filepath.Join(dir, "album")
-	os.MkdirAll(sub, 0o755)
-	one := filepath.Join(dir, "one.mp3")
-	os.WriteFile(one, b, 0o644)
-	os.WriteFile(filepath.Join(sub, "two.mp3"), b, 0o644)
-	text := filepath.Join(dir, "notes.txt")
-	os.WriteFile(text, []byte("x"), 0o644)
-	tracks, other := droppedTracks([]string{one, sub, text}, t.TempDir())
-	if len(tracks) != 2 || other != 1 {
-		t.Fatalf("%d songs, %d others", len(tracks), other)
-	}
-	if tracks[0].LocalPath != one || tracks[0].ID >= 0 {
-		t.Errorf("first song %+v", tracks[0])
-	}
-}
-
 // The cache goes in a folder of its own inside the one chosen, which is
 // never itself emptied of songs.
 func TestCacheFolderOfItsOwn(t *testing.T) {
 	dir := t.TempDir()
 	if got := songCacheDir(dir); got != filepath.Join(dir, cacheFolderName) {
 		t.Errorf("cache in %q", got)
-	}
-}
-
-// A song dropped plays at once, with the queue kept after it: alone in
-// its place, there was nothing to skip to.
-func TestDroppedSongKeepsTheQueue(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "player", "testdata", "seek.mp3"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Not t.TempDir: the player keeps the song playing open.
-	dir, err := os.MkdirTemp("", "cloudy-drop-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var queued []netease.Track
-	for _, name := range []string{"a.mp3", "b.mp3", "dropped.mp3"} {
-		path := filepath.Join(dir, name)
-		os.WriteFile(path, b, 0o644)
-		queued = append(queued, netease.Track{ID: downloadFileID(path), Name: name, LocalPath: path, Duration: 1000})
-	}
-	a := newTestApp()
-	a.pl.PlayQueue(queued[:2], 0)
-	a.playDropped(queued[2:], 0)
-	q := a.pl.Queue()
-	if len(q) != 3 || a.pl.Current() == nil || a.pl.Current().Name != "dropped.mp3" {
-		t.Fatalf("queue %d, playing %+v", len(q), a.pl.Current())
-	}
-	if next := a.pl.NextIndex(); next < 0 || q[next].Name != "b.mp3" {
-		t.Fatalf("next is %d", next)
 	}
 }
 
@@ -169,7 +97,7 @@ func TestAlbumGroups(t *testing.T) {
 func TestAlbumChosenInIndex(t *testing.T) {
 	var c0 = timeZero
 	a := newTestApp()
-	a.route = route{page: pageDownloads}
+	a.route = route{page: pageRecent}
 	song := func(name, album string) netease.Track {
 		return netease.Track{Name: name, Album: netease.Album{Name: album}, Artists: []netease.Artist{{Name: "r"}}}
 	}
@@ -212,63 +140,10 @@ func TestMenuSearch(t *testing.T) {
 	}
 }
 
-// The library reads the songs in its folders and below them, and does not
-// read again a file that did not change.
-func TestLibraryScan(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "player", "testdata", "seek.mp3"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	dir := t.TempDir()
-	os.MkdirAll(filepath.Join(dir, "album"), 0o755)
-	os.WriteFile(filepath.Join(dir, "a.mp3"), b, 0o644)
-	os.WriteFile(filepath.Join(dir, "album", "b.mp3"), b, 0o644)
-	os.WriteFile(filepath.Join(dir, "c.txt"), b, 0o644)
-	items, err := scanLibrary([]string{dir, filepath.Join(dir, "album")}, nil, t.TempDir(), nil)
-	if err != nil || len(items) != 2 {
-		t.Fatalf("%d songs, %v", len(items), err)
-	}
-	items[0].Track.Name = "kept"
-	again, _ := scanLibrary([]string{dir}, items, t.TempDir(), nil)
-	if len(again) != 2 || again[0].Track.Name != "kept" && again[1].Track.Name != "kept" {
-		t.Fatal("a file that did not change was read again")
-	}
-	if _, err := scanLibrary([]string{filepath.Join(dir, "gone")}, nil, "", nil); err == nil {
-		t.Error("a missing folder said nothing")
-	}
-}
-
-// Folders added to the library: one in another is in it already, one that
-// holds others takes their place, and a whole disk is refused.
-func TestLibraryFolders(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	dir := t.TempDir()
-	sub := filepath.Join(dir, "sub")
-	os.MkdirAll(sub, 0o755)
-	a.addLibraryFolder(sub)
-	a.addLibraryFolder(sub)
-	if len(a.settings.LocalFolders) != 1 {
-		t.Fatalf("folders %v", a.settings.LocalFolders)
-	}
-	a.addLibraryFolder(dir)
-	if len(a.settings.LocalFolders) != 1 || a.settings.LocalFolders[0] != dir {
-		t.Fatalf("folders %v", a.settings.LocalFolders)
-	}
-	a.addLibraryFolder(filepath.VolumeName(dir) + string(filepath.Separator))
-	if len(a.settings.LocalFolders) != 1 {
-		t.Fatal("a whole disk was added")
-	}
-	a.removeLibraryFolder(dir)
-	if len(a.settings.LocalFolders) != 0 {
-		t.Fatal("not removed")
-	}
-}
-
 // Sorted by artist, each artist has a title over their songs.
 func TestArtistGroups(t *testing.T) {
 	a := newTestApp()
-	a.route = route{page: pageLocal}
+	a.route = route{page: pageRecent}
 	song := func(name, artist, album string) netease.Track {
 		return netease.Track{Name: name, Album: netease.Album{Name: album}, Artists: []netease.Artist{{Name: artist}}}
 	}
@@ -279,63 +154,5 @@ func TestArtistGroups(t *testing.T) {
 	g := a.plView.groups
 	if len(g) != 2 || g[0].name != "A" || g[1].n != 2 || g[1].artist != "2 张专辑" {
 		t.Fatalf("groups %+v", g)
-	}
-}
-
-// A song of the listener's own music is never deleted from its menu: only
-// what Cloudy downloaded is.
-func TestOwnMusicNotDeleted(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	a.settings.DownloadFolder = t.TempDir()
-	own := netease.Track{ID: -5, Name: "x", LocalPath: filepath.Join(t.TempDir(), "x.mp3")}
-	for _, g := range a.songActions(&own, 0) {
-		for _, act := range g {
-			if act.label == "从本地删除" {
-				t.Fatal("the listener's own file can be deleted")
-			}
-		}
-	}
-	mine := netease.Track{ID: -6, Name: "y", LocalPath: filepath.Join(a.settings.DownloadFolder, "y.mp3")}
-	found := false
-	for _, g := range a.songActions(&mine, 0) {
-		for _, act := range g {
-			found = found || act.label == "从本地删除"
-		}
-	}
-	if !found {
-		t.Error("a downloaded file cannot be deleted")
-	}
-}
-
-// The 本地音乐 page lists what its folders hold, and asks for a folder
-// while it has none.
-func TestLocalPage(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "player", "testdata", "seek.mp3"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	a := newTestApp()
-	a.settings = defaultSettings()
-	a.lib.index = filepath.Join(t.TempDir(), "local.json")
-	a.lib.artDir = t.TempDir()
-	tt := ui.NewTester(a.view, 1200, 760)
-	a.open(route{page: pageLocal})
-	tt.Frame()
-	if !tt.HasText("还没有添加本地音乐文件夹") {
-		t.Fatal("no folder, and the page does not ask for one")
-	}
-	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "歌.mp3"), b, 0o644)
-	a.addLibraryFolder(dir)
-	tt.Frame()
-	tt.Frame()
-	if !tt.HasText("本地音乐") || len(a.lib.tracks) != 1 {
-		t.Fatalf("%d songs listed", len(a.lib.tracks))
-	}
-	a.plView.sort = sortArtist
-	tt.Frame()
-	if !tt.HasText("1 张专辑 · 1 首 · 1 分钟") {
-		t.Error("no title over the artist's songs")
 	}
 }

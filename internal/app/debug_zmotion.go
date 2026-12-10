@@ -71,7 +71,7 @@ func motionScene(a *app) {
 		}
 
 		if want("pages") {
-			pages := []route{{page: pageHome}, {page: pageDaily}, {page: pageCharts}, {page: pageRecent}, {page: pageDownloads}, {page: pageLocal}}
+			pages := []route{{page: pageHome}, {page: pageDaily}, {page: pageCharts}, {page: pageRecent}}
 			for range 3 {
 				for _, r := range pages {
 					step(0, func() { a.open(r) })
@@ -134,7 +134,7 @@ func motionScene(a *app) {
 		mark("volume")
 
 		if want("menu") {
-			groups := [][]menuAction{{{label: "下一首播放"}, {label: "复制歌名"}, {label: "复制链接"}}, {{label: "下载到本机"}, {label: "添加到歌单"}}}
+			groups := [][]menuAction{{{label: "下一首播放"}, {label: "复制歌名"}, {label: "复制链接"}}, {{label: "添加到歌单"}}}
 			for range 6 {
 				step(0, func() { a.openMenu(420, 300, 300, false, groups, nil) })
 				time.Sleep(800 * time.Millisecond)

@@ -1,12 +1,13 @@
 package app
 
 import (
+	"image"
+	"image/color"
 	"os"
 	"time"
 
 	"github.com/egoist/mygo/ui"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/netease"
 	"netease-music-mygo/internal/player"
 )
@@ -26,8 +27,6 @@ func newTestApp() *app {
 	songChoruses = func([]int64) (map[int64]netease.Chorus, error) { return nil, os.ErrNotExist }
 	a.pl = player.New(func(func()) {})
 	a.pl.SetVolume(0.5)
-	tagDownload = func(download.Item) bool { return true }
-	a.dl.fixed = true
 	// The songs played on this computer are none, not the developer's.
 	a.recent.loaded = true
 	// The system is not asked, as no app runs: starting at login is off,
@@ -63,4 +62,33 @@ func chooseItem(tt *ui.Tester, path ...string) error {
 	}
 	tt.Frame()
 	return nil
+}
+
+// coverTestImage is a small picture for the covers tests show.
+func coverTestImage() *image.RGBA {
+	im := image.NewRGBA(image.Rect(0, 0, 64, 64))
+	for y := range 64 {
+		for x := range 64 {
+			im.SetRGBA(x, y, color.RGBA{uint8(50 + x*2), uint8(90 + y), uint8(150 + x), 255})
+		}
+	}
+	return im
+}
+
+// coverMenuApp is an app playing a song with a cover, for the cover menus.
+func coverMenuApp(nowPlaying bool) (*app, *ui.Tester) {
+	a := newTestApp()
+	a.settings = defaultSettings()
+	tr := netease.Track{ID: 7, Name: "雨后的岛屿", Artists: []netease.Artist{{Name: "测试歌手"}}, Album: netease.Album{Name: "海边来信", PicURL: "cover-fixture"}, Duration: 240000}
+	for _, key := range []string{"cover-fixture", "cover-fixture#backdrop"} {
+		a.art.add(key, &artwork{bmp: ui.NewBitmap(coverTestImage()), tint: ui.RGB(70, 120, 180), used: time.Now(), size: 1})
+	}
+	a.pl.Cue([]netease.Track{tr})
+	a.pl.SetLyrics(nil)
+	a.nowPlaying = nowPlaying
+	tt := ui.NewTester(a.view, 1180, 780)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Advance(time.Second)
+	tt.Frame()
+	return a, tt
 }

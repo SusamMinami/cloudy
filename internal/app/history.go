@@ -41,12 +41,8 @@ var historyPath = func() (string, error) {
 	return filepath.Join(dir, "history.json"), nil
 }
 
-// historyKey tells songs apart: by NetEase's id, and a song only on this
-// computer by its file.
+// historyKey tells songs apart by NetEase's id.
 func historyKey(t *netease.Track) string {
-	if t.ID == 0 {
-		return "file:" + t.LocalPath
-	}
 	return strconv.FormatInt(t.ID, 10)
 }
 

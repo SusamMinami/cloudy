@@ -20,14 +20,10 @@ import (
 // lyrics show. A copy is kept beside the settings, so the file
 // chosen may move or go.
 
-// ownLyricsKey is what a song's own lyrics are kept under: its NetEase id,
-// or a file of the listener's own music by its path.
+// ownLyricsKey is what a song's own lyrics are kept under: its NetEase id.
 func ownLyricsKey(t netease.Track) string {
-	switch {
-	case t.ID > 0:
+	if t.ID > 0 {
 		return fmt.Sprintf("song:%d", t.ID)
-	case t.LocalPath != "":
-		return ownSongKey(t.LocalPath)
 	}
 	return ""
 }

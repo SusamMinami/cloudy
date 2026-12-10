@@ -7,26 +7,23 @@ import (
 )
 
 // A song's row, under the pointer, shows what can be done with it without
-// playing it, after its title, as NetEase's own app does (#245): download
-// it, add it to a playlist, and its menu. They keep their room in the row,
-// which they come into as it is looked at, and stay while a menu one of them
-// opened is open.
+// playing it, after its title, as NetEase's own app does (#245): add it to
+// a playlist, and its menu. They keep their room in the row, which they come
+// into as it is looked at, and stay while a menu one of them opened is open.
 
 // The icons of a row's buttons, drawn round as NetEase draws them.
 var (
-	iconRowDownload   = strokeIcon(`<circle cx="12" cy="12" r="9"/><path d="M12 7.5v8"/><path d="m8.5 12.5 3.5 3.5 3.5-3.5"/>`)
-	iconRowDownloaded = strokeIcon(`<circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.8 2.8 5.2-5.6"/>`)
-	iconRowAdd        = strokeIcon(`<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7"/><path d="M8.5 12h7"/>`)
+	iconRowAdd = strokeIcon(`<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7"/><path d="M8.5 12h7"/>`)
 	// iconBarAdd is iconRowAdd for the player bar, its lines on whole units
 	// so that crisp draws them on whole pixels at 150 % (TestBarToolsCrisp).
 	iconBarAdd = strokeIcon(`<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8v8"/><path d="M8 12h8"/>`)
 )
 
 // rowActsSize is how large a row's icons are, and rowActsW how wide its
-// three buttons are together: each the icon and 12 round it, 2 apart.
+// two buttons are together: each the icon and 12 round it, 2 apart.
 const (
 	rowActsSize = 16
-	rowActsW    = 3*(rowActsSize+12) + 2*2
+	rowActsW    = 2*(rowActsSize+12) + 2
 )
 
 // rowActsFit reports whether a page w wide has room for a row's buttons.
@@ -39,7 +36,7 @@ func (a *app) rowActsHeld(tr *netease.Track) bool {
 }
 
 // rowActs are tr's buttons in its row, listed in pid if set, shown as far
-// as shown says, 0 to 1. A file NetEase knows nothing of has its menu only.
+// as shown says, 0 to 1.
 func (a *app) rowActs(c *ui.Context, row ui.Element, tr *netease.Track, pid int64, show bool) {
 	p := a.pal
 	k := b2f(show)
@@ -68,21 +65,9 @@ func (a *app) rowActs(c *ui.Context, row ui.Element, tr *netease.Track, pid int6
 		return b
 	}
 	acts.Children(func() {
-		netEase := tr.ID > 0
-		if netEase {
-			if a.downloadedSong(tr) {
-				done := menu(iconButton(c.Key("downloaded"), iconRowDownloaded, rowActsSize, p.accent.Alpha(0.85), "已下载"))
-				done.Tooltip("已下载")
-			} else if b := menu(iconButton(c.Key("download"), iconRowDownload, rowActsSize, ink, "下载")).Tooltip("下载"); b.Clicked() {
-				a.startDownload(song)
-			}
-			add := menu(iconButton(c.Key("add"), iconRowAdd, rowActsSize, ink, "添加到歌单")).Tooltip("添加到歌单")
-			if add.Clicked() {
-				a.rowAddTo(add, song, pid)
-			}
-		} else {
-			// Their room kept, the rows' columns stay in line.
-			ui.Box(c).Size(2*(rowActsSize+12)+2, rowActsSize+12)
+		add := menu(iconButton(c.Key("add"), iconRowAdd, rowActsSize, ink, "添加到歌单")).Tooltip("添加到歌单")
+		if add.Clicked() {
+			a.rowAddTo(add, song, pid)
 		}
 		more := menu(iconButton(c.Key("more"), iconMore, rowActsSize, ink, "更多")).Tooltip("更多")
 		if more.Clicked() {
@@ -90,15 +75,6 @@ func (a *app) rowActs(c *ui.Context, row ui.Element, tr *netease.Track, pid int6
 			a.menuBelow(more, false, a.songActions(&song, pid), a.songHead(&song))
 		}
 	})
-}
-
-// downloadedSong reports whether tr is downloaded, its file in the
-// downloads.
-func (a *app) downloadedSong(tr *netease.Track) bool {
-	if tr.LocalPath != "" {
-		return a.inDownloads(tr.LocalPath)
-	}
-	return a.downloaded(tr.ID)
 }
 
 // rowAddTo opens, under b, the playlists to add tr to, as 添加到歌单 of its

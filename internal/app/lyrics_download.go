@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/lyrics"
 	"netease-music-mygo/internal/netease"
 	"netease-music-mygo/internal/player"
@@ -142,8 +142,8 @@ type lyricDownloadRequest struct {
 }
 
 func (a *app) lyricDownloadRequest(song netease.Track, format string, translations bool) lyricDownloadRequest {
-	r := lyricDownloadRequest{song: song, format: format, translations: translations, separate: translations && a.lyricDownload.separate, folder: a.downloadFolder(), parent: a.win}
-	if current := a.pl.Current(); current != nil && current.ID == song.ID && current.LocalPath == song.LocalPath {
+	r := lyricDownloadRequest{song: song, format: format, translations: translations, separate: translations && a.lyricDownload.separate, folder: a.defaultLyricsFolder(), parent: a.win}
+	if current := a.pl.Current(); current != nil && current.ID == song.ID {
 		lines, loaded := a.pl.Lyrics()
 		r.lines, r.loaded = append([]lyrics.Line(nil), lines...), loaded
 	}
@@ -178,7 +178,7 @@ func (r lyricDownloadRequest) save() (string, error) {
 	}
 	path, err := chooseLyricPath(mygo.SaveDialogOptions{
 		Parent: r.parent, Title: "下载歌词", ButtonLabel: "保存",
-		DefaultPath:       filepath.Join(r.folder, download.FileName(r.song, r.format)),
+		DefaultPath:       filepath.Join(r.folder, lyricsFileName(r.song, r.format)),
 		Filters:           []mygo.FileFilter{{Name: strings.ToUpper(r.format) + " 文件", Extensions: []string{r.format}}},
 		CreateDirectories: true,
 	})
@@ -198,6 +198,68 @@ func (r lyricDownloadRequest) save() (string, error) {
 		return "", err
 	}
 	return path, nil
+}
+
+// defaultLyricsFolder is where a song's lyrics are saved until the listener
+// names another: the Downloads folder, the one songs used to be kept in.
+func (a *app) defaultLyricsFolder() string {
+	dir, err := mygo.App.Path(mygo.PathDownloads)
+	if err != nil {
+		return ""
+	}
+	return dir
+}
+
+// lyricsFileName is what a song's lyrics are called on disk: its artist, then
+// its title, with what a file system cannot hold taken out.
+func lyricsFileName(tr netease.Track, ext string) string {
+	artist := strings.TrimSpace(tr.ArtistNames())
+	if artist == "" {
+		artist = "未知歌手"
+	}
+	title := strings.TrimSpace(tr.Name)
+	if title == "" {
+		title = "未知歌曲"
+	}
+	name := strings.Trim(lyricsClean(artist)+" - "+lyricsClean(title), " ._")
+	if name == "" || name == " - " {
+		name = "未知歌曲"
+	}
+	return lyricsShort(name, 120) + "." + strings.TrimPrefix(strings.ToLower(ext), ".")
+}
+
+// lyricsPartFileName names one half of a split lyric export after the title.
+func lyricsPartFileName(tr netease.Track, part, ext string) string {
+	title := strings.Trim(lyricsClean(strings.TrimSpace(tr.Name)), " ._")
+	if title == "" {
+		title = "未知歌曲"
+	}
+	return lyricsShort(title, 100) + "-" + part + "." + ext
+}
+
+// lyricsClean takes out the characters Windows, macOS and Linux refuse in a
+// name, and the control characters none of them want.
+func lyricsClean(name string) string {
+	return strings.Map(func(r rune) rune {
+		switch r {
+		case '<', '>', ':', '"', '/', '\\', '|', '?', '*':
+			return '-'
+		}
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, name)
+}
+
+// lyricsShort keeps at most n runes, so a long title does not pass what a file
+// system takes.
+func lyricsShort(name string, n int) string {
+	if utf8.RuneCountInString(name) <= n {
+		return name
+	}
+	runes := []rune(name)
+	return strings.TrimRight(string(runes[:n]), " .")
 }
 
 func (r lyricDownloadRequest) saveSeparate(lines []lyrics.Line) (string, error) {
@@ -223,7 +285,7 @@ func (r lyricDownloadRequest) saveSeparate(lines []lyrics.Line) (string, error) 
 	if err != nil || len(folders) == 0 {
 		return "", err
 	}
-	names := []string{download.LyricFileName(r.song, "原词", r.format), download.LyricFileName(r.song, "翻译", r.format)}
+	names := []string{lyricsPartFileName(r.song, "原词", r.format), lyricsPartFileName(r.song, "翻译", r.format)}
 	paths := []string{filepath.Join(folders[0], names[0]), filepath.Join(folders[0], names[1])}
 	var existing []string
 	for i, path := range paths {

@@ -12,13 +12,11 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/netease"
 )
 
-// With NM_FRAMES set, saves the heads of the pages that list songs (本地,
-// 下载, 云盘 and a playlist beside them) in both appearances and at two
-// widths, to see that they are one design.
+// With NM_FRAMES set, saves the head of the playlist page that lists songs,
+// in both appearances and at two widths, to see that it is one design.
 func TestListHeadFrames(t *testing.T) {
 	dir := os.Getenv("NM_FRAMES")
 	if dir == "" {
@@ -63,28 +61,6 @@ func TestListHeadFrames(t *testing.T) {
 		name string
 		set  func(a *app)
 	}{
-		{"local", func(a *app) {
-			a.settings.LocalFolders = []string{filepath.Join("D:", "Music"), filepath.Join("E:", "无损")}
-			a.lib.loaded = true
-			var items []download.Item
-			for i, tr := range songs {
-				items = append(items, download.Item{Track: tr, Path: filepath.Join("D:", "Music", tr.Name+".flac"), Size: 30_000_000, At: time.Now().Add(-time.Duration(i) * time.Hour)})
-			}
-			a.setLibrary(items)
-			a.open(route{page: pageLocal})
-		}},
-		{"downloads", func(a *app) {
-			a.settings.DownloadFolder = filepath.Join("C:", "Users", "26065", "Music", "Cloudy Downloads")
-			a.dl.loaded = true
-			for i, tr := range songs {
-				a.dl.items = append(a.dl.items, download.Item{Track: tr, Path: filepath.Join("C:", "Music", tr.Name+".mp3"), Size: 8_400_000, At: time.Now().Add(-time.Duration(i) * time.Hour)})
-			}
-			next := songs[3]
-			a.dl.queue.running = &next
-			a.dl.queue.done, a.dl.queue.size = 3_100_000, 8_900_000
-			a.dl.queue.waiting = []netease.Track{songs[0]}
-			a.open(route{page: pageDownloads})
-		}},
 		{"playlist", func(a *app) {
 			pl := &netease.Playlist{ID: 77, Name: "测试用户喜欢的音乐", SpecialType: 5, PlayCount: 9347, SubscribedCount: 1,
 				CoverURL: covers[0], Tracks: songs, TrackCount: len(songs)}

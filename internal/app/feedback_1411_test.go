@@ -3,7 +3,6 @@ package app
 import (
 	"testing"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/netease"
 )
 
@@ -77,44 +76,6 @@ func TestBackKeepsPlaylistSearch(t *testing.T) {
 	a.restorePage(pl)
 	if a.plView.query != "" {
 		t.Errorf("a page not to go back to kept its search %q", a.plView.query)
-	}
-}
-
-// A song plays from the listener's file of it: one that says it is the
-// song, or, asked, one of the same title, artist and length (#84).
-func TestLocalFileFor(t *testing.T) {
-	a := newTestApp()
-	song := netease.Track{ID: 7, Name: "晴天", Artists: []netease.Artist{{Name: "周杰伦"}}, Duration: 269000}
-	other := netease.Track{ID: 8, Name: "稻香", Artists: []netease.Artist{{Name: "周杰伦"}}, Duration: 223000}
-	file := func(name, artist string, ms int64, path string) download.Item {
-		return download.Item{Track: netease.Track{ID: downloadFileID(path), Name: name, Artists: []netease.Artist{{Name: artist}}, Duration: ms}, Path: path}
-	}
-	a.lib.items = []download.Item{
-		{Track: netease.Track{ID: 8, Name: "稻香"}, Path: `D:\Music\稻香.flac`},
-		file("晴天", "周杰伦", 270500, `D:\Music\晴天.flac`),
-		file("晴天", "周杰伦", 300000, `D:\Music\晴天 (Live).flac`),
-	}
-	a.noteLocalFiles()
-	if got := a.localFileFor(other); got != `D:\Music\稻香.flac` {
-		t.Errorf("by ID: %q", got)
-	}
-	if got := a.localFileFor(song); got != "" {
-		t.Errorf("by name, not asked: %q", got)
-	}
-	a.settings.PreferLocal = true
-	a.noteLocalFiles()
-	if got := a.localFileFor(song); got != `D:\Music\晴天.flac` {
-		t.Errorf("by name: %q", got)
-	}
-	song.Name = "ＷＯＮＤＥＲ"
-	a.lib.items = append(a.lib.items, file("wonder", "周杰伦", 269000, `D:\Music\wonder.mp3`))
-	a.noteLocalFiles()
-	if got := a.localFileFor(song); got != `D:\Music\wonder.mp3` {
-		t.Errorf("full-width title: %q", got)
-	}
-	song.Duration = 200000
-	if got := a.localFileFor(song); got != "" {
-		t.Errorf("another length: %q", got)
 	}
 }
 

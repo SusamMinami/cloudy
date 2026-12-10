@@ -179,7 +179,7 @@ func TestSidebarAsChosen(t *testing.T) {
 	shown[0], shown[1] = shown[1], shown[0] // 私人 FM over 为你推荐
 	b.sideReorder(shown)
 	got := b.settings.sideOrder()
-	if got[0] != "fm" || got[1] != "home" || slices.Index(got, "recent") != slices.Index(got, "local")+1 {
+	if got[0] != "fm" || got[1] != "home" || slices.Index(got, "recent") != slices.Index(got, "charts")+1 {
 		t.Errorf("reordered %v", got)
 	}
 
@@ -190,16 +190,5 @@ func TestSidebarAsChosen(t *testing.T) {
 	c.sideFold()
 	if !c.mineCollapsed || c.savedCollapsed {
 		t.Errorf("folded mine %v, saved %v", c.mineCollapsed, c.savedCollapsed)
-	}
-}
-
-// A song downloaded, or a file found on NetEase, has its heart; a file
-// NetEase knows nothing of has none.
-func TestDownloadedSongsHaveHearts(t *testing.T) {
-	if heartless(&netease.Track{ID: 5, LocalPath: `D:\Music\a.mp3`}) {
-		t.Error("a downloaded song has no heart")
-	}
-	if !heartless(&netease.Track{ID: -3, LocalPath: `D:\Music\b.mp3`}) || !heartless(&netease.Track{LocalPath: `D:\Music\c.mp3`}) {
-		t.Error("a file of the listener's own has a heart")
 	}
 }

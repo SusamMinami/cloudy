@@ -35,11 +35,6 @@ func TestAddPlayed(t *testing.T) {
 	if len(played) != 2 || played[0].Track.ID != 1 || played[1].Track.ID != 2 {
 		t.Fatalf("played: %+v", played)
 	}
-	played = addPlayed(played, netease.Track{Name: "x", LocalPath: `D:\x.flac`}, now)
-	played = addPlayed(played, netease.Track{Name: "y", LocalPath: `D:\y.flac`}, now)
-	if len(played) != 4 {
-		t.Fatalf("two files played came in as %d songs", len(played))
-	}
 	for i := range historyLimit + 20 {
 		played = addPlayed(played, song(int64(100+i), "n"), now)
 	}

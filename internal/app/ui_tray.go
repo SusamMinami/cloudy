@@ -352,7 +352,7 @@ func (a *app) trayNowPlaying(c *ui.Context) {
 					ui.Text(c, artists).FontSize(11.5).TextColor(p.muted).SingleLine()
 				}
 			})
-			if tr != nil && !heartless(tr) {
+			if tr != nil {
 				liked := a.isLiked(tr)
 				icon, label, ink := iconHeart, "喜欢", p.muted
 				if liked {

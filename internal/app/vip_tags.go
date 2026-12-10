@@ -50,11 +50,6 @@ func optionNeeds(label string) string {
 			return levelNeeds(q.level)
 		}
 	}
-	for _, d := range downloadLevels {
-		if d.label == label {
-			return levelNeeds(d.level)
-		}
-	}
 	return ""
 }
 

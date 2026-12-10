@@ -142,8 +142,6 @@ func (a *app) view(c *ui.Context) {
 	a.playlistNameDialog(c)
 	a.stylePickerDialog(c)
 	a.deletePlaylistDialog(c)
-	a.downloadDeleteDialog(c)
-	a.downloadConfirmDialog(c)
 	a.settingsPanel(c)
 	a.globalGlassDialog(c)
 	a.signOutDialog(c)
@@ -160,7 +158,7 @@ func (a *app) view(c *ui.Context) {
 	// A retained Handle may stay focused after its input is omitted. Check
 	// this build, after the page and foreground panels have bound their inputs.
 	editing := false
-	for _, field := range []ui.Handle{a.searchBox, a.filterBox, a.dl.box, a.mineView.box, a.settingsView.searchBox} {
+	for _, field := range []ui.Handle{a.searchBox, a.filterBox, a.mineView.box, a.settingsView.searchBox} {
 		if c.Focused(field) && c.Resolve(field).Valid() {
 			editing = true
 		}
@@ -359,8 +357,6 @@ func (a *app) show(r route) {
 		switch {
 		case a.batch.songs:
 			keep = r == a.batch.at
-		case a.batch.downloads:
-			keep = r.page == pageDownloads
 		default:
 			keep = r.page == pagePlaylist && r.id == a.batch.playlist
 		}
@@ -404,14 +400,10 @@ func (a *app) load(r route) {
 			a.refreshLibrary(time.Now())
 		}
 		a.loadUser(r.id)
-	case pageDownloads:
-		a.loadDownloads(false)
 	case pageRecent:
 		a.recent.sure = false
 	case pageHistoryDaily:
 		a.loadHistoryDays()
-	case pageLocal:
-		a.loadLibrary(false)
 	case pageStyle:
 		if !a.style.loaded {
 			a.loadStyle()
@@ -750,12 +742,8 @@ func (a *app) content(c *ui.Context, foreground float32) {
 			a.albumPage(c)
 		case pageUser:
 			a.userPage(c)
-		case pageDownloads:
-			a.downloadsPage(c)
 		case pageRecent:
 			a.recentPage(c)
-		case pageLocal:
-			a.localPage(c)
 		case pageStyle:
 			a.stylePage(c)
 		case pageHistoryDaily:

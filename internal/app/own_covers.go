@@ -14,21 +14,18 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"netease-music-mygo/internal/download"
 	"netease-music-mygo/internal/netease"
 )
 
-// The listener may give their own playlists and the songs whose files are
-// here a cover of their own, in Cloudy alone (a viewer, 1.3.2: the covers
-// they had chosen for their music were NetEase's once imported). Nothing
-// is uploaded and no file is written to: the picture is copied beside the
-// settings, and what it stands for is noted in own-covers.json.
+// The listener may give their own playlists a cover of their own, in Cloudy
+// alone (a viewer, 1.3.2: the covers they had chosen for their music were
+// NetEase's once imported). Nothing is uploaded and no file is written to:
+// the picture is copied beside the settings, and what it stands for is noted
+// in own-covers.json.
 
-// ownCover is a cover the listener chose: the copy of their picture, and
-// for a song, the cover it had before, which it gets back.
+// ownCover is a cover the listener chose: the copy of their picture.
 type ownCover struct {
 	Path string `json:"path"`
-	Orig string `json:"orig,omitempty"`
 }
 
 // ownCovers are the covers chosen, by ownPlaylistKey or ownSongKey.
@@ -38,7 +35,6 @@ type ownCovers struct {
 }
 
 func ownPlaylistKey(id int64) string { return fmt.Sprintf("playlist:%d", id) }
-func ownSongKey(path string) string  { return "file:" + downloadPathKey(path) }
 
 // ownCoversDir is where the copies are kept, beside the settings: none for
 // settings never loaded, as in tests.
@@ -96,19 +92,6 @@ func (a *app) useOwnCovers() {
 	}
 }
 
-// applyOwnCovers gives the songs of items the covers chosen for them.
-func (a *app) applyOwnCovers(items []download.Item) {
-	m := a.ownCoverMap()
-	if len(m) == 0 {
-		return
-	}
-	for i := range items {
-		if oc, ok := m[ownSongKey(items[i].Path)]; ok {
-			items[i].Track.Album.PicURL = oc.Path
-		}
-	}
-}
-
 // hasOwnCover reports whether the listener chose the cover under key.
 func (a *app) hasOwnCover(key string) bool {
 	_, ok := a.ownCoverMap()[key]
@@ -151,8 +134,8 @@ var chooseOwnCoverFile = func(win *mygo.Window) (string, error) {
 }
 
 // pickOwnCover asks for a picture and makes it the cover under key: a
-// playlist's, or the song's whose file is at path.
-func (a *app) pickOwnCover(key, songPath string) {
+// playlist's.
+func (a *app) pickOwnCover(key string) {
 	win := a.win
 	go func() {
 		path, err := chooseOwnCoverFile(win)
@@ -165,7 +148,7 @@ func (a *app) pickOwnCover(key, songPath string) {
 				a.toast = err.Error()
 				return
 			}
-			if err := a.setOwnCover(key, songPath, b, ext); err != nil {
+			if err := a.setOwnCover(key, b, ext); err != nil {
 				a.toast = "无法保存封面：" + err.Error()
 				return
 			}
@@ -175,7 +158,7 @@ func (a *app) pickOwnCover(key, songPath string) {
 }
 
 // setOwnCover keeps picture b as the cover under key.
-func (a *app) setOwnCover(key, songPath string, b []byte, ext string) error {
+func (a *app) setOwnCover(key string, b []byte, ext string) error {
 	dir := a.ownCoversDir()
 	if dir == "" {
 		return fmt.Errorf("没有数据文件夹")
@@ -191,23 +174,17 @@ func (a *app) setOwnCover(key, songPath string, b []byte, ext string) error {
 		return err
 	}
 	m := a.ownCoverMap()
-	was, had := m[key]
-	oc := ownCover{Path: path}
-	if had {
+	if was, had := m[key]; had {
 		os.Remove(was.Path)
-		oc.Orig = was.Orig
-	} else if songPath != "" {
-		oc.Orig = a.songCoverNow(songPath)
 	}
-	m[key] = oc
+	m[key] = ownCover{Path: path}
 	a.saveOwnCovers()
-	a.ownCoversChanged(songPath)
+	a.ownCoversChanged()
 	return nil
 }
 
-// resetOwnCover gives back the cover under key that NetEase or the file
-// had.
-func (a *app) resetOwnCover(key, songPath string) {
+// resetOwnCover gives back the cover under key that NetEase had.
+func (a *app) resetOwnCover(key string) {
 	m := a.ownCoverMap()
 	oc, ok := m[key]
 	if !ok {
@@ -216,52 +193,21 @@ func (a *app) resetOwnCover(key, songPath string) {
 	delete(m, key)
 	os.Remove(oc.Path)
 	a.saveOwnCovers()
-	if songPath != "" {
-		for _, items := range [][]download.Item{a.dl.items, a.lib.items} {
-			for i := range items {
-				if downloadPathKey(items[i].Path) == downloadPathKey(songPath) {
-					items[i].Track.Album.PicURL = oc.Orig
-				}
-			}
-		}
-	}
-	a.ownCoversChanged(songPath)
+	a.ownCoversChanged()
 	a.toast = "已恢复原封面"
 }
 
-// songCoverNow is the cover the song at path shows, before the listener's.
-func (a *app) songCoverNow(path string) string {
-	for _, items := range [][]download.Item{a.dl.items, a.lib.items} {
-		for _, it := range items {
-			if downloadPathKey(it.Path) == downloadPathKey(path) {
-				return it.Track.Album.PicURL
-			}
-		}
-	}
-	return ""
-}
-
-// ownCoversChanged shows the covers as they now are, and keeps the indexes
-// of the songs, whose covers are in them.
-func (a *app) ownCoversChanged(songPath string) {
-	if songPath != "" {
-		a.applyOwnCovers(a.dl.items)
-		a.noteDownloads()
-		a.saveDownloads()
-		if len(a.lib.items) > 0 {
-			a.setLibrary(a.lib.items)
-			a.libraryStore().Save(a.lib.items)
-		}
-	}
+// ownCoversChanged shows the covers as they now are.
+func (a *app) ownCoversChanged() {
 	a.redraw()
 }
 
 // ownCoverActions are the menu's rows to change the cover under key, and to
 // have the old one back once changed.
-func (a *app) ownCoverActions(key, songPath string) []menuAction {
-	acts := []menuAction{{label: "更换封面…", icon: iconImage, do: func() { a.pickOwnCover(key, songPath) }}}
+func (a *app) ownCoverActions(key string) []menuAction {
+	acts := []menuAction{{label: "更换封面…", icon: iconImage, do: func() { a.pickOwnCover(key) }}}
 	if a.hasOwnCover(key) {
-		acts = append(acts, menuAction{label: "恢复原封面", icon: iconUndo, do: func() { a.resetOwnCover(key, songPath) }})
+		acts = append(acts, menuAction{label: "恢复原封面", icon: iconUndo, do: func() { a.resetOwnCover(key) }})
 	}
 	return acts
 }
