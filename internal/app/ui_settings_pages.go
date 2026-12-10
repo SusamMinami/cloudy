@@ -613,10 +613,7 @@ func (a *app) nowPlayingPreview(c *ui.Context, pinned bool) {
 		if w < 2 || h < 2 {
 			return
 		}
-		if pv.canvas == nil || pv.w != w || pv.h != h {
-			pv.canvas, pv.w, pv.h = ui.NewCanvas(w, h), w, h
-			pv.at = time.Time{}
-		}
+		pv.fitCanvas(w, h)
 		if pv.at.IsZero() || backdrop != pv.shown {
 			pv.at, pv.shown = p.Now(), backdrop
 			pv.canvas.Draw(p, func(cp *ui.Painter) {

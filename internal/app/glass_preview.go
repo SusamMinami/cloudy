@@ -72,6 +72,15 @@ func Fragment(dst vec4, pos vec2) vec4 {
 
 var glassFlowShader = sync.OnceValue(func() *shader.Shader { return shader.MustCompile(glassFlowSource) })
 
+// fitCanvas gives pv a canvas of the box's size, its picture drawn again
+// if the box changed size.
+func (pv *npPreview) fitCanvas(w, h int) {
+	if pv.canvas == nil || pv.w != w || pv.h != h {
+		pv.canvas, pv.w, pv.h = ui.NewCanvas(w, h), w, h
+		pv.at = time.Time{}
+	}
+}
+
 // glassPreview shows the glass as the two sliders under it set it, as they
 // move: a small player of the panes' even glass (none of the bar's darker
 // ends) over waves rolling by, whose picture can be chosen at its corner.
@@ -89,10 +98,7 @@ func (a *app) glassPreview(c *ui.Context) {
 		if w < 2 || h < 2 {
 			return
 		}
-		if pv.canvas == nil || pv.w != w || pv.h != h {
-			pv.canvas, pv.w, pv.h = ui.NewCanvas(w, h), w, h
-			pv.at = time.Time{}
-		}
+		pv.fitCanvas(w, h)
 		now := p.Now()
 		if pv.start.IsZero() {
 			pv.start = now

@@ -2,7 +2,6 @@ package app
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"time"
@@ -483,27 +482,12 @@ func (a *app) deckManager(c *ui.Context, ink paneInk) {
 	}
 	const step = deckRowH + deckRowGap
 	s := &a.deckSort
-	if s.dragging && !slices.Contains(kept, s.pg) {
+	// Where the dragged row would go, and so where each other row is.
+	from, to := draggingRow(kept, s.dragging, s.pg, s.dy, step)
+	if from < 0 {
 		s.dragging = false
 	}
-	// Where the dragged row would go, and so where each other row is.
-	from, to := -1, -1
-	if s.dragging {
-		from = slices.Index(kept, s.pg)
-		to = max(0, min(len(kept)-1, from+int(math.Round(float64(s.dy/step)))))
-	}
-	slot := func(i int) int {
-		switch {
-		case from < 0 || i == from:
-			return i
-		case from < i && i <= to:
-			return i - 1
-		case to <= i && i < from:
-			return i + 1
-		}
-		return i
-	}
-	glide := ui.Animation{Spring: ui.SpringOptions{Duration: 320 * time.Millisecond, Bounce: 0.15}}
+	glide := dragGlide
 	if a.motion != motionFull {
 		// Lite or off, the rows are where they go at once.
 		glide = ui.Animation{Duration: time.Millisecond}
@@ -579,12 +563,11 @@ func (a *app) deckManager(c *ui.Context, ink paneInk) {
 			}
 			s.dragging, dragged = false, false
 		}
-		pose := ui.Pose{Y: float32(slot(i)) * step}
+		pose := ui.Pose{Y: float32(reorderSlot(i, from, to)) * step}
 		if dragged {
-			lo, hi := -float32(i)*step-6, float32(len(kept)-1-i)*step+6
-			pose = ui.Pose{Y: float32(i)*step + max(lo, min(hi, s.dy)), Scale: 1.02}
-			r.Cursor(ui.CursorGrabbing).Shadow(0, 10, 24, -8, ui.RGBA(0, 0, 0, 0.35)).Background(lifted)
-			r.AnimatePose(pose, ui.Animation{Spring: ui.SpringOptions{Duration: 70 * time.Millisecond}})
+			pose = liftPose(i, len(kept), s.dy, step)
+			liftRow(r, a.pal)
+			r.AnimatePose(pose, dragLift)
 		} else {
 			r.AnimatePose(pose, glide)
 		}
@@ -592,13 +575,7 @@ func (a *app) deckManager(c *ui.Context, ink paneInk) {
 			// The grip: two columns of dots.
 			grip := ui.Box(c.Key("grip")).Size(14, 20).Shrink(0)
 			swapIn(grip)
-			grip.Draw(func(p *ui.Painter, b ui.Rect) {
-				for x := range 2 {
-					for y := range 3 {
-						p.Fill(ui.Rect{X: b.X + 3 + float32(x)*6, Y: b.Y + 3 + float32(y)*6, W: 2.5, H: 2.5}, ink.faint, 1.25)
-					}
-				}
-			})
+			grip.Draw(func(p *ui.Painter, b ui.Rect) { gripDots(p, b, ink.faint) })
 			words(pg)
 			if len(kept) > 1 {
 				remove := iconButton(c.Key("remove"), iconTrash, 16, dangerColor, "删除 "+deckName(pg))

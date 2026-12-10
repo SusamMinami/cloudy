@@ -14,7 +14,7 @@ func energy(t *testing.T, hz float64, e *Effects) float64 {
 	if e != nil {
 		fx.Store(e)
 	}
-	s := newShaper(&tone{hz: hz, rate: 44100, frames: 44100}, &fx, nil)
+	s := newShaper(&tone{hz: hz, rate: 44100, frames: 44100}, &fx)
 	buf := make([]float32, 2*44100)
 	n, _ := s.Read(buf)
 	sum := 0.0
@@ -54,7 +54,7 @@ func TestEffects(t *testing.T) {
 	}
 	var fx atomic.Pointer[Effects]
 	fx.Store(&loud)
-	s := newShaper(&tone{hz: 60, rate: 44100, frames: 44100}, &fx, nil)
+	s := newShaper(&tone{hz: 60, rate: 44100, frames: 44100}, &fx)
 	buf := make([]float32, 2*44100)
 	n, _ := s.Read(buf)
 	for _, v := range buf[:n] {
@@ -76,7 +76,7 @@ func TestVocalAndLoudness(t *testing.T) {
 	var fx atomic.Pointer[Effects]
 	fx.Store(&loud)
 	// A tone at a tenth of full scale, about -26 dBFS RMS.
-	s := newShaper(&scaled{quiet, 0.2}, &fx, nil)
+	s := newShaper(&scaled{quiet, 0.2}, &fx)
 	buf := make([]float32, 2*44100)
 	n, _ := s.Read(buf)
 	peak := float32(0)
@@ -119,7 +119,7 @@ func TestTrebleBassRoom(t *testing.T) {
 		var fx atomic.Pointer[Effects]
 		fx.Store(&e)
 		// Half a second of tone, then silence.
-		s := newShaper(&tone{hz: 440, rate: 44100, frames: 22050}, &fx, nil)
+		s := newShaper(&tone{hz: 440, rate: 44100, frames: 22050}, &fx)
 		buf := make([]float32, 2*22050)
 		s.Read(buf)
 		for _, v := range buf {
@@ -160,7 +160,7 @@ func shaped(d interface {
 }, e Effects, frames int) []float32 {
 	var fx atomic.Pointer[Effects]
 	fx.Store(&e)
-	s := newShaper(d, &fx, nil)
+	s := newShaper(d, &fx)
 	out := make([]float32, 2*frames)
 	for at := 0; at < len(out); {
 		n, err := s.Read(out[at:min(len(out), at+8192)])
@@ -209,32 +209,4 @@ func (d *leftOnly) Read(dst []float32) (int, error) {
 		dst[i] = 0
 	}
 	return n, err
-}
-
-// Effects chosen for a song glide in: halfway through the glide, a band
-// lifted is lifted about halfway, not at once nor not at all.
-func TestGlide(t *testing.T) {
-	const rate = 44100
-	var fx atomic.Pointer[Effects]
-	var glide atomic.Bool
-	fx.Store(&Effects{On: true})
-	s := newShaper(&tone{hz: 1000, rate: rate, frames: 10 * rate}, &fx, &glide)
-	buf := make([]float32, 2*rate/2)
-	s.Read(buf) // settled, flat
-	flatE, _ := earEnergy(buf, rate/4-2000, rate/4+2000)
-	var lift Effects
-	lift.On, lift.Bands[5], lift.Bands[0] = true, 12, 12
-	glide.Store(true)
-	fx.Store(&lift)
-	// The glide's first second: its middle.
-	s.Read(buf)
-	s.Read(buf)
-	mid, _ := earEnergy(buf, rate/4-2000, rate/4+2000)
-	for range 6 {
-		s.Read(buf)
-	}
-	end, _ := earEnergy(buf, rate/4-2000, rate/4+2000)
-	if !(mid > flatE*1.05 && mid < end*0.95) {
-		t.Errorf("energy flat %.0f, mid-glide %.0f, after %.0f", flatE, mid, end)
-	}
 }

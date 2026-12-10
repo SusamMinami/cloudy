@@ -88,22 +88,6 @@ func TestHistoryBounded(t *testing.T) {
 	}
 }
 
-func TestAutoCacheBounded(t *testing.T) {
-	a := newTestApp()
-	a.auto.cache = map[int64][2][]string{}
-	a.auto.song = 7
-	for id := range int64(maxAutoTagCache + 1) {
-		a.auto.cache[id] = [2][]string{}
-	}
-	a.trimAutoCache()
-	if n := len(a.auto.cache); n > maxAutoTagCache*3/4 {
-		t.Fatalf("kept %d songs' tags", n)
-	}
-	if _, ok := a.auto.cache[7]; !ok {
-		t.Fatal("the playing song's tags went")
-	}
-}
-
 // A cover put in again counts once, and trim keeps those asked for last.
 func TestArtCacheReaddAndTrim(t *testing.T) {
 	c := newArtCache(func(func()) {})

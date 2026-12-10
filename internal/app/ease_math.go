@@ -2,8 +2,6 @@ package app
 
 import (
 	"math"
-
-	"github.com/egoist/mygo/ui"
 )
 
 // The little maths plenty of the app's animations share: numbers that go
@@ -44,4 +42,16 @@ func lineRandom(seed, offset float64) float32 {
 	return float32(x - math.Floor(x))
 }
 
-func subPoint(p, q ui.Point) ui.Point { return ui.Point{X: p.X - q.X, Y: p.Y - q.Y} }
+// reorderSlot is where row i shows while the row from is dragged to to:
+// the rows between move one place back, or forward.
+func reorderSlot(i, from, to int) int {
+	switch {
+	case from < 0 || i == from:
+		return i
+	case from < i && i <= to:
+		return i - 1
+	case to <= i && i < from:
+		return i + 1
+	}
+	return i
+}

@@ -241,7 +241,6 @@ type app struct {
 	volumeOpen  bool        // the volume popover of the player bar shows
 	volumeHover hoverOpen   // how the pointer opened it, and when it last was over it
 	effects     effectsView // the pane of the sound effects
-	auto        autoState   // the effects chosen for the song playing
 	mutedFrom   float64
 	volumeSave  *time.Timer // keeps the volume a moment after it last moved
 
@@ -479,7 +478,7 @@ func Run() error {
 			a.art.disk = newArtDisk(dir, int64(a.settings.OtherCacheMB)<<20)
 		}
 		a.pl = player.New(a.post)
-		a.pl.SetEffects(a.currentEffects(), false)
+		a.pl.SetEffects(a.settings.Effects, false)
 		a.pl.Quality = func() string { return a.settings.Quality }
 		a.useMoreWords()
 		a.useOwnLyrics()
@@ -505,7 +504,6 @@ func Run() error {
 		a.pl.Changed = func() {
 			a.keepSession()
 			a.followResume()
-			a.autoFollow()
 			a.syncThumbs()
 			a.scrobbleStarted()
 			// 恢复播放后，各窗口都要重画。

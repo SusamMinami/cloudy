@@ -64,8 +64,3 @@ func (a *app) removeDownload(id int64) {
 	a.saveDownloadQueue()
 	a.redraw()
 }
-
-func songID(key string) int64 {
-	id, _ := strconv.ParseInt(key, 10, 64)
-	return id
-}

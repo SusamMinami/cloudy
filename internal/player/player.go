@@ -67,7 +67,6 @@ type Player struct {
 	curSpeed  float64                 // the speed the track playing plays at
 	heardGen  int                     // the load whose listening was told, so it is told once
 	fx        atomic.Pointer[Effects] // the effects, which every track's sound goes through
-	fxGlide   atomic.Bool             // the effects asked for glide to what they are
 
 	queue   []netease.Track
 	order   []int // the queue's indices in play order: shuffled or not
@@ -1155,7 +1154,7 @@ func (p *Player) opened(gen int, t netease.Track, info *netease.Stream, s stream
 	p.gain = p.startGain(gen, t, info, s)
 	p.stretcher = newStretch(checked, 1)
 	p.curSpeed = p.stretcher.speed
-	shaped := newShaper(p.stretcher, &p.fx, &p.fxGlide)
+	shaped := newShaper(p.stretcher, &p.fx)
 	dk := newDeck(shaped)
 	// An output that has its device to itself plays at the track's rate,
 	// opening again where it changes: one crossfading from another opens

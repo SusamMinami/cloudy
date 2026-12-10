@@ -64,7 +64,7 @@ func (a *app) openEffects() {
 // once no slider is held, rather than after the second decoded ahead, and
 // kept then.
 func (a *app) effectsChanged() {
-	a.pl.SetEffects(a.currentEffects(), false)
+	a.pl.SetEffects(a.settings.Effects, false)
 	a.effects.dirty = true
 }
 
@@ -74,7 +74,7 @@ func (a *app) effectsSettle() {
 		return
 	}
 	a.effects.dirty = false
-	a.pl.SetEffects(a.currentEffects(), true)
+	a.pl.SetEffects(a.settings.Effects, true)
 	a.settings.save()
 }
 
@@ -104,10 +104,6 @@ func (a *app) presetLabel() string {
 	switch a.settings.EffectsPreset {
 	case customPreset:
 		return "自定义"
-	case smartPreset:
-		return "智能音效"
-	case moodPreset:
-		return "情绪调音"
 	}
 	return effectPresets[0].label
 }
@@ -127,30 +123,7 @@ func (a *app) presetDesc() string {
 			return p.desc
 		}
 	}
-	switch a.settings.EffectsPreset {
-	case smartPreset:
-		if a.auto.note != "" {
-			return a.auto.note + " · 每首歌自动挑选，切歌时平滑过渡"
-		}
-		return "按网易云的曲风，每首歌自动挑选最合适的预设"
-	case moodPreset:
-		if a.auto.note != "" {
-			return a.auto.note
-		}
-		return "读取歌曲的情绪标签和歌词，按情绪调音"
-	}
 	return "拖动曲线上的点调整，双击归零"
-}
-
-// effectsFollowAuto shows, while the effects choose themselves, what they
-// chose: the curve and the finer controls are where the song's are, so
-// that moving one goes on from there.
-func (a *app) effectsFollowAuto() {
-	if a.effects.held || !a.autoOn() || a.auto.fx == nil {
-		return
-	}
-	e, fx := &a.settings.Effects, a.auto.fx
-	e.Bands, e.Bass, e.Treble, e.Width, e.Depth, e.Vocal, e.Loudness = fx.Bands, fx.Bass, fx.Treble, fx.Width, fx.Depth, fx.Vocal, fx.Loudness
 }
 
 // effectsDialog is the pane of the effects: the presets down the left, and
@@ -162,9 +135,6 @@ func (a *app) effectsDialog(c *ui.Context) {
 	w, h := c.Size()
 	pw := min(760, w-80)
 	v.held = false
-	if v.open {
-		a.effectsFollowAuto()
-	}
 	a.dialog(c, "effects", 0.35, &v.open, func(panel ui.Element) {
 		panel.Width(pw).MaxHeight(h - 56).TextColor(ink.text)
 		a.dialogPane(panel, 26, false)
@@ -206,7 +176,7 @@ func (a *app) effectsCompare(held bool) {
 		return
 	}
 	a.effects.compare = held
-	fx := a.currentEffects()
+	fx := a.settings.Effects
 	if held {
 		fx.On = false
 	}
@@ -219,26 +189,12 @@ func railHeading(c *ui.Context, ink paneInk, title string, top float32) {
 	ui.Text(c, title).FontSize(11.5).FontWeight(600).TextColor(ink.faint).Margin(top, 0, 6, 10)
 }
 
-// effectsRail is the presets down the left: those that choose themselves,
-// those of a kind of music, each drawn as its curve, and the listener's own.
+// effectsRail is the presets down the left: those of a kind of music,
+// each drawn as its curve, and the listener's own.
 func (a *app) effectsRail(c *ui.Context, ink paneInk) {
 	id := a.settings.EffectsPreset
 	ui.Column(c.Key("fx-rail")).Width(176).Shrink(0).Gap(2).Children(func() {
-		railHeading(c, ink, "自动", 2)
-		for _, m := range []struct {
-			id, label string
-			icon      *ui.SVG
-		}{{smartPreset, "智能音效", iconWand}, {moodPreset, "情绪调音", iconHeart}} {
-			icon := m.icon
-			if a.railItem(c, "auto-"+m.id, m.label, id == m.id, func(c *ui.Context, col ui.Color) {
-				ui.Box(c).Size(30, 16).Shrink(0).Center().Children(func() {
-					ui.Icon(c, icon).Size(15, 15).TextColor(col)
-				})
-			}) {
-				a.useAuto(m.id)
-			}
-		}
-		railHeading(c, ink, "风格", 14)
+		railHeading(c, ink, "风格", 2)
 		for i := range effectPresets {
 			p := &effectPresets[i]
 			if a.railItem(c, "preset-"+p.id, p.label, id == p.id, func(c *ui.Context, col ui.Color) {
@@ -593,16 +549,6 @@ func (a *app) effectsSpace(c *ui.Context, ink paneInk) {
 			a.effectsChanged()
 		})
 	})
-}
-
-// useAuto has the effects choose themselves for each song, by id: by
-// genre, or by mood.
-func (a *app) useAuto(id string) {
-	a.settings.Effects.On = true
-	a.settings.EffectsPreset = id
-	a.auto.song, a.auto.fx, a.auto.note = 0, nil, ""
-	a.autoFollow()
-	a.effectsChanged()
 }
 
 // effectSlider is the slider of an effect, from lo, -1 or 0, to 1, and how

@@ -495,42 +495,9 @@ func blurImage(img image.Image) *image.RGBA {
 	}
 	tmp := make([][3]float64, n*n)
 	for range 3 {
-		boxBlur(px, tmp, n, 5)
+		boxBlurRect(px, tmp, n, n, 5)
 	}
 	out := image.NewRGBA(image.Rect(0, 0, n, n))
-	for i, p := range px {
-		for c := range 3 {
-			out.Pix[4*i+c] = uint8(math.Max(0, math.Min(255, p[c])))
-		}
-		out.Pix[4*i+3] = 255
-	}
+	writeRGB(out, px)
 	return out
-}
-
-// boxBlur blurs px of n×n pixels by a box of radius r, across then down,
-// clamping at the edges.
-func boxBlur(px, tmp [][3]float64, n, r int) {
-	at := func(i int) int { return max(0, min(n-1, i)) }
-	for y := range n {
-		for x := range n {
-			var s [3]float64
-			for k := -r; k <= r; k++ {
-				p := px[y*n+at(x+k)]
-				s[0], s[1], s[2] = s[0]+p[0], s[1]+p[1], s[2]+p[2]
-			}
-			d := float64(2*r + 1)
-			tmp[y*n+x] = [3]float64{s[0] / d, s[1] / d, s[2] / d}
-		}
-	}
-	for y := range n {
-		for x := range n {
-			var s [3]float64
-			for k := -r; k <= r; k++ {
-				p := tmp[at(y+k)*n+x]
-				s[0], s[1], s[2] = s[0]+p[0], s[1]+p[1], s[2]+p[2]
-			}
-			d := float64(2*r + 1)
-			px[y*n+x] = [3]float64{s[0] / d, s[1] / d, s[2] / d}
-		}
-	}
 }

@@ -18,7 +18,6 @@ const (
 	maxCachedUsers     = 16
 	maxCachedSearches  = 16
 	maxNavHistory      = 64
-	maxAutoTagCache    = 256
 )
 
 // pageKey is the page a cached entry is shown on, for pageSeen.
@@ -124,21 +123,5 @@ func (a *app) pushHistory(r route) {
 	a.history = append(a.history, r)
 	if n := len(a.history) - maxNavHistory; n > 0 {
 		a.history = append(a.history[:0], a.history[n:]...)
-	}
-}
-
-// trimAutoCache keeps the tags read for choosing effects to
-// maxAutoTagCache songs, down to three quarters once over.
-func (a *app) trimAutoCache() {
-	if len(a.auto.cache) <= maxAutoTagCache {
-		return
-	}
-	for id := range a.auto.cache {
-		if len(a.auto.cache) <= maxAutoTagCache*3/4 {
-			break
-		}
-		if id != a.auto.song && id != a.auto.asked {
-			delete(a.auto.cache, id)
-		}
 	}
 }

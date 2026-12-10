@@ -127,7 +127,6 @@ func (a *app) releaseHidden(tray bool) {
 		a.art.setHidden(true)
 	}
 	a.trimPageCaches()
-	a.trimAutoCache()
 	a.releaseAfter(hiddenDelay, 0)
 }
 

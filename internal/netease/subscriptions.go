@@ -18,24 +18,6 @@ func FollowArtist(id int64, follow bool) error {
 	return post(path, form, &struct{}{})
 }
 
-func subscription(kind string, sub bool, data map[string]any) error {
-	path := "/api/" + kind + "/unsub"
-	if sub {
-		path = "/api/" + kind + "/sub"
-	}
-	var res struct {
-		Code    int    `json:"code"`
-		Message string `json:"message"`
-	}
-	if err := eapiPost(path, data, &res); err != nil {
-		return err
-	}
-	if res.Code != 200 {
-		return fmt.Errorf("netease: %s: code %d %s", path, res.Code, res.Message)
-	}
-	return nil
-}
-
 // FollowedArtists returns the artists the listener follows, those followed
 // last first.
 func FollowedArtists() ([]ArtistProfile, error) {

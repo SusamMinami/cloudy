@@ -1,11 +1,9 @@
 package app
 
 import (
-	"math"
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -195,26 +193,11 @@ func (a *app) homeManager(c *ui.Context, ink paneInk) {
 	const rowH, rowGap = float32(44), float32(6)
 	const step = rowH + rowGap
 	d := &a.homeSort
-	if d.dragging && !slices.Contains(shown, d.id) {
+	from, to := draggingRow(shown, d.dragging, d.id, d.dy, step)
+	if from < 0 {
 		d.dragging = false
 	}
-	from, to := -1, -1
-	if d.dragging {
-		from = slices.Index(shown, d.id)
-		to = max(0, min(len(shown)-1, from+int(math.Round(float64(d.dy/step)))))
-	}
-	slot := func(i int) int {
-		switch {
-		case from < 0 || i == from:
-			return i
-		case from < i && i <= to:
-			return i - 1
-		case to <= i && i < from:
-			return i + 1
-		}
-		return i
-	}
-	glide := ui.Animation{Spring: ui.SpringOptions{Duration: 320 * time.Millisecond, Bounce: 0.15}}
+	glide := dragGlide
 	last := len(shown) <= 1
 	row := func(i int, id string) {
 		sec, _ := homeSectionOf(id)
@@ -236,27 +219,16 @@ func (a *app) homeManager(c *ui.Context, ink paneInk) {
 			}
 			d.dragging, dragged = false, false
 		}
-		pose := ui.Pose{Y: float32(slot(i)) * step}
+		pose := ui.Pose{Y: float32(reorderSlot(i, from, to)) * step}
 		if dragged {
-			lo, hi := -float32(i)*step-6, float32(len(shown)-1-i)*step+6
-			pose = ui.Pose{Y: float32(i)*step + max(lo, min(hi, d.dy)), Scale: 1.02}
-			lifted := ui.Hex("#ffffff")
-			if a.pal.dark {
-				lifted = ui.Hex("#323238")
-			}
-			r.Cursor(ui.CursorGrabbing).Shadow(0, 10, 24, -8, ui.RGBA(0, 0, 0, 0.35)).Background(lifted)
-			r.AnimatePose(pose, ui.Animation{Spring: ui.SpringOptions{Duration: 70 * time.Millisecond}})
+			pose = liftPose(i, len(shown), d.dy, step)
+			liftRow(r, a.pal)
+			r.AnimatePose(pose, dragLift)
 		} else {
 			r.AnimatePose(pose, glide)
 		}
 		r.Children(func() {
-			ui.Box(c).Size(14, 20).Shrink(0).Draw(func(p *ui.Painter, b ui.Rect) {
-				for x := range 2 {
-					for y := range 3 {
-						p.Fill(ui.Rect{X: b.X + 3 + float32(x)*6, Y: b.Y + 3 + float32(y)*6, W: 2.5, H: 2.5}, ink.faint, 1.25)
-					}
-				}
-			})
+			ui.Box(c).Size(14, 20).Shrink(0).Draw(func(p *ui.Painter, b ui.Rect) { gripDots(p, b, ink.faint) })
 			words(sec)
 			hide := iconButton(c.Key("hide"), iconEyeOff, 16, ink.muted, "隐藏 "+sec.label).Disabled(last)
 			if last {

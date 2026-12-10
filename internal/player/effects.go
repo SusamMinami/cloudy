@@ -47,18 +47,10 @@ const EffectRange = 12
 // once, rather than after the second the player decodes ahead, when flush
 // is set: what was decoded is decoded again.
 func (p *Player) SetEffects(e Effects, flush bool) {
-	p.fxGlide.Store(false)
 	p.fx.Store(&e)
 	if flush && p.out != nil && p.out.Playing() && !p.seeking {
 		p.Seek(p.Position())
 	}
-}
-
-// GlideEffects has what plays move to e over a couple of seconds, from
-// what it was, as effects chosen for each song change between them.
-func (p *Player) GlideEffects(e Effects) {
-	p.fxGlide.Store(true)
-	p.fx.Store(&e)
 }
 
 // biquad is a second-order filter, as the Audio EQ Cookbook gives them,
@@ -173,12 +165,6 @@ const (
 	compressMakeup    = 8.0   // dB
 )
 
-// glideTime is how long effects chosen for a song take to come in.
-const glideTime = 2.0
-
-// glideStep is how many frames apart a glide retunes the filters.
-const glideStep = 512
-
 // The filters, in order: the ten bands, then the bass and the treble.
 const (
 	nBands   = len(EffectBands)
@@ -191,12 +177,9 @@ const (
 type shaper struct {
 	audio.Decoder
 	fx              *atomic.Pointer[Effects]
-	glide           *atomic.Bool
 	rate            float64
 	applied         Effects // what the filters are tuned to
 	target          Effects // what was asked for last
-	from            Effects // what a glide goes from
-	glideLeft       int     // the frames a glide still takes
 	tuned           bool
 	filters         [nFilters]biquad
 	state           [nFilters][2]biquadState
@@ -214,11 +197,8 @@ type shaper struct {
 	virtual         *virtualizer
 }
 
-func newShaper(d audio.Decoder, fx *atomic.Pointer[Effects], glide *atomic.Bool) *shaper {
-	if glide == nil {
-		glide = new(atomic.Bool)
-	}
-	s := &shaper{Decoder: d, fx: fx, glide: glide, rate: float64(d.SampleRate())}
+func newShaper(d audio.Decoder, fx *atomic.Pointer[Effects]) *shaper {
+	s := &shaper{Decoder: d, fx: fx, rate: float64(d.SampleRate())}
 	// The compressor follows the sound within 5 ms as it gets louder, and
 	// lets go over a quarter of a second as it gets quieter.
 	s.attack = 1 - math.Exp(-1/(0.005*s.rate))
@@ -226,8 +206,8 @@ func newShaper(d audio.Decoder, fx *atomic.Pointer[Effects], glide *atomic.Bool)
 	return s
 }
 
-// tune sets the filters to e. Their memory stays, so that a glide from one
-// tuning to the next makes no click.
+// tune sets the filters to e. Their memory stays, so that a change from
+// one tuning to the next makes no click.
 func (s *shaper) tune(e Effects) {
 	s.applied, s.tuned = e, true
 	rate := s.rate
@@ -274,33 +254,12 @@ func (s *shaper) tune(e Effects) {
 	}
 }
 
-// mix is the effects k of the way from a to b: what has a measure moves,
-// what is one thing or another, as the room, is b's at once.
-func mix(a, b Effects, k float64) Effects {
-	at := func(x, y float64) float64 { return x + (y-x)*k }
-	m := b
-	for i := range m.Bands {
-		m.Bands[i] = at(a.Bands[i], b.Bands[i])
-	}
-	m.Bass, m.Treble = at(a.Bass, b.Bass), at(a.Treble, b.Treble)
-	m.Width, m.Depth = at(a.Width, b.Width), at(a.Depth, b.Depth)
-	m.Vocal, m.Loudness = at(a.Vocal, b.Vocal), at(a.Loudness, b.Loudness)
-	m.Orbit = at(a.Orbit, b.Orbit)
-	return m
-}
-
-// follow takes up what was asked for: at once, or a glide to it.
+// follow takes up what was asked for.
 func (s *shaper) follow(e Effects) {
 	if e == s.target && s.tuned {
 		return
 	}
-	glide := s.glide.Load() && s.tuned && s.applied.On && e.On
-	s.from, s.target = s.applied, e
-	if glide {
-		s.glideLeft = int(glideTime * s.rate)
-		return
-	}
-	s.glideLeft = 0
+	s.target = e
 	s.tune(e)
 }
 
@@ -313,15 +272,6 @@ func (s *shaper) Read(dst []float32) (int, error) {
 	}
 	s.follow(*e)
 	for i := 0; i+1 < n; i += 2 {
-		if s.glideLeft > 0 {
-			if s.glideLeft%glideStep == 0 {
-				k := 1 - float64(s.glideLeft)/(glideTime*s.rate)
-				s.tune(mix(s.from, s.target, k))
-			}
-			if s.glideLeft--; s.glideLeft == 0 {
-				s.tune(s.target)
-			}
-		}
 		dst[i], dst[i+1] = s.sample(float64(dst[i]), float64(dst[i+1]))
 	}
 	return n, err

@@ -151,13 +151,18 @@ func blurPageImage(img image.Image) *image.RGBA {
 		boxBlurRect(px, tmp, w, h, 4)
 	}
 	out := image.NewRGBA(image.Rect(0, 0, w, h))
+	writeRGB(out, px)
+	return out
+}
+
+// writeRGB writes the blurred pixels of a picture into out, opaque.
+func writeRGB(out *image.RGBA, px [][3]float64) {
 	for i, p := range px {
 		for c := range 3 {
 			out.Pix[4*i+c] = uint8(math.Max(0, math.Min(255, p[c])))
 		}
 		out.Pix[4*i+3] = 255
 	}
-	return out
 }
 
 // boxBlurRect blurs px of w×h pixels by a box of radius r, across then
