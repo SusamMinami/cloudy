@@ -51,10 +51,6 @@ type app struct {
 
 	savingCover bool // a cover fetch or save dialog is already in progress
 
-	// automation is the socket tools on this computer operate the app
-	// through, always (automation_server.go).
-	automation *automationServer
-
 	win  *mygo.Window
 	tray *mygo.Tray // the icon in the menu bar or notification area, while it shows
 	art  *artCache
@@ -398,10 +394,6 @@ func (a *app) redraw() {
 var shotHook func(a *app)
 
 func (a *app) showMain() {
-	if automationQuiet() {
-		// The AI's press, which leaves the window where it is.
-		return
-	}
 	if a.win != nil {
 		if a.win.IsMinimized() {
 			a.win.Restore()
@@ -415,9 +407,6 @@ func (a *app) showMain() {
 
 // Run runs the app until it quits.
 func Run() error {
-	if err := prepareIsolatedProfile(); err != nil {
-		return err
-	}
 	a := &app{
 		playlists: map[int64]*netease.Playlist{},
 		loadingPl: map[int64]bool{},
@@ -437,31 +426,19 @@ func Run() error {
 	if !mygo.App.RequestSingleInstanceLock() {
 		return nil
 	}
-	mygo.App.OnSecondInstance(func(args []string, _ string) {
-		// Started out of sight (the MCP server, in the background): the
-		// window stays where it is.
-		if !hasArg(args, "--hidden") {
-			a.showMain()
-		}
+	mygo.App.OnSecondInstance(func([]string, string) {
+		// Raised again: its window comes to the front.
+		a.showMain()
 	})
 	a.listenForOpenedFiles()
-	if !isolatedProfile {
-		moveOldData()
-		copyFormerData()
-	}
+	moveOldData()
+	copyFormerData()
 	// After the lock, and in the data directory where it stays.
 	startCrashLog()
 	mygo.App.SetLanguages(appLanguage)
-	// An isolated profile too, where only its own copy would update and
-	// only when asked (UpdateChecks is off below).
 	a.useUpdater()
 	mygo.App.WhenReady(func() {
 		a.settings = loadSettings()
-		if isolatedProfile {
-			a.settings.GlobalKeys = false
-			a.settings.UpdateChecks = false
-			a.settings.Volume = isolatedVolume()
-		}
 		a.sideFold()
 		netease.StartDiagLog(mygo.App.Version())
 		ui.SetIgnoreReduceMotion(a.settings.IgnoreSystemMotion)
@@ -534,14 +511,7 @@ func Run() error {
 			Hidden: startHidden,
 		})
 		a.setMenu()
-		if isolatedProfile {
-			// Signed out, whoever is signed in to the listener's Cloudy.
-			a.signedIn(nil)
-			quitWithParent()
-		} else {
-			a.boot()
-		}
-		a.syncAutomation()
+		a.boot()
 		a.applyGlobalKeys()
 		a.watchAltTab()
 		// From the menu bar alone, the Dock icon shows while the window
@@ -612,7 +582,6 @@ func Run() error {
 		a.saveSession()
 	}
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
-		a.stopAutomation()
 		a.quitting = true
 		keep()
 	})

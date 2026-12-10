@@ -104,7 +104,6 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 - 后台静默时回收内存
 - 触屏（实验性，仅 Windows）
 - 应用内更新，可选镜像源
-- AI 控制：Claude Code、Codex 可通过 [cloudy-dev MCP](mcp/README.md) 操作 Cloudy
 
 </td>
 </tr>

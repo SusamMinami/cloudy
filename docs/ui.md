@@ -208,8 +208,6 @@ The tokens are at the top of `ui_expand.go` and `motion_kit.go`. Use them.
   overshoot. The debug scenes in `debug_shots.go` / `debug_zmotion.go`
   (`NM_SCENE`) slow animations down and drive them. A pixel's color
   (`GetPixel`) settles whether two materials match.
-- Through the `cloudy-dev` MCP: `ui_capture` for a window, `ui_inspect` for
-  bounds (trust its bounds over a capture).
 
 ## Not decided yet
 
