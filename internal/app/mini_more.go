@@ -10,16 +10,32 @@ import (
 	"netease-music-mygo/internal/netease"
 )
 
-// The mini window's panel: a window of its own beside it, as the desktop
-// lyrics' more panel is, opened by the gear at its top right (or a right
-// click on it). It holds what the mini window is (kept on the desktop,
-// its record turning) and the queue, to play another song of it (#204,
-// #205): the mini window itself has no room for them.
+// The mini window's panel: a window of its own beside it, opened by the
+// gear at its top right (or a right click on it). It holds what the mini
+// window is (kept on the desktop, its record turning) and the queue, to
+// play another song of it (#204, #205): the mini window itself has no
+// room for them.
 
 const (
 	miniMoreW, miniMoreH = 300, 452
+	miniMoreEdge         = 18 // around the panel, for its shadow
 	miniMoreGap          = 10 // between it and the mini window
 )
+
+// floatSwitch is a switch, on or off, lit in lamp.
+func (a *app) floatSwitch(c *ui.Context, on bool, lamp ui.Color) {
+	fade := ui.Animation{Duration: 180 * time.Millisecond}
+	track := ui.Box(c.Key("switch")).Size(38, 22).Radius(999).Shrink(0).PassThrough()
+	bg, edge, x := white.Alpha(0.12), white.Alpha(0.1), float32(0)
+	if on {
+		bg, edge, x = lamp, lamp.Mix(white, 0.3), 16
+	}
+	track.Background(track.AnimateColor("bg", bg, fade)).Border(1, track.AnimateColor("edge", edge, fade)).Children(func() {
+		ui.Box(c.Key("knob")).Size(18, 18).Radius(999).Absolute().Left(1).Top(1).Background(white).
+			Shadow(0, 1, 4, 0, ui.RGBA(0, 0, 0, 0.35)).PassThrough().
+			AnimatePose(ui.Pose{X: x}, ui.Animation{Spring: ui.SpringOptions{Duration: 260 * time.Millisecond, Bounce: 0.22}})
+	})
+}
 
 // miniMore is the panel's own state.
 type miniMore struct {
@@ -52,7 +68,7 @@ func (a *app) openMiniMore() {
 	if a.miniWin == nil {
 		return
 	}
-	w, h := miniMoreW+2*deskMoreEdge, miniMoreH+2*deskMoreEdge
+	w, h := miniMoreW+2*miniMoreEdge, miniMoreH+2*miniMoreEdge
 	var win *mygo.Window
 	if a.tray != nil {
 		win = mygo.NewFlyout(mygo.FlyoutOptions{Tray: a.tray, Hidden: true, Focusable: true, Width: w, Height: h, Content: ui.View(a.miniMoreView)})
@@ -91,7 +107,7 @@ func (a *app) placeMiniMore() {
 		return
 	}
 	b := a.miniWin.Bounds()
-	w, h := miniMoreW+2*deskMoreEdge, miniMoreH+2*deskMoreEdge
+	w, h := miniMoreW+2*miniMoreEdge, miniMoreH+2*miniMoreEdge
 	wa := mygo.Screen.DisplayNearestPoint(mygo.Point{X: b.X + b.Width/2, Y: b.Y + b.Height/2}).WorkArea
 	x, y := miniMoreSpot(b, wa, w, h)
 	if cur := win.Bounds(); cur.X != x || cur.Y != y {
@@ -102,7 +118,7 @@ func (a *app) placeMiniMore() {
 // miniMoreSpot is where a panel w by h goes beside the mini window b, on a
 // screen whose work area is wa: its own edge, for its shadow, overlapping.
 func miniMoreSpot(b, wa mygo.Rectangle, w, h int) (int, int) {
-	e, gap := deskMoreEdge, miniMoreGap
+	e, gap := miniMoreEdge, miniMoreGap
 	// Lined up with the window's right edge, under it or over it; beside
 	// it, with its top.
 	alignX := b.X + b.Width - w + e
@@ -165,17 +181,21 @@ func (a *app) miniMoreView(c *ui.Context) {
 		}
 		c.AnimationFrame()
 	}
-	ui.Box(c.Key("edge")).Fill().Padding(deskMoreEdge).Children(func() {
+	ui.Box(c.Key("edge")).Fill().Padding(miniMoreEdge).Children(func() {
 		card := ui.Column(c.Key("card")).Fill().Radius(26).Background(a.miniSurface().Alpha(0.97)).
 			Border(1, white.Alpha(0.12)).Shadow(0, 12, 32, -10, ui.RGBA(0, 0, 0, 0.6)).Clip()
 		card.AnimatePose(pose, ui.Animation{Spring: ui.SpringOptions{Duration: 320 * time.Millisecond, Bounce: 0.14}})
 		card.Children(func() {
 			a.miniMoreHead(c)
 			ui.Column(c.Key("body")).Grow(1).MinHeight(0).Padding(0, 14, 14, 14).Children(func() {
-				a.deskGroup(c, "窗口", func(rule func()) {
-					a.miniToggle(c, "desk", "固定在桌面", &s.MiniDesk, false, lamp)
-					rule()
-					a.miniToggle(c, "spin", "唱片转动", &s.MiniStill, true, lamp)
+				ui.Column(c.Key("group-窗口")).Gap(7).Margin(10, 0, 0, 0).Children(func() {
+					ui.Text(c, "窗口").FontSize(11.5).FontWeight(700).TextColor(white.Alpha(0.5)).Margin(0, 4, 0, 4)
+					card := ui.Column(c.Key("card")).Radius(14).Background(white.Alpha(0.045)).Border(1, white.Alpha(0.07)).Padding(4)
+					card.Children(func() {
+						a.miniToggle(c, "desk", "固定在桌面", &s.MiniDesk, false, lamp)
+						ui.Box(c.Key(1)).Height(1).Margin(0, 12).Background(white.Alpha(0.06))
+						a.miniToggle(c, "spin", "唱片转动", &s.MiniStill, true, lamp)
+					})
 				})
 				a.miniQueue(c, lamp)
 			})
@@ -213,7 +233,7 @@ func (a *app) miniToggle(c *ui.Context, key, label string, on *bool, inverted bo
 	}
 	b.Background(b.AnimateColor("bg", bg, fade)).Children(func() {
 		ui.Text(c, label).FontSize(13).FontWeight(600).TextColor(white.Alpha(0.94)).Grow(1).PassThrough()
-		a.deskSwitch(c, *on != inverted, lamp)
+		a.floatSwitch(c, *on != inverted, lamp)
 	})
 	if b.Clicked() {
 		*on = !*on

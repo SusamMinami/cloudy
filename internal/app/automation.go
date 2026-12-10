@@ -103,7 +103,6 @@ type automationRequest struct {
 	Paths      []string             `json:"paths,omitempty"`
 	PositionMS *int64               `json:"position_ms,omitempty"`
 	Volume     *float64             `json:"volume,omitempty"`
-	Enabled    *bool                `json:"enabled,omitempty"`
 	// Focus brings a window shown or restored to the front, with the
 	// keyboard; without it, it shows behind what the listener works in.
 	Focus  bool `json:"focus,omitempty"`
@@ -291,8 +290,6 @@ func (a *app) automationWindow(name string) (*mygo.Window, error) {
 		w = a.win
 	case "mini":
 		w = a.miniWin
-	case "lyrics":
-		w = a.deskWin
 	case "mini-panel":
 		w = a.more.miniMore.win
 	default:
@@ -341,13 +338,6 @@ func (a *app) automationAction(req automationRequest) error {
 	case "close_mini":
 		if a.miniWin != nil {
 			a.closeMini()
-		}
-	case "set_desktop_lyrics":
-		if req.Enabled == nil {
-			return errors.New("set_desktop_lyrics requires enabled")
-		}
-		if a.settings.DeskLyrics != *req.Enabled {
-			a.toggleDeskLyrics()
 		}
 	case "pause", "resume":
 		if a.pl.Current() == nil {
@@ -469,7 +459,7 @@ func (a *app) automationState() automationState {
 	for _, track := range queue[:min(len(queue), 100)] {
 		out.Queue = append(out.Queue, describe(track))
 	}
-	for _, name := range []string{"main", "mini", "lyrics"} {
+	for _, name := range []string{"main", "mini"} {
 		if w, err := a.automationWindow(name); err == nil {
 			x, y := w.AutomationSize()
 			out.Windows = append(out.Windows, automationWindow{Name: name, Title: w.Title(), Width: x, Height: y, Visible: w.IsVisible(), Minimized: w.IsMinimized()})

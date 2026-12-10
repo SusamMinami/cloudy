@@ -18,7 +18,7 @@ import (
 	"netease-music-mygo/internal/netease"
 )
 
-func TestCommentTime(t *testing.T) {
+func TestAgo(t *testing.T) {
 	now := time.Date(2026, 10, 25, 22, 0, 0, 0, time.Local)
 	for _, c := range []struct {
 		t    time.Time
@@ -31,7 +31,7 @@ func TestCommentTime(t *testing.T) {
 		{time.Date(2026, 3, 8, 9, 0, 0, 0, time.Local), "3月8日"},
 		{time.Date(2021, 4, 10, 9, 0, 0, 0, time.Local), "2021年4月10日"},
 	} {
-		if got := commentTime(c.t, now); got != c.want {
+		if got := ago(c.t, now); got != c.want {
 			t.Errorf("%v: %q, want %q", c.t, got, c.want)
 		}
 	}

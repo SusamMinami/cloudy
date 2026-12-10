@@ -222,14 +222,6 @@ type trayCommand struct {
 // trayCommands are the menu's rows, in groups: the song playing and its
 // buttons go between the first and the rest (trayNowPlaying).
 func (a *app) trayCommands() [][]trayCommand {
-	lockLabel, lockState := "锁定桌面歌词", ""
-	if a.settings.DeskLock {
-		lockLabel, lockState = "解锁桌面歌词", "已锁定"
-	}
-	lyricsState := "已关闭"
-	if a.settings.DeskLyrics {
-		lyricsState = "已开启"
-	}
 	miniState := ""
 	if a.miniWin != nil && a.miniWin.IsVisible() {
 		miniState = "已打开"
@@ -240,8 +232,6 @@ func (a *app) trayCommands() [][]trayCommand {
 	return [][]trayCommand{
 		{{icon: iconHome, label: "打开Cloudy", run: a.showMain}},
 		{
-			{icon: iconLyrics, label: "桌面歌词", status: lyricsState, run: a.toggleDeskLyrics},
-			{icon: iconLock, label: lockLabel, status: lockState, run: a.toggleDeskLock},
 			{icon: iconMiniWin, label: "迷你窗口", status: miniState, run: a.showMini},
 		},
 		{

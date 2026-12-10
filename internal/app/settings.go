@@ -28,8 +28,8 @@ type settings struct {
 	Appearance string `json:"appearance"`
 	// Font is the font of the app's text (uiFonts): empty for the default.
 	Font string `json:"font,omitempty"`
-	// LyricFont is the font of the lyrics, in Now Playing and on the
-	// desktop, the same ids as Font: empty follows Font.
+	// LyricFont is the font of the lyrics, in Now Playing, the same ids
+	// as Font: empty follows Font.
 	LyricFont string `json:"lyricFont,omitempty"`
 	// FontLatin and FontJa are the fonts of the app's Latin letters and
 	// digits and of its Japanese, LyricFontLatin and LyricFontJa the
@@ -173,60 +173,9 @@ type settings struct {
 	// LyricShift is how many milliseconds a song's lyrics run early, by its
 	// ID, where they don't keep time with it.
 	LyricShift map[int64]int `json:"lyricShift,omitempty"`
-	// DeskLyrics shows the lyrics in a window of their own, over the others,
-	// at DeskX and DeskY, or at the foot of the screen, DeskScale of their
-	// size as designed. DeskLock lets the pointer through them.
-	DeskLyrics bool    `json:"deskLyrics"`
-	DeskLock   bool    `json:"deskLock"`
-	DeskStyle  string  `json:"deskStyle,omitempty"`
-	DeskScale  float64 `json:"deskScale,omitempty"`
-	DeskX      int     `json:"deskX,omitempty"`
-	DeskY      int     `json:"deskY,omitempty"`
-	// DeskWords lights the line sung word by word, as it is sung; off, the
-	// whole line is lit at once.
-	DeskWords bool `json:"deskWords"`
-	// DeskOverFullscreen keeps the desktop lyrics showing while a game or
-	// a video is full screen in front; off, they hide until it leaves, for
-	// a window over a full-screen game costs it frames.
-	DeskOverFullscreen bool `json:"deskOverFullscreen,omitempty"`
-	// DeskVertical stands the desktop lyrics up, character under character,
-	// the line sung on the right and the one under it to its left.
-	DeskVertical bool `json:"deskVertical,omitempty"`
-	// DeskHideStopped hides the desktop lyrics while nothing plays, paused
-	// or stopped, and shows them again as it plays.
-	DeskHideStopped bool `json:"deskHideStopped,omitempty"`
-	// DeskTrans shows a line's translation under it on the desktop, and
-	// DeskRoman how it reads in Latin letters (音译), both at once if both
-	// are on.
-	// DeskNext shows the line that follows when neither is shown.
-	DeskTrans bool `json:"deskTrans"`
-	DeskRoman bool `json:"deskRoman,omitempty"`
-	DeskNext  bool `json:"deskNext"`
-	// DeskColor is the color the desktop lyrics light in: "" for the
-	// cover's, "accent" for the app's, else one of deskColors.
-	DeskColor string `json:"deskColor,omitempty"`
 	// ChorusMarks shows the choruses on the progress bars (#94): off
 	// unless turned on, also for those updating.
 	ChorusMarks bool `json:"chorusMarks,omitempty"`
-	// DeskFont is the desktop lyrics' own font, "" for the lyrics'.
-	DeskFont string `json:"deskFont,omitempty"`
-	// DeskDown keeps the desktop lyrics down on the desktop, under the
-	// other windows, as the mini window's 固定在桌面 does (#233).
-	DeskDown bool `json:"deskDown,omitempty"`
-	// DeskNoUnlock shows no unlock button over locked lyrics, for a pointer
-	// passing over them in a game not to unlock them (#255): the tray's
-	// menu, the shortcut or the settings unlock them.
-	DeskNoUnlock bool `json:"deskNoUnlock,omitempty"`
-	// DeskAlign is where lying lyrics' lines line up: "" in the middle,
-	// "left" or "right", for lyrics by a screen's edge to grow away from it
-	// (#173).
-	DeskAlign string `json:"deskAlign,omitempty"`
-	// DeskOpacity is how opaque the lyrics are, their tools not: 0 for
-	// whole, else from deskOpacityMin to 1 (#173).
-	DeskOpacity float64 `json:"deskOpacity,omitempty"`
-	// DeskStill changes the line at once, rather than the new one rising in
-	// as the one before goes (#173).
-	DeskStill bool `json:"deskStill,omitempty"`
 	// NpWholeLines lights the line sung in Now Playing whole, at once,
 	// rather than word by word as it is sung.
 	NpWholeLines bool `json:"npWholeLines,omitempty"`
@@ -277,12 +226,6 @@ type settings struct {
 	// queue left as it was, instead of the list becoming the queue. Search
 	// always adds, whatever this says.
 	ClickAdds bool `json:"clickAdds,omitempty"`
-	// HotComments shows a song's hot comments in its quiet parts, in
-	// place of the lyrics (quietComment): the listener turns it on.
-	HotComments bool `json:"hotComments"`
-	// HotAll shows the hot comments all through the song, in place of
-	// the lyrics, as NetEase’s 心动乐评 does, not only in its quiet parts.
-	HotAll bool `json:"hotAll,omitempty"`
 	// AppIcon is where the app's icon shows on macOS (appIcons); elsewhere
 	// it is always in the notification area.
 	AppIcon string `json:"appIcon"`
@@ -317,7 +260,7 @@ type settings struct {
 	// kept too.
 	LyricTrans bool `json:"lyricTrans"`
 	// LyricRoman shows over each line how it reads in Latin letters (音译),
-	// as the desktop lyrics do (DeskRoman), for the lyrics that have it.
+	// for the lyrics that have it.
 	LyricRoman bool `json:"lyricRoman,omitempty"`
 	// DownloadQuality is the level songs download at; empty for Quality.
 	DownloadQuality string `json:"downloadQuality,omitempty"`
@@ -385,7 +328,7 @@ type settings struct {
 }
 
 func defaultSettings() settings {
-	return settings{UpdateChecks: true, BarSpin: true, GlobalKeys: true, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5, DeskWords: true, DeskTrans: true, DeskNext: true}
+	return settings{UpdateChecks: true, BarSpin: true, GlobalKeys: true, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5}
 }
 
 func (s settings) playerGlass() bool {

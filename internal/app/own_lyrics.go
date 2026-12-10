@@ -16,8 +16,8 @@ import (
 )
 
 // The listener's own lyrics (1.4.0, a viewer's ask): an .lrc file chosen
-// for a song shows in place of NetEase's, on Now Playing, the desktop and
-// everywhere lyrics show. A copy is kept beside the settings, so the file
+// for a song shows in place of NetEase's, on Now Playing and everywhere
+// lyrics show. A copy is kept beside the settings, so the file
 // chosen may move or go.
 
 // ownLyricsKey is what a song's own lyrics are kept under: its NetEase id,

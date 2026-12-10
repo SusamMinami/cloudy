@@ -5,9 +5,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
-
 	"netease-music-mygo/internal/netease"
 )
 
@@ -65,28 +62,5 @@ func TestLyricUnderIsOneOrTheOther(t *testing.T) {
 	a.setLyricUnder(0)
 	if a.settings.LyricTrans || a.settings.LyricRoman {
 		t.Error("原文 left something under the lines")
-	}
-}
-
-// With no background, the desktop's translation is in the color of the
-// words: white, it went into the white pages behind it.
-func TestPlainDeskTranslationFollowsTheColor(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	a.settings.DeskColor = "#1e88e5"
-	look := a.deskLookOf("plain")
-	if look.second.R == look.second.G && look.second.G == look.second.B {
-		t.Errorf("the translation stays grey %v while the words are %v", look.second, look.sung)
-	}
-}
-
-// Standing lyrics by the screen's right edge keep their whole capsule of
-// tools on it, the lock at its end with it: beside them, on their left.
-func TestStandingDeskKeepsItsWholeTools(t *testing.T) {
-	areas := []mygo.Rectangle{{Width: 1920, Height: 1040}}
-	body := ui.Rect{X: 100, W: 80, H: 300}
-	x, _, p, _ := deskFit(areas, 1920-180, 200, body, deskToolsThick, 230, true, deskToolsLeft)
-	if tools := float32(x) + body.X - deskToolsGap - deskToolsThick; p.side != deskToolsLeft || tools < 0 {
-		t.Errorf("standing by the right edge, tools %v at %v", p.side, tools)
 	}
 }

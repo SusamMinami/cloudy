@@ -123,15 +123,15 @@ func TestMiniSpins(t *testing.T) {
 // the foot of the screen, over it; and on the screen always.
 func TestMiniMoreSpot(t *testing.T) {
 	wa := mygo.Rectangle{X: 0, Y: 0, Width: 1920, Height: 1040}
-	w, h := miniMoreW+2*deskMoreEdge, miniMoreH+2*deskMoreEdge
+	w, h := miniMoreW+2*miniMoreEdge, miniMoreH+2*miniMoreEdge
 	mini := mygo.Rectangle{X: 1200, Y: 100, Width: miniW, Height: miniH}
 	x, y := miniMoreSpot(mini, wa, w, h)
-	if y < mini.Y+mini.Height-deskMoreEdge || x+w-deskMoreEdge != mini.X+mini.Width {
+	if y < mini.Y+mini.Height-miniMoreEdge || x+w-miniMoreEdge != mini.X+mini.Width {
 		t.Errorf("under a window high on the screen: at %d,%d", x, y)
 	}
 	mini.Y = 900
 	x, y = miniMoreSpot(mini, wa, w, h)
-	if y+h-deskMoreEdge > mini.Y {
+	if y+h-miniMoreEdge > mini.Y {
 		t.Errorf("at the foot of the screen, not over it: at %d,%d", x, y)
 	}
 	mini = mygo.Rectangle{X: 1900, Y: 1000, Width: miniW, Height: miniH}
@@ -147,7 +147,7 @@ func TestMiniMorePanel(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
 	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船", Duration: 200000}, {ID: 8, Name: "别回头", Duration: 190000}})
-	tt := ui.NewTester(a.miniMoreView, miniMoreW+2*deskMoreEdge, miniMoreH+2*deskMoreEdge)
+	tt := ui.NewTester(a.miniMoreView, miniMoreW+2*miniMoreEdge, miniMoreH+2*miniMoreEdge)
 	tt.Advance(time.Second)
 	tt.Frame()
 	if err := tt.Click("固定在桌面"); err != nil {
@@ -216,6 +216,6 @@ func TestMiniMoreFrames(t *testing.T) {
 			save(name, tt)
 		}
 	}
-	tt := ui.NewTester(a.miniMoreView, miniMoreW+2*deskMoreEdge, miniMoreH+2*deskMoreEdge)
+	tt := ui.NewTester(a.miniMoreView, miniMoreW+2*miniMoreEdge, miniMoreH+2*miniMoreEdge)
 	save("mini-panel", tt)
 }

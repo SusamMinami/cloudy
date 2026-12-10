@@ -1,7 +1,6 @@
 package app
 
 import (
-	"runtime"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -201,60 +200,6 @@ func (a *app) settingsLyricsPage(k *settingsKit) {
 		k.row("隐藏制作信息", "不显示作词、作曲、编曲等行", func() {
 			k.toggle("hide-credits", "隐藏制作信息", &s.HideCredits, false, nil)
 		})
-		k.row("热评模式", "歌词处换成这首歌的热门评论，一条接一条地轮换", func() {
-			// Turned on, it shows them all along; those who had them in
-			// the quiet parts only keep that.
-			k.toggle("hot-comments", "热评模式", &s.HotComments, false, func() { s.HotAll = s.HotComments })
-		})
-		k.sub("仅在间奏时显示热评", "只在前奏、间奏与尾奏时显示热评，有歌词的地方照常显示歌词", s.HotComments, func() {
-			quiet := !s.HotAll
-			k.toggle("hot-quiet", "仅在间奏时显示热评", &quiet, false, func() { s.HotAll = !quiet })
-		})
-	})
-	k.group("桌面歌词", func() {
-		k.row("桌面歌词", "在其他窗口之上显示当前歌词", func() {
-			k.toggle("desk-lyrics", "桌面歌词", &s.DeskLyrics, false, a.applyDeskLyrics)
-		})
-		k.sub("样式", "鼠标移到歌词上点“样式”也能切换", s.DeskLyrics, func() {
-			labels := make([]string, len(deskStyles))
-			chosen := deskStyles[0].label
-			for i, d := range deskStyles {
-				labels[i] = d.label
-				if d.id == s.DeskStyle {
-					chosen = d.label
-				}
-			}
-			k.choose("desk-style", "桌面歌词样式", chosen, labels, func(i int) {
-				s.DeskStyle = deskStyles[i].id
-				a.changed()
-			})
-		})
-		k.sub("字号", "", s.DeskLyrics, func() {
-			labels, values := scaleChoices(int(deskScaleMin*100), int(deskScaleMax*100))
-			k.choose("desk-scale", "桌面歌词字号", scaleLabel(s.DeskScale), labels, func(i int) {
-				s.DeskScale = values[i]
-				a.changed()
-			})
-		})
-		k.sub("锁定", "鼠标穿过歌词，不挡住下面的内容", s.DeskLyrics, func() {
-			k.toggle("desk-lock", "锁定桌面歌词", &s.DeskLock, false, a.applyDeskLyrics)
-		})
-		k.sub("整行亮起", "打开后当前这一句整句一起亮起；关闭时唱到哪里亮到哪里（逐字）", s.DeskLyrics, func() {
-			whole := !s.DeskWords
-			k.toggle("desk-words", "整行亮起", &whole, false, func() { s.DeskWords = !whole })
-		})
-		k.sub("竖排", "歌词竖着排列，一字一行，翻译在左侧", s.DeskLyrics, func() {
-			vertical := s.DeskVertical
-			k.toggle("desk-vertical", "竖排桌面歌词", &vertical, false, func() { a.setDeskVertical(vertical) })
-		})
-		k.sub("停止播放时隐藏", "暂停或停止后自动隐藏，继续播放时再出现", s.DeskLyrics, func() {
-			k.toggle("desk-hide-stopped", "停止播放时隐藏桌面歌词", &s.DeskHideStopped, false, nil)
-		})
-		if runtime.GOOS == "windows" {
-			k.sub("全屏时也显示", "关闭时，玩全屏游戏或看全屏视频会自动隐藏桌面歌词，避免掉帧", s.DeskLyrics, func() {
-				k.toggle("desk-over-fullscreen", "全屏时也显示桌面歌词", &s.DeskOverFullscreen, false, nil)
-			})
-		}
 	})
 }
 
@@ -457,7 +402,7 @@ func (a *app) materialGroup(k *settingsKit) {
 			k.sub("菜单与浮层玻璃", "菜单、下拉列表、提示和托盘菜单", true, func() {
 				glassKind("menu-glass-kind", "菜单与浮层玻璃", sceneMenu, placeGlazed(sceneMenu), paneKind(sceneMenu, func(l bool) { s.MenuLiquid = new(l) }))
 			})
-			k.sub("对话框与设置玻璃", "对话框、设置和私信面板", true, func() {
+			k.sub("对话框与设置玻璃", "对话框和设置", true, func() {
 				glassKind("dialog-glass-kind", "对话框与设置玻璃", sceneDialog, placeGlazed(sceneDialog), paneKind(sceneDialog, func(l bool) { s.DialogLiquid = new(l) }))
 			})
 			// Where Windows's transparency effects are off, the glass chosen

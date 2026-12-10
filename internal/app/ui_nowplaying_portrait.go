@@ -52,9 +52,7 @@ func npPortraitCover(w, h float32) float32 {
 // do the lyrics.
 func (a *app) npPortrait(c *ui.Context, tr *netease.Track, art *artwork, accent ui.Color, w, h, calm float32) {
 	padX := npSideX(w)
-	// The comments, out, take their room from the lyrics' right, where the
-	// window has it to spare; the head stays.
-	padR := padX + a.npDrawer*npDrawerRoom(w)
+	padR := padX
 	gap := max(40, npGapX(w)*0.75)
 	cover := npPortraitCover(w, h)
 	colW := max(npSideLeast, min(npPortraitColW, w-2*padX-cover-gap))
@@ -70,8 +68,8 @@ func (a *app) npPortrait(c *ui.Context, tr *netease.Track, art *artwork, accent 
 			col = ui.Column(c.Key("np-side")).Width(colW).Gap(0)
 			col.Children(func() {
 				ui.Column(c.Key("np-info")).Gap(4).Children(func() { a.npInfo(c, tr, 22) })
-				// The heart and the comments at the left, the menu at the
-				// right, as under a song in a list. Calm, they fold up.
+				// The heart at the left, the menu at the right, as under a
+				// song in a list. Calm, they fold up.
 				a.npFold(c, "np-actions", calm, func() {
 					ui.Row(c.Key("np-actions")).Padding(6, 0, 10, 0).Margin(0, -6, 0, -6).Gap(14).AlignItems(ui.Center).Children(func() {
 						a.npActions(c, tr, 20)

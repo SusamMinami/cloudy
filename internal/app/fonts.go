@@ -233,9 +233,6 @@ func (a *app) loadFont() {
 	for _, id := range []string{s.Font, s.FontLatin, s.FontJa, s.LyricFont, s.LyricFontLatin, s.LyricFontJa} {
 		a.loadFontOf(id)
 	}
-	if a.settings.DeskFont != "" {
-		a.loadFontOf(a.settings.DeskFont)
-	}
 }
 
 func (a *app) loadFontOf(id string) {

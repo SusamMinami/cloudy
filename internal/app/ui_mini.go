@@ -396,7 +396,7 @@ func (a *app) miniBack(c *ui.Context, over, lock, gear bool) {
 }
 
 // miniControls are previous, play and next, then as room allows the heart
-// and the lyrics on the desktop.
+// and the heart.
 func (a *app) miniControls(c *ui.Context, tr *netease.Track, scale float32, extras bool) {
 	pl := a.pl
 	bw, bh := 30*scale, 28*scale
@@ -414,13 +414,6 @@ func (a *app) miniControls(c *ui.Context, tr *netease.Track, scale float32, extr
 	}
 	if tr != nil && tr.LocalPath == "" {
 		a.heartButton(c.Key("like"), tr, 14*scale, white, ui.Hex("#ff3b43"), iconHeart, iconHeartFill).Size(bw, bh)
-	}
-	desk, tip := white.Alpha(0.45), "打开桌面歌词"
-	if a.settings.DeskLyrics {
-		desk, tip = white, "关闭桌面歌词"
-	}
-	if iconButton(c.Key("desk"), iconSubtitles, 14*scale, desk, tip).Size(bw, bh).Clicked() {
-		a.toggleDeskLyrics()
 	}
 }
 

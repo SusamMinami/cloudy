@@ -61,7 +61,6 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 **听歌**
 
 - 逐字歌词，原文、意译、音译随时切换
-- 桌面歌词：横排或竖排，五种样式，配色、字体可选，可锁定，全屏时也能显示
 - 迷你窗口：置顶小窗，能切歌、拖进度、调音量
 - 音效：原声、流行、摇滚、爵士、古典、电子等 9 种预设，10 段均衡器，8D / 360° 环绕，低音、声场、人声、混响可调
 - 智能音效按曲风调音，情绪调音按歌曲情绪和歌词调音
@@ -78,7 +77,7 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 - 云盘：删除、读取你上传的歌词
 - 下载：按歌手、专辑分文件夹，自定义文件名，写入标签、封面和歌词
 - 本地音乐：MP3、FLAC、M4A、WAV、AIFF、WMA、DSD
-- 私信、评论、歌曲百科
+- 歌曲百科
 - 歌单、专辑、搜索结果里批量操作
 
 </td>
@@ -168,7 +167,6 @@ curl -fsSL https://github.com/nya-owo/cloudy/releases/latest/download/install.sh
 
 还没有在真机上充分测试，以下功能暂不可用或受限：
 
-- 桌面歌词锁定后鼠标不能穿透
 - Wayland 下窗口位置记不住，全局快捷键要经系统授权
 - 没有任务栏缩略图和缩略图按钮
 - 不能选择音频输出设备

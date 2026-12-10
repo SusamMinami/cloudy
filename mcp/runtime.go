@@ -28,14 +28,13 @@ const automationProtocol = 4
 
 type appAction struct {
 	Action     string         `json:"action" jsonschema:"A command of the connected Cloudy: app_session(status) lists them as app.actions, with what each takes and does; also play_sample"`
-	Window     string         `json:"window,omitempty" jsonschema:"main (default), mini, or lyrics"`
+	Window     string         `json:"window,omitempty" jsonschema:"main (default) or mini"`
 	Page       string         `json:"page,omitempty" jsonschema:"Page for navigate: one of app.pages in app_session(status)"`
 	ID         int64          `json:"id,omitempty" jsonschema:"Entity ID for playlist, album, artist, user, or podcast"`
 	Query      string         `json:"query,omitempty" jsonschema:"Search text when navigating to search"`
 	Paths      []string       `json:"paths,omitempty" jsonschema:"Absolute paths for play_files"`
 	PositionMS *int64         `json:"position_ms,omitempty" jsonschema:"Target time for seek, in milliseconds"`
 	Volume     *float64       `json:"volume,omitempty" jsonschema:"Volume for set_volume, from 0 to 1"`
-	Enabled    *bool          `json:"enabled,omitempty" jsonschema:"Show or hide the desktop lyrics for set_desktop_lyrics"`
 	Focus      bool           `json:"focus,omitempty" jsonschema:"For show and restore: also bring the window to the front and take the keyboard. Off by default: the window shows without disturbing what the user works in"`
 	Index      *int           `json:"index,omitempty" jsonschema:"Zero-based position in app_state.queue for play_queue_item"`
 	Width      int            `json:"width,omitempty" jsonschema:"Content width for resize, in DIPs"`
@@ -59,7 +58,7 @@ type uiPoint struct {
 
 type uiInput struct {
 	Action  string    `json:"action" jsonschema:"click, double_click, right_click, move, drag, scroll, key, type; tap, long_press or swipe for a finger on a touchscreen; or an action returned by ui_inspect"`
-	Window  string    `json:"window,omitempty" jsonschema:"main (default), mini, or lyrics"`
+	Window  string    `json:"window,omitempty" jsonschema:"main (default) or mini"`
 	Element string    `json:"element,omitempty" jsonschema:"Element ID from ui_inspect (a string); alternatively specify a point"`
 	Point   *uiPoint  `json:"point,omitempty" jsonschema:"Coordinates in window content DIPs"`
 	Path    []uiPoint `json:"path,omitempty" jsonschema:"Points for drag or swipe, starting with pointer or finger down and ending with it lifted"`

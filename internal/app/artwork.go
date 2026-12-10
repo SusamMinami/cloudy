@@ -24,7 +24,6 @@ import (
 // derives from it: its color, and a blurred copy to fill a backdrop.
 type artwork struct {
 	bmp      *ui.Bitmap
-	sticker  *stickerAnimation
 	backdrop *ui.Bitmap
 	tint     ui.Color // the cover's most vivid color
 	// light is how light the cover is on the whole, 0 black to 1 white,
@@ -145,21 +144,15 @@ func (c *artCache) peek(url string) *artwork {
 
 // get returns the cover at url, or nil while it loads.
 func (c *artCache) get(url string, backdrop bool) *artwork {
-	return c.getArtwork(url, backdrop, false, false)
+	return c.getArtwork(url, backdrop)
 }
 
-func (c *artCache) getSticker(url string, animate bool) *artwork {
-	return c.getArtwork(url, false, true, animate)
-}
-
-func (c *artCache) getArtwork(url string, backdrop, sticker, animate bool) *artwork {
+func (c *artCache) getArtwork(url string, backdrop bool) *artwork {
 	if url == "" {
 		return nil
 	}
 	key := url
-	if animate {
-		key += "#sticker"
-	} else if backdrop {
+	if backdrop {
 		key += "#backdrop"
 	}
 	now := c.now()
@@ -185,7 +178,7 @@ func (c *artCache) getArtwork(url string, backdrop, sticker, animate bool) *artw
 	c.busy[key] = true
 	go func() {
 		c.sem <- struct{}{}
-		a, err := loadArtVia(c.disk, url, backdrop, sticker, animate)
+		a, err := loadArtVia(c.disk, url, backdrop)
 		<-c.sem
 		c.post(func() {
 			delete(c.busy, key)
@@ -198,9 +191,7 @@ func (c *artCache) getArtwork(url string, backdrop, sticker, animate bool) *artw
 			c.add(key, a)
 			// Shown by the frame post draws, the cover drops its pixels,
 			// which its data decodes again if they are needed.
-			if a.sticker == nil {
-				time.AfterFunc(artRelease, func() { mygo.RunOnMain(a.bmp.ReleasePixels) })
-			}
+			time.AfterFunc(artRelease, func() { mygo.RunOnMain(a.bmp.ReleasePixels) })
 		})
 	}()
 	return nil
@@ -215,25 +206,21 @@ const artRelease = time.Second
 // until restart or making a new request on every frame while offline.
 const artRetry = 30 * time.Second
 
-func loadArt(url string, backdrop, sticker, animate bool) (*artwork, error) {
-	return loadArtVia(nil, url, backdrop, sticker, animate)
+func loadArt(url string, backdrop bool) (*artwork, error) {
+	return loadArtVia(nil, url, backdrop)
 }
 
 // loadArtVia is loadArt, reading the bytes from disk if it keeps them,
 // and keeping those it fetches.
-func loadArtVia(disk *artDisk, url string, backdrop, sticker, animate bool) (*artwork, error) {
-	var limit int64
-	if sticker {
-		limit = stickerInputLimit
-	}
+func loadArtVia(disk *artDisk, url string, backdrop bool) (*artwork, error) {
 	b, kept := disk.read(url)
 	if !kept {
 		var err error
-		if b, err = netease.FetchLimited(url, limit); err != nil {
+		if b, err = netease.FetchLimited(url, 0); err != nil {
 			return nil, err
 		}
 	}
-	a, err := artOf(b, url, backdrop, sticker, animate)
+	a, err := artOf(b, url, backdrop)
 	if err == nil && !kept {
 		disk.write(url, b)
 	}
@@ -241,13 +228,7 @@ func loadArtVia(disk *artDisk, url string, backdrop, sticker, animate bool) (*ar
 }
 
 // artOf makes the artwork of b, the bytes of the picture at url.
-func artOf(b []byte, url string, backdrop, sticker, animate bool) (*artwork, error) {
-	if animate {
-		return decodeStickerArt(b)
-	}
-	if sticker && isWebPSticker(b) {
-		return decodeWebPStickerFrames(b, 1)
-	}
+func artOf(b []byte, url string, backdrop bool) (*artwork, error) {
 	if _, n := netease.LocalSize(url); n > 0 {
 		b = thumbnail(b, n)
 	}

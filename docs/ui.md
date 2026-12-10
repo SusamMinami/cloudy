@@ -31,8 +31,8 @@ The settings' rows have their own rules in `AGENTS.md` ("Settings rows").
   tints the window and the sidebar a little), or the cover's
   (`AccentCover`). Nothing else may set a fixed accent color. The settings'
   switches take the cover color a little greyer.
-- `onDark` means a surface that is dark whatever the theme: Now Playing, the
-  desktop lyrics, the mini window. Every pane, menu and control drawn there
+- `onDark` means a surface that is dark whatever the theme: Now Playing and
+  the mini window. Every pane, menu and control drawn there
   takes `onDark` and white ink.
 - Practice: text is `text` for what matters, `muted` for what supports it,
   `faint` for what is barely there (placeholders, the cover's note icon).
@@ -104,8 +104,7 @@ The settings' rows have their own rules in `AGENTS.md` ("Settings rows").
   - play and pause: `playButton` (the icons trade places on a spring);
   - a capsule with words on a page: `pillButton`, or `wordPill` where its
     words go when there is no room; with how many did what it does, 收藏,
-    评论, 分享: `socialPill` (the number rolls; the words show for none);
-  - comments: `drawComments`, the one drawer, over Now Playing and the pages;
+    分享: `socialPill` (the number rolls; the words show for none);
   - a dialog's buttons: `dialogFooter` with `primaryButton` (accent),
     `dangerButton` (red) or plain `ui.Button`;
   - a choice among a few: `a.segmented` / `segmentedControl`, or

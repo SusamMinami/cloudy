@@ -637,8 +637,8 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 	// share with the counts beside its heart, which squeezed the progress
 	// and pushed the controls off center. The counts sit in notches of the
 	// icons now, and a compact bar keeps them in the tooltips.
-	// The song side keeps its cover, a readable title (96), the heart and
-	// the comments. The queue always sits with the tools on the other side.
+	// The song side keeps its cover, a readable title (96) and the heart.
+	// The queue always sits with the tools on the other side.
 	const toolIcon, toolGap = 18, 4
 	const toolButton = toolIcon + 16 // icon and the padding of roundButton
 	// What the tools draw in their room: 16 in a 2-point stroke (crisp),
@@ -677,7 +677,7 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 		bar.Left(0).Right(0).Bottom(0).Height(playerBarHeight).PaddingX(20)
 	}
 	bar.Children(func() {
-		// What plays, with the heart and the comments.
+		// What plays, with the heart.
 		ui.Row(c.Key("song-info")).Grow(sideGrow).Basis(0).MinWidth(songMin).Gap(4).AlignItems(ui.Center).Opacity(foreground).Children(func() {
 			if tr == nil {
 				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
@@ -749,7 +749,6 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			// Each in a slot of one width, so that they stand at even
 			// steps; roomy, the counts sit in notches of their icons.
 			a.countedHeart(c.Key("like"), tr, 16, muted, !compact).Shrink(0)
-			a.barCommentButton(c.Key("comment-count"), tr, 16, muted, !compact).Shrink(0)
 		})
 
 		// Controls over the progress.
@@ -778,19 +777,8 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 
 		// The floating windows, the volume, and the song's details.
 		ui.Row(c.Key("bar-tools")).Grow(sideGrow).Basis(0).MinWidth(tools).Justify(ui.End).AlignItems(ui.Center).Gap(toolGap).Opacity(foreground).Children(func() {
-			desk := muted
-			if a.settings.DeskLyrics {
-				desk = p.accent
-			}
-			if !compact {
-				deskBtn := iconButton(c.Key("desk-lyrics"), crisp(iconSubtitles), toolGlyph, desk, "桌面歌词").Size(toolButton, toolButton)
-				a.deskBtn = deskBtn.LayoutBounds()
-				if deskBtn.Clicked() {
-					a.toggleDeskLyrics()
-				}
-			}
 			// The song's translation under each line of its lyrics, lit
-			// while it shows: Now Playing's and the desktop lyrics'.
+			// while it shows.
 			trans := muted
 			if a.settings.LyricTrans {
 				trans = p.accent

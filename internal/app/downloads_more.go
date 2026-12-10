@@ -91,7 +91,7 @@ func matchDownload(tr netease.Track) (netease.Track, bool) {
 }
 
 // matchedFile is the listener's file as the NetEase song m it was found to
-// be: m's ID, for its lyrics, comments and menu, with what the file says of
+// be: m's ID, for its lyrics and menu, with what the file says of
 // itself kept, its cover first.
 func matchedFile(file, m netease.Track) netease.Track {
 	out := m

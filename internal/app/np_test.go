@@ -244,10 +244,8 @@ func TestCmdNumberChoosesTab(t *testing.T) {
 	}
 }
 
-// Now Playing's tabs stay where they are going from one pane to another,
-// and as the comments' count changes: the lyrics, the queue and the
-// comments had them over the pane, where a longer count pushed the others
-// along.
+// Now Playing's tabs stay where they are going from one pane to another:
+// the lyrics' and the queue's had them over the pane.
 func TestNowPlayingTabsStayPut(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
@@ -273,16 +271,6 @@ func TestNowPlayingTabsStayPut(t *testing.T) {
 		}
 		if r, _ := tt.Find("歌词"); r.X != first.X || r.Y != first.Y {
 			t.Errorf("on %s the 歌词 tab is at %v,%v, was at %v,%v", tab, r.X, r.Y, first.X, first.Y)
-		}
-	}
-	for _, pane := range []int{paneQueue, paneLyrics} {
-		a.npPane = pane
-		a.comments.loaded, a.comments.total = true, 0
-		settle()
-		a.comments.total = 12345678
-		settle()
-		if r, _ := tt.Find("歌词"); r.X != first.X || r.Y != first.Y {
-			t.Errorf("in pane %d, with the count, the 歌词 tab is at %v,%v, was at %v,%v", pane, r.X, r.Y, first.X, first.Y)
 		}
 	}
 }

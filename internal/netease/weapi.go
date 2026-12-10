@@ -25,7 +25,7 @@ func weapiPost(path string, data map[string]any, out any) error {
 		}
 	}
 	data["csrf_token"] = csrf
-	form, err := privateWEAPI(data)
+	form, err := weapiEncrypt(data)
 	if err != nil {
 		return err
 	}

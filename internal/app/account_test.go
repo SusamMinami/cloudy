@@ -33,7 +33,7 @@ func TestAccountMenu(t *testing.T) {
 	if !tt.Focused("我的主页") {
 		t.Fatal("the first item has no focus")
 	}
-	tt.Key(0, ui.KeyDown)
+	// 我的主页, 设置…, 退出登录…: from the first, two Downs reach the last.
 	tt.Key(0, ui.KeyDown)
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()

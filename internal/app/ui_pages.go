@@ -219,7 +219,7 @@ func (a *app) coverPlayButton(c *ui.Context, shown bool, play func()) {
 	}
 }
 
-// coverPlayControl reveals the private message play button on keyboard focus.
+// coverPlayControl reveals the play button on keyboard focus.
 func (a *app) coverPlayControl(c *ui.Context, shown bool, size float32, label string) ui.Element {
 	return a.coverPlay(c, shown, size, label, true)
 }
@@ -369,7 +369,6 @@ func (a *app) playlistHeader(c *ui.Context, pl *netease.Playlist) {
 							a.startHeartMode()
 						}
 					}
-					a.commentPill(c, pl.CommentCount, fit)
 					if pl.Privacy != privatePlaylist {
 						// Nobody else can open a private one's link.
 						a.sharePill(c, "歌单", pl.Name, pl.URL(), pl.ShareCount, fit)

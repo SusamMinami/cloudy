@@ -112,10 +112,9 @@ type app struct {
 	myAlbumsErr    string
 	myAlbumsBusy   bool
 	login          loginState
-	accountOpen    bool      // the dropdown of the account row shows
-	accountMenuH   float32   // the account menu's full height, as last laid out
-	accountShut    time.Time // when a press outside put the account menu away
-	dm             privateMessagesState
+	accountOpen    bool           // the dropdown of the account row shows
+	accountMenuH   float32        // the account menu's full height, as last laid out
+	accountShut    time.Time      // when a press outside put the account menu away
 	naming         nameDialog     // the name of a playlist asked for
 	deleting       deleteDialog   // whether to delete a playlist, asked
 	signingOut     bool           // whether to sign out, asked
@@ -198,20 +197,16 @@ type app struct {
 	suggestions  suggestState          // what the search field's query may be after
 	suggestShown suggestShown          // what the search field's popup showed last, as it goes
 
-	nowPlaying  bool
-	npFull      bool       // Now Playing taking the whole screen
-	fullHintAt  time.Time  // when the bubble telling of F11 first showed in this run
-	sysAccent   string     // the desktop's accent as #RRGGBB, "" where it has none
-	sysOpaque   bool       // the desktop asks for opaque surfaces: Windows's transparency effects off
-	npOpen      bool       // Now Playing as it last showed: open or not
-	npChangedAt time.Time  // when it last opened or closed
-	mem         memRelease // memory given back when the app is quiet (releaseSoon)
-	npPane      int        // paneLyrics, paneQueue, paneComments or paneWiki
-	// npComments is whether the comments are out, in their drawer at
-	// the right of Now Playing (ui_comment_drawer.go).
-	npComments   bool
-	npDrawer     float32 // how far out the drawer is, eased, 0 to 1
-	npPaneTop    float32 // how far the cover beside the pane starts below its top
+	nowPlaying   bool
+	npFull       bool       // Now Playing taking the whole screen
+	fullHintAt   time.Time  // when the bubble telling of F11 first showed in this run
+	sysAccent    string     // the desktop's accent as #RRGGBB, "" where it has none
+	sysOpaque    bool       // the desktop asks for opaque surfaces: Windows's transparency effects off
+	npOpen       bool       // Now Playing as it last showed: open or not
+	npChangedAt  time.Time  // when it last opened or closed
+	mem          memRelease // memory given back when the app is quiet (releaseSoon)
+	npPane       int        // paneLyrics, paneQueue or paneWiki
+	npPaneTop    float32    // how far the cover beside the pane starts below its top
 	lyricScroll  ui.ScrollState
 	lyricGlide   lyricGlide
 	lyricWheel   float32   // the wheel over a lyric value, short of a step
@@ -220,16 +215,10 @@ type app struct {
 	lyricDots    lyricDots // the dots through a break in the lyrics (#428)
 	lyricTrack   int64
 	// lyricClock follows where the music is as the line sung is lit, and
-	// sweepLaid are the lines lit so laid out to be, the latest first:
-	// Now Playing's and the desktop lyrics' (lyric_sweep.go); deskClock
-	// is lyricClock for the desktop lyrics, whose frames come at times
-	// of their own.
+	// sweepLaid are the lines lit so laid out to be, the latest first
+	// (lyric_sweep.go).
 	lyricClock lyricClock
 	sweepLaid  [4]*sweepLayout
-	deskClock  lyricClock
-	// deskLit is how many characters of the line sung standing on the
-	// desktop have been sung, while it is laid out, or -1 (deskColumn).
-	deskLit float32
 	// sweepPosFixed is where the music is, for lyricNow, in tests without a player.
 	sweepPosFixed time.Duration
 	queueList     ui.ListState
@@ -241,8 +230,6 @@ type app struct {
 	recent        recentState     // the songs played on this computer
 	cloud         cloudState      // the listener's music cloud drive
 	outputList    outputList      // the audio outputs, as last listed
-	comments      commentState
-	tabCount      rollState // the count on the comments' tab, as it rolls
 
 	fmMode        int // the FM mode chosen, in fmModes
 	fmCoversState fmCoverStack
@@ -282,20 +269,14 @@ type app struct {
 	pageDir               int                // the way the page last changed: 1 in, -1 back, 0 across
 	feedback              feedbackState      // the message being written, in the settings
 	roam                  *roamer            // what deals the songs of styles
-	deskWin, miniWin      *mygo.Window       // the windows that float, once opened
+	miniWin               *mygo.Window       // the window that floats, once opened
 	splashed              bool               // the record has come in, as the app started
 	splashAt              time.Time          // when it started to
 	miniScrub             scrubState         // the progress of the mini window
 	morph                 floatMorph         // the player on its way to or from it
-	deskBtn               ui.Rect            // the player bar's button of the desktop lyrics, while it shows
-	deskFly               deskFlight         // the desktop lyrics on their way out of it or back
-	deskLineAt            ui.Rect            // where the desktop lyrics laid out their line last
-	deskStood             []deskStood        // where the standing lyrics laid out each character last
-	deskSlider            deskSlideState     // how far the desktop lyrics' long line has slid (desk_scroll.go)
 	pageImg               pageImageState     // the main window's own background picture, as loaded
 	pageImgOut            pageImageState     // the picture that was the background, fading out as none is chosen
 	pageGallery           pageGallery        // the pictures kept for it, in a gallery (page_gallery.go)
-	desk                  deskState          // the desktop lyrics' unlock button, and what they keep out of the way of
 	sleep                 sleepState         // the timer that pauses the music
 	keys                  shortcutState      // the global keys and the menu keys
 	spin                  discState          // how far the bar's cover has turned
@@ -325,7 +306,6 @@ type app struct {
 	windowMaterial        mygo.Vibrancy
 	npArt                 *artwork   // the cover whose colors Now Playing shows
 	npCoverState          coverState // the cover of Now Playing, as it is tilted and flicked
-	quiet                 quietState // the quiet parts of the song playing, for its hot comments
 	quitting              bool
 
 	settings     settings
@@ -405,9 +385,6 @@ func (a *app) redraw() {
 	}
 	if a.win != nil {
 		a.win.Invalidate()
-	}
-	if a.deskWin != nil {
-		a.deskWin.Invalidate()
 	}
 	if a.miniWin != nil {
 		a.miniWin.Invalidate()
@@ -531,7 +508,7 @@ func Run() error {
 			a.autoFollow()
 			a.syncThumbs()
 			a.scrobbleStarted()
-			// 暂停后的桌面歌词已停止定时刷新，恢复播放时需唤醒其他窗口。
+			// 恢复播放后，各窗口都要重画。
 			a.redraw()
 		}
 		a.volume = a.settings.Volume
@@ -578,32 +555,24 @@ func Run() error {
 		})
 		a.win.OnHide(func() {
 			a.syncDock()
-			a.privateWindowPaused()
 			a.releaseHidden(true)
 		})
 		// Shown or switched to the morning after, it shows the new day's.
 		a.win.OnFocus(func() {
 			a.freshenPersonal()
 			a.recheckQueue(false)
-			a.privateWindowFocused(time.Now())
 		})
 		a.win.OnBlur(func() {
-			a.privateWindowBlur(time.Now())
 			a.releaseAfter(blurDelay, eventWorth)
 		})
 		a.win.OnMinimize(func() {
-			a.privateWindowPaused()
 			a.releaseHidden(false)
-		})
-		a.win.OnRestore(func() {
-			a.privateWindowRestored(time.Now())
 		})
 		a.listenForDrops()
 		a.watchQuiet()
 		a.loadLibraryLater()
 		a.scanDownloadsSoon()
 		a.applyTray()
-		a.applyDeskLyrics()
 		mygo.Screen.OnDisplaysChanged(func() { a.post(a.refitFloats) })
 		// The thumbnail's buttons, and their glyphs as the taskbar turns
 		// light or dark.
@@ -631,7 +600,6 @@ func Run() error {
 				return
 			}
 			e.PreventDefault()
-			a.closePrivateMessages()
 			if !a.settings.CloseQuits && (runtime.GOOS == "darwin" || a.tray != nil) {
 				a.hideMain()
 			} else {
@@ -647,7 +615,6 @@ func Run() error {
 	}
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
 		a.stopAutomation()
-		a.closePrivateMessages()
 		a.quitting = true
 		keep()
 	})
@@ -656,7 +623,6 @@ func Run() error {
 	// at every start (a viewer, 1.3.2).
 	mygo.App.OnQuit(func() {
 		if !a.quitting {
-			a.closePrivateMessages()
 			a.quitting = true
 			keep()
 		}

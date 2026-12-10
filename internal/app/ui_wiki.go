@@ -127,7 +127,7 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 	scroll.Children(func() {
 		ui.Column(c).Gap(2).Children(func() {
 			if len(w.Memory) > 0 {
-				commentHeading(c, "回忆坐标")
+				pageHeading(c, "回忆坐标")
 				ui.Row(c.Key("memory")).Wrap().Gap(8).Padding(0, 12).Children(func() {
 					for i, l := range w.Memory {
 						wikiTile(c.Key(i), l, cardW*float32(min(2, cols))/2)
@@ -135,7 +135,7 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 				})
 			}
 			if w.Album != nil || len(w.Facts) > 0 || len(w.Shows) > 0 || w.Sheets > 0 {
-				commentHeading(c, "歌曲详情")
+				pageHeading(c, "歌曲详情")
 				if w.Album != nil {
 					a.wikiAlbum(c.Key("album"), *w.Album)
 				}
@@ -147,7 +147,7 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 				}
 			}
 			if w.Intro != "" || len(w.Credits) > 0 {
-				commentHeading(c, "创作信息")
+				pageHeading(c, "创作信息")
 				if w.Intro != "" {
 					wikiMore(c.Key("intro"), w.Intro, 4, &ws.introOpen)
 				}
@@ -158,7 +158,7 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 				})
 			}
 			if len(w.Awards) > 0 || len(w.AlbumAwards) > 0 {
-				commentHeading(c, "获奖成就")
+				pageHeading(c, "获奖成就")
 				for i, l := range w.Awards {
 					wikiLine(c.Key(i), l.Title, l.Detail)
 				}
@@ -167,7 +167,7 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 				}
 			}
 			if w.Review != nil {
-				commentHeading(c, "乐评")
+				pageHeading(c, "乐评")
 				ui.Column(c).Padding(12).Margin(0, 12, 0, 12).Gap(8).Radius(14).Background(white.Alpha(0.06)).Children(func() {
 					ui.Text(c, w.Review.Text).FontSize(14).LineHeight(1.6).TextColor(white.Alpha(0.86))
 					if w.Review.By != "" {
@@ -176,13 +176,13 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 				})
 			}
 			if len(w.Artists) > 0 {
-				commentHeading(c, "关于艺人")
+				pageHeading(c, "关于艺人")
 				for _, ar := range w.Artists {
 					a.wikiArtist(c.Key(ar.ID), ar, ws)
 				}
 			}
 			if len(w.Similar) > 0 {
-				commentHeading(c, "相似歌曲")
+				pageHeading(c, "相似歌曲")
 				ui.Row(c.Key("similar")).Wrap().Gap(10).Padding(0, 12).Children(func() {
 					for _, s := range w.Similar {
 						a.wikiSong(c.Key(s.ID), s, ws.opening == s.ID, cardW)
@@ -190,7 +190,7 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 				})
 			}
 			if len(w.Versions) > 0 {
-				commentHeading(c, "更多版本")
+				pageHeading(c, "更多版本")
 				ui.Row(c.Key("versions")).Wrap().Gap(8).Padding(0, 12).Children(func() {
 					for _, s := range w.Versions {
 						a.wikiVersion(c.Key(s.ID), s, ws.opening == s.ID, cardW*float32(min(2, cols))/2-4)
@@ -198,7 +198,7 @@ func (a *app) wikiPane(c *ui.Context, tr *netease.Track) {
 				})
 			}
 			if len(w.Playlists) > 0 {
-				commentHeading(c, "相关歌单")
+				pageHeading(c, "相关歌单")
 				ui.Row(c.Key("playlists")).Wrap().Gap(10).Padding(0, 12).Children(func() {
 					for _, p := range w.Playlists {
 						a.wikiPlaylist(c.Key(p.ID), p, cardW)

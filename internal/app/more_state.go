@@ -15,7 +15,7 @@ type moreState struct {
 		list ui.ListState
 		at   int // as app.queueAt
 	}
-	// social is the comments of the album or playlist shown.
+	// social holds the numbers on the album's or playlist's buttons.
 	social pageSocial
 	// rowActs is the song whose row's buttons opened the menu open (#245).
 	rowActs int64

@@ -34,7 +34,7 @@ func addRuntimeTools(server *mcp.Server, r *liveRuntime) {
 		})
 	mcp.AddTool(server, &mcp.Tool{Name: "ui_inspect", Description: "Read Cloudy's live accessibility controls and their DIPs, IDs and supported actions. The index and parent refer to the full unfiltered tree. Page through results with next_offset."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in struct {
-			Window string `json:"window,omitempty" jsonschema:"main (default), mini, or lyrics"`
+			Window string `json:"window,omitempty" jsonschema:"main (default) or mini"`
 			Query  string `json:"query,omitempty" jsonschema:"Optional substring filter over role, label, value and description"`
 			Offset int    `json:"offset,omitempty" jsonschema:"Zero-based offset in the filtered result"`
 			Limit  int    `json:"limit,omitempty" jsonschema:"Up to 180 controls; default 80"`
@@ -92,7 +92,7 @@ func addRuntimeTools(server *mcp.Server, r *liveRuntime) {
 		})
 	mcp.AddTool(server, &mcp.Tool{Name: "ui_capture", Description: "Capture a Cloudy window's content as PNG at its current size, hidden or minimized too. Returns the saved path and optionally an inline image."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in struct {
-			Window  string `json:"window,omitempty" jsonschema:"main (default), mini, or lyrics"`
+			Window  string `json:"window,omitempty" jsonschema:"main (default) or mini"`
 			Preview bool   `json:"preview,omitempty" jsonschema:"Include the PNG inline when it fits in 1 MiB"`
 		}) (*mcp.CallToolResult, object, error) {
 			ask := runtimeCommand("capture")

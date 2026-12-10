@@ -63,7 +63,6 @@ var dangerColor = ui.Hex("#e5484d")
 // openSettings shows the settings over the main window, where its glass has
 // the app to show through: a window of its own would have nothing under it.
 func (a *app) openSettings() {
-	a.closePrivateMessages()
 	a.measureCache()
 	a.measureOtherCache()
 	a.dl.pathDraft = a.downloadFolder()
@@ -1352,10 +1351,10 @@ func (a *app) settingsSystemPage(k *settingsKit) {
 				a.showMini()
 			}
 		})
-		k.row("重置窗口位置", "桌面歌词和迷你窗口回到主屏幕的默认位置，找不到它们时用", func() {
+		k.row("重置窗口位置", "迷你窗口回到主屏幕的默认位置，找不到它时用", func() {
 			if k.button("reset-spots", "重置", nil, false, false).Clicked() {
 				a.resetFloatSpots()
-				a.say("reset-spots", "桌面歌词和迷你窗口已回到默认位置")
+				a.say("reset-spots", "迷你窗口已回到默认位置")
 			}
 		})
 	})
@@ -1392,7 +1391,7 @@ func (a *app) settingsAboutPage(k *settingsKit) {
 			// tooltip.
 			checks := settingRow{label: "提醒新版本", desc: "每天检查一次是否有新版本"}
 			if s.UpdateChecked > 0 {
-				checks = settingRow{label: "提醒新版本", desc: "上次检查：" + commentTime(time.Unix(s.UpdateChecked, 0), time.Now()), keep: true, tip: "每天检查一次是否有新版本"}
+				checks = settingRow{label: "提醒新版本", desc: "上次检查：" + ago(time.Unix(s.UpdateChecked, 0), time.Now()), keep: true, tip: "每天检查一次是否有新版本"}
 			}
 			k.rowOf(checks, func() {
 				k.toggle("update-checks", "提醒新版本", &s.UpdateChecks, false, nil)

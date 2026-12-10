@@ -14,8 +14,8 @@ type shownCache struct {
 	lines []lyrics.Line
 }
 
-// shownLyrics are the lyrics of the song playing as Now Playing and the
-// desktop lyrics show them: without the lines naming who made it, as 作词
+// shownLyrics are the lyrics of the song playing as Now Playing shows them:
+// without the lines naming who made it, as 作词
 // and 作曲, if the listener hid them; and none for a piece with none but
 // NetEase's line saying it has none (纯音乐，请欣赏), which then shows in
 // the middle as for any with none, not at the top as a line sung.

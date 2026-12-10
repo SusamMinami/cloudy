@@ -16,7 +16,7 @@ import (
 // and hands the free pages back: the app calls it when it is quiet.
 const (
 	// releaseDelay is how long after a heavy view goes (Now Playing
-	// closed, the desk lyrics or the mini player shut) that the memory
+	// closed or the mini player shut) that the memory
 	// goes back: past the frames that let go of it, and late enough that
 	// turning it on and off again in quick turns pays once.
 	releaseDelay = 1500 * time.Millisecond

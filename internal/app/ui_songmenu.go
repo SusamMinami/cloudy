@@ -61,8 +61,6 @@ func (a *app) songActionsNext(tr *netease.Track, pid int64, withNext bool) [][]m
 			{label: "复制链接", icon: iconLink, do: func() { copyText(tr.URL()) }},
 		},
 	}
-	// 查看评论 beside the first (#245).
-	groups[0] = a.withComments(groups[0], song)
 	if tr.LocalPath != "" {
 		groups = append(groups, []menuAction{
 			{label: "在文件夹中显示", icon: iconFolder, do: func() { mygo.Shell.ShowItemInFolder(song.LocalPath) }},
@@ -196,7 +194,6 @@ func (a *app) compactPlayerActions(tr *netease.Track) []menuAction {
 	}
 	actions := []menuAction{
 		{label: "播放模式", icon: modeIcon(a.pl.Mode()), note: a.pl.Mode().Name(), sub: [][]menuAction{modes}},
-		{label: "桌面歌词", icon: iconSubtitles, checked: a.settings.DeskLyrics, do: a.toggleDeskLyrics},
 		{label: "迷你窗口", icon: iconMiniWin, do: a.showMini},
 	}
 	// Signed in, the song actions already have the playlist submenu.

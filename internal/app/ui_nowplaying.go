@@ -182,10 +182,6 @@ func (a *app) nowPlayingView(c *ui.Context) {
 		// once there is room for it.
 		root.Opacity(easeRange(k, 0, 0.3))
 	}
-	if !commentable(tr) {
-		a.npComments = false
-	}
-	a.npDrawer = root.AnimateTo("comments", b2f(a.npCommentsOut()), npDrawerMove)
 	root.Children(func() {
 		a.backdrop(c, shown, tint, artOpacity)
 
@@ -195,20 +191,15 @@ func (a *app) nowPlayingView(c *ui.Context) {
 		if k < 1 {
 			body.Opacity(easeRange(k, npTextStart, 0.95))
 		}
-		a.commentDrawer(c, tr, w)
 		a.npCalmCover(c)
 	})
 }
 
 func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, accent ui.Color, w, h float32, pointerIn bool, calm float32) {
-	a.commentsFor(tr)
 	a.npSpot = flightSpot{radius: 14, track: white.Alpha(0.18), fill: white.Alpha(0.9), smoke: accent.Mix(white, 0.35)}
 	switch {
 	case a.npPane == paneWiki && !wikiShown(tr):
 		a.npPane = a.lyricsPaneChosen()
-	case a.npPane == paneComments:
-		// The comments are a drawer now, not a pane.
-		a.npPane, a.npComments = paneLyrics, true
 	}
 	if a.npPane != paneQueue {
 		a.queueAt = -1
@@ -301,9 +292,7 @@ func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, acc
 		// Calm, the room under the column for the lyrics' tools is gone.
 		foot := lerp(npRowFoot, npCalmFoot, lay)
 		padX := npSideX(w)
-		// The comments, out, take their room from the pane's right, where
-		// the window has it to spare.
-		padR := padX + a.npDrawer*npDrawerRoom(w)
+		padR := padX
 		a.more.npPaneW = w - padX - padR - side - npGapX(w)
 		tabs := npTabsRow(c, w)
 		npFade(reveal(tabs, pointerIn), npCalmFade(calm)).Children(func() { a.paneTabs(c, tabs) })
@@ -502,8 +491,6 @@ func (a *app) npPaneBody(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 	switch a.npPane {
 	case paneLyrics:
 		return a.lyricsPane(c, tr, h)
-	case paneComments:
-		a.commentsPane(c, a.commentsFor(tr))
 	case paneWiki:
 		a.wikiPane(c, tr)
 	default:
@@ -538,10 +525,9 @@ func (a *app) npInfo(c *ui.Context, tr *netease.Track, titleSize float32) {
 	})
 }
 
-// npActions are the heart and the comments, by what plays.
+// npActions are the heart and the dislike, by what plays.
 func (a *app) npActions(c *ui.Context, tr *netease.Track, size float32) {
 	a.likeCountButton(c.Key("like"), tr, size, white.Alpha(0.7))
-	a.commentCountButton(c.Key("comment-count"), tr, size, white.Alpha(0.7))
 	a.dislikeButton(c, tr, size, white.Alpha(0.7))
 }
 
@@ -615,7 +601,6 @@ func (a *app) lyricsPaneChosen() int {
 const (
 	paneLyrics = iota
 	paneQueue
-	paneComments
 	paneWiki
 )
 
@@ -628,8 +613,6 @@ type npTab struct {
 // npTabs returns the tabs of Now Playing, in order, for what plays: ⌘1
 // chooses the first, ⌘2 the second, and on.
 func (a *app) npTabs() []npTab {
-	// The comments have no tab: they come out from the right, in their
-	// drawer, from the comments button (ui_comment_drawer.go).
 	tabs := []npTab{{paneLyrics, "歌词"}, {paneQueue, "待播清单"}}
 	if wikiShown(a.pl.Current()) {
 		tabs = append(tabs, npTab{paneWiki, "百科"})
@@ -652,9 +635,6 @@ func (a *app) paneTabs(c *ui.Context, row ui.Element) {
 	})
 	for _, t := range a.npTabs() {
 		label := t.label
-		if t.pane == paneComments {
-			label = a.commentsTab()
-		}
 		tab := a.paneTab(c, t.pane, label)
 		if t.pane == a.npPane {
 			b, r := tab.LayoutBounds(), row.LayoutBounds()
@@ -746,17 +726,7 @@ func (a *app) paneTab(c *ui.Context, i int, label string) ui.Element {
 	}
 	b.Background(b.AnimateColor("bg", bg, motionHover))
 	b.Children(func() {
-		if i != paneComments {
-			ui.Text(c, label).FontSize(13).FontWeight(600).TextColor(fg)
-			return
-		}
-		// The count rolls as it changes, from one song's to the next.
-		n, text := a.commentCount(), ""
-		if n > 0 {
-			text = " " + count(n)
-		}
-		ui.Text(c, "评论").FontSize(13).FontWeight(600).TextColor(fg)
-		rollCount(c, &a.tabCount, n, text, fg)
+		ui.Text(c, label).FontSize(13).FontWeight(600).TextColor(fg)
 	})
 	if b.Clicked() {
 		a.choosePane(i)
@@ -774,8 +744,6 @@ func (a *app) lyricsPane(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 		if loaded {
 			col.Center()
 		}
-		dim, _ := a.quietShown(c, col, tr, lines, loaded)
-		quietUnder(col, dim)
 		col.Children(func() {
 			if !loaded {
 				lyricsSkeleton(c, npShimmer(c))
@@ -783,7 +751,6 @@ func (a *app) lyricsPane(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 			}
 			ui.Text(c, "纯音乐，请欣赏").FontSize(24).FontWeight(700).TextColor(white.Alpha(0.4))
 		})
-		a.quietCard(c, dim, h*0.18)
 		// Nothing to size or time: the settings are at the top right.
 		return lyricToolsNone
 	}
@@ -860,19 +827,13 @@ func (a *app) lyricsPane(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 	// as the listener chose. Never to save power.
 	st.blurLevel = clamp01(float32(a.settings.LyricBlurLevel))
 	st.blur = (st.focusY > 0 || a.settings.LyricBlur) && !a.settings.PowerSaver && st.blurLevel > 0
-	dim, quiet := a.quietShown(c, scroll, tr, lines, loaded)
-	if dim > 0.98 {
-		// Under the hot comment, gone, not drawn faint.
-		scroll.Invisible()
-	}
-	defer a.quietCard(c, dim, h*0.18)
-	st.quiet, st.dots = quiet, true
+	st.dots = true
 	a.timedLines(c, scroll, lines, pos, cur, lag, st, nil)
 	return lyricToolsAll
 }
 
 // linesStyle is how timedLines sets its lines: the size, weight and
-// leading of their type; quiet nearly hides them, under a hot comment.
+// leading of their type.
 type linesStyle struct {
 	size       float32
 	weight     int
@@ -888,11 +849,10 @@ type linesStyle struct {
 	arcY      float32 // arc center in the previous layout's coordinates
 	arcInset  float32 // horizontal room reserved for the arc's rightmost point
 	arcRadius float32
-	tilt      float32 // 1 preserves the original arc, 0 uses the flat layout
-	center    bool    // the lines are centered in the pane, not set from the left
-	drumR     float32 // the radius of the drum the lines go round, tall, or 0
-	bounce    float32 // the strength of the automatic scroll's overshoot
-	quiet     bool
+	tilt      float32       // 1 preserves the original arc, 0 uses the flat layout
+	center    bool          // the lines are centered in the pane, not set from the left
+	drumR     float32       // the radius of the drum the lines go round, tall, or 0
+	bounce    float32       // the strength of the automatic scroll's overshoot
 	dots      bool          // three dots stand through a long break (#428)
 	shift     time.Duration // how early they run, as a line clicked seeks
 }
@@ -995,10 +955,6 @@ func (a *app) timedLines(c *ui.Context, scroll ui.Element, lines []lyrics.Line, 
 					k := 2 * st.blurLevel
 					blur = min(4*k, 0.9*distance*k)
 				}
-				if st.quiet {
-					// Nearly gone under a hot comment.
-					alpha *= quietFaded
-				}
 				if hovered {
 					line.Background(white.Alpha(0.06))
 				}
@@ -1020,7 +976,7 @@ func (a *app) timedLines(c *ui.Context, scroll ui.Element, lines []lyrics.Line, 
 				}
 				a.placeLine(line, st, view, lag)
 				line.AnimatePose(ui.Pose{Scale: scale}, a.npLineMotion())
-				glows := on && a.settings.NpLight && !st.quiet
+				glows := on && a.settings.NpLight
 				line.Children(func() {
 					// The line fades as a pose, in frames that only paint, rather
 					// than building the view at the display's rate as it does.
@@ -1101,9 +1057,8 @@ func (a *app) timedLines(c *ui.Context, scroll ui.Element, lines []lyrics.Line, 
 		}
 	})
 	box := scroll.LayoutBounds()
-	// The regular view too: the comments drawer narrows and widens the
-	// pane, the lines wrap again, and the offset kept would show lines not
-	// sung yet until the next one came (#56).
+	// The pane narrows and widens, the lines wrap again, and the offset kept
+	// would show lines not sung yet until the next one came (#56).
 	focus := lyricFocus{st.focusY, box.W, box.H, st.size, st.tilt, a.lyricFamily(), a.settings.LyricTrans, a.settings.LyricRoman}
 	// Wait for layout to take the new padding or type size before measuring the target.
 	if focus != a.lyricGlide.focus {

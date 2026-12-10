@@ -69,7 +69,6 @@ func (a *app) loginEnds() <-chan struct{} {
 func (a *app) signedIn(prof *netease.Profile) {
 	a.nextLogin()
 	a.privKnown = nil
-	a.resetPrivateMessages()
 	for _, e := range a.likeEdits {
 		if e.timer != nil {
 			e.timer.Stop()
@@ -112,7 +111,6 @@ func (a *app) signedIn(prof *netease.Profile) {
 }
 
 func (a *app) openLogin() {
-	a.closePrivateMessages()
 	a.login = loginState{open: true, gen: a.login.gen + 1}
 	gen := a.login.gen
 	go func() {
@@ -454,7 +452,7 @@ func (a *app) accountRowContent(c *ui.Context, prof *netease.Profile) {
 }
 
 // accountItems are the rows of the account menu: the listener's own page,
-// their messages and the settings, then signing out. Only an open menu
+// and the settings, then signing out. Only an open menu
 // takes clicks, not one going away.
 func (a *app) accountItems(c *ui.Context, open bool) {
 	pop := popoverColors(a.pal.dark)
@@ -465,10 +463,6 @@ func (a *app) accountItems(c *ui.Context, open bool) {
 	if a.menuItem(c, iconUser, "我的主页", "").AutoFocus().Clicked() && open {
 		a.accountOpen = false
 		a.open(route{page: pageUser, id: a.profile.UserID})
-	}
-	if row := a.menuItem(c, iconComment, "私信", ""); row.Clicked() && open {
-		a.growFrom("private-messages", row, 14)
-		a.openPrivateMessages(nil)
 	}
 	if row := a.menuItem(c, iconSettings, "设置…", shortcut); row.Clicked() && open {
 		a.growFrom("settings", row, 14)

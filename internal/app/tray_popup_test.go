@@ -38,7 +38,6 @@ func trayPopupFixture(t *testing.T) (*app, *ui.Tester, *[]*testTrayPopup) {
 	a := newTestApp()
 	a.settings = defaultSettings()
 	a.settings.path = filepath.Join(t.TempDir(), "settings.json")
-	a.settings.DeskX, a.settings.DeskY = 1, 1
 	a.tray = &mygo.Tray{}
 	all := []*testTrayPopup{}
 	realFactory, realGlass, realHost := newTrayPopupWindow, trayGlass, trayHost
@@ -62,7 +61,8 @@ func trayPopupFixture(t *testing.T) (*app, *ui.Tester, *[]*testTrayPopup) {
 	return a, tt, &all
 }
 
-// Tray clicks must close before dispatching playback, queue, like and lyrics actions.
+// The player's and the queue's buttons act and leave the menu open, for the
+// next press (#212); a command closes it, after the frame (TestTrayPopupLifecycle).
 func TestTrayPopupCommands(t *testing.T) {
 	a, tt, windows := trayPopupFixture(t)
 	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船"}})
@@ -72,23 +72,6 @@ func TestTrayPopupCommands(t *testing.T) {
 	out.Play()
 	a.pl.Attach(out)
 	t.Cleanup(func() { out.Close() })
-	click := func(label string) {
-		t.Helper()
-		a.toggleTrayPopup()
-		tt.Frame()
-		w := (*windows)[len(*windows)-1]
-		if err := tt.Click(label); err != nil {
-			t.Fatal(err)
-		}
-		tt.Frame()
-		if a.trayPopup != nil || w.visible || w.destroyed || len(w.pending) != 1 {
-			t.Fatal("click must hide now and defer destruction/action until after the frame")
-		}
-		w.flush()
-		if !w.destroyed {
-			t.Fatal("closed menu retained its renderer")
-		}
-	}
 	// The player's buttons act and leave the menu open, for the next
 	// press (#212).
 	press := func(label string) {
@@ -162,19 +145,6 @@ func TestTrayPopupCommands(t *testing.T) {
 	a.closeTrayPopup()
 	(*windows)[len(*windows)-1].flush()
 	tt.Frame()
-	before := a.settings.DeskLyrics
-	click("桌面歌词")
-	if a.settings.DeskLyrics == before {
-		t.Fatal("tray did not toggle desktop lyrics")
-	}
-	click("锁定桌面歌词")
-	if !a.settings.DeskLock {
-		t.Fatal("tray did not lock desktop lyrics")
-	}
-	click("解锁桌面歌词")
-	if a.settings.DeskLock {
-		t.Fatal("tray did not unlock desktop lyrics")
-	}
 
 	// Missing local fixtures keep queue dispatch offline; the current track
 	// changes synchronously before any decoder result is posted.

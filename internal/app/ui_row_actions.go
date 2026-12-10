@@ -8,9 +8,9 @@ import (
 
 // A song's row, under the pointer, shows what can be done with it without
 // playing it, after its title, as NetEase's own app does (#245): download
-// it, add it to a playlist, read its comments, and its menu. They keep
-// their room in the row, which they come into as it is looked at, and stay
-// while a menu one of them opened is open.
+// it, add it to a playlist, and its menu. They keep their room in the row,
+// which they come into as it is looked at, and stay while a menu one of them
+// opened is open.
 
 // The icons of a row's buttons, drawn round as NetEase draws them.
 var (
@@ -23,10 +23,10 @@ var (
 )
 
 // rowActsSize is how large a row's icons are, and rowActsW how wide its
-// four buttons are together: each the icon and 12 round it, 2 apart.
+// three buttons are together: each the icon and 12 round it, 2 apart.
 const (
 	rowActsSize = 16
-	rowActsW    = 4*(rowActsSize+12) + 3*2
+	rowActsW    = 3*(rowActsSize+12) + 2*2
 )
 
 // rowActsFit reports whether a page w wide has room for a row's buttons.
@@ -56,7 +56,7 @@ func (a *app) rowActs(c *ui.Context, row ui.Element, tr *netease.Track, pid int6
 	}
 	if k < 0.005 {
 		// Gone, they are not built, their room kept: a long list's rows
-		// would have four buttons each, read out and clicked by name.
+		// would have three buttons each, read out and clicked by name.
 		acts.Children(func() {})
 		return
 	}
@@ -83,17 +83,6 @@ func (a *app) rowActs(c *ui.Context, row ui.Element, tr *netease.Track, pid int6
 		} else {
 			// Their room kept, the rows' columns stay in line.
 			ui.Box(c).Size(2*(rowActsSize+12)+2, rowActsSize+12)
-		}
-		if commentable(tr) {
-			cm := menu(iconButton(c.Key("comments"), iconComment, rowActsSize-1, ink, "查看评论")).Tooltip("评论")
-			if a.songCommentsOut(tr.ID) {
-				cm.TextColor(p.text)
-			}
-			if cm.Clicked() {
-				a.toggleSongComments(song)
-			}
-		} else {
-			ui.Box(c).Size(rowActsSize+12, rowActsSize+12)
 		}
 		more := menu(iconButton(c.Key("more"), iconMore, rowActsSize, ink, "更多")).Tooltip("更多")
 		if more.Clicked() {
@@ -128,29 +117,3 @@ func (a *app) rowAddTo(b ui.Element, tr netease.Track, pid int64) {
 		}
 	}
 }
-
-// withComments adds 查看评论 to group, a group of tr's menu: its comments
-// come out over the page. The song playing has none: the bar and Now
-// Playing have its comments' button, and the bar's menu, a row longer, no
-// longer fit a short window. On Now Playing, another song's drawer would
-// come out behind it.
-func (a *app) withComments(group []menuAction, tr netease.Track) []menuAction {
-	if !commentable(&tr) || a.nowPlaying {
-		return group
-	}
-	if cur := a.pl.Current(); cur != nil && cur.ID == tr.ID {
-		return group
-	}
-	return append(group, menuAction{label: "查看评论", icon: iconComment, do: func() { a.openSongComments(tr) }})
-}
-
-// openSongComments brings the comments of tr out over the page.
-func (a *app) openSongComments(tr netease.Track) {
-	if !a.songCommentsOut(tr.ID) {
-		a.toggleSongComments(tr)
-	}
-}
-
-// commentAbout keys the line of the comments' drawer saying whose they
-// are (drawComments).
-type commentAbout struct{ text string }

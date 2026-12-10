@@ -180,18 +180,14 @@ func TestSettingsEveryCategory(t *testing.T) {
 			t.Fatalf("%s shows no settings", cat.label)
 		}
 	}
-	for _, label := range []string{"桌面歌词字号", "歌词字号"} {
-		// The desk lyrics' are with the lyrics, the rest with Now Playing.
-		page := "播放页"
-		if label == "桌面歌词字号" {
-			page = "歌词"
-		}
-		if err := tt.Click("设置分类：" + page); err != nil {
+	for _, label := range []string{"歌词字号"} {
+		// Now Playing's lyrics are the ones sized here.
+		if err := tt.Click("设置分类：播放页"); err != nil {
 			t.Fatal(err)
 		}
 		tt.Frame()
 		_, ok := tt.Find(label)
-		if want := label == "歌词字号"; ok != want {
+		if !ok {
 			t.Fatalf("%s shown: %v, with its switch off", label, ok)
 		}
 	}
@@ -221,8 +217,8 @@ func TestSettingsSearch(t *testing.T) {
 		t.Fatal("searching 缓存 did not find the cache under its category")
 	}
 	// A group's title shows all its rows.
-	search("桌面歌词")
-	if !tt.HasText("锁定") || !tt.HasText("字号") {
+	search("歌词内容")
+	if !tt.HasText("隐藏制作信息") || !tt.HasText("原文下方") {
 		t.Fatal("searching a group did not show all its rows")
 	}
 	search("没有这种设置")

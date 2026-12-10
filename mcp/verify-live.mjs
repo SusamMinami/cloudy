@@ -214,41 +214,11 @@ try {
   await app("play_queue_item", { index: 1 });
   await until(state, s => s.ready && s.track?.id === playing.queue[1].id, "queue index did not select second track");
   await app("pause");
-  await app("set_desktop_lyrics", { enabled: true });
-  const inWindow = (name, visible = true) => s => s.windows.some(w => w.name === name && w.visible === visible);
-  await until(state, inWindow("lyrics"), "desktop lyrics window did not open");
-  const lyricWindow = await tool("ui_capture", { window: "lyrics" });
-  assert.ok(lyricWindow.width > 100 && lyricWindow.height > 40);
-  await app("set_desktop_lyrics", { enabled: false });
-  await until(state, s => !inWindow("lyrics")(s), "desktop lyrics window did not close");
   await app("close_now_playing");
   // Out of sight, Now Playing folds away only as frames are drawn, one a
   // read: until it is gone, its buttons lie over the top bar's (its full
   // screen button over the settings button the background checks press).
   await until(() => readNodes("全屏"), r => !r.nodes.some(n => n.label?.startsWith("全屏")), "Now Playing did not fold away");
-  // 听歌识曲 (Windows): its dialog opens and closes; recording is never started here.
-  if (process.platform === "win32") {
-    await app("open_song_recognition");
-    assert.equal((await state()).song_recognition, true);
-    await until(() => readNodes("开始识曲"), r => r.nodes.some(n => n.label === "开始识曲" && !n.offscreen), "song recognition dialog did not show its start button");
-    await until(() => readNodes("识曲记录"), r => r.nodes.some(n => n.label === "识曲记录" && !n.offscreen), "song recognition dialog did not offer its records");
-    await app("close_song_recognition");
-    await until(state, s => !s.song_recognition, "song recognition dialog did not close");
-    console.log("Song recognition dialog verified");
-  }
-  // 一起听: signed out, its commands say what they need, and nothing
-  // reaches NetEase. A room needs two real accounts, tried by hand.
-  {
-    const listed = session.app.actions.map(x => x.name);
-    for (const name of ["together_open", "together_create", "together_join", "together_leave"]) {
-      assert.ok(listed.includes(name), name + " is not listed");
-    }
-    await assert.rejects(app("together_create"), /signed-in/, "together_create ran signed out");
-    await assert.rejects(app("together_join", { args: { link: "https://st.music.163.com/listen-together/share/?roomId=a&inviterId=1" } }), /signed-in/, "together_join ran signed out");
-    await assert.rejects(app("together_leave"), /not in a 一起听 room/, "together_leave ran outside a room");
-    assert.equal((await state()).together, undefined, "a signed-out Cloudy showed a room");
-    console.log("一起听 commands verified signed out");
-  }
   // An album's 下载, and a batch's 下载 asking first how many of the songs
   // are on the disk (#86); cancelling the dialog keeps the choice. Nothing
   // is downloaded here.
@@ -258,12 +228,6 @@ try {
     await app("navigate", { page: "album", id: 74265645 });
     const head = await until(() => readNodes("批量操作"), r => byLabel(r, "批量操作"), "album page did not show 批量操作", 20000);
     assert.ok((await readNodes("下载")).nodes.some(n => n.role === "button" && ["下载", "下载中", "已下载"].includes(n.label) && n.parent !== -1), "album page has no 下载 button");
-    // The album's comments come out beside its songs, and go back.
-    const social = await readNodes("评论");
-    await input("click", { element: social.nodes.find(n => n.role === "button" && n.label === "评论" && n.parent !== -1 && !n.offscreen).id });
-    const drawer = await until(() => readNodes("收起评论"), r => byLabel(r, "收起评论"), "the album's comments did not come out");
-    await input("click", { element: byLabel(drawer, "收起评论").id });
-    await until(() => readNodes("收起评论"), r => !byLabel(r, "收起评论"), "the album's comments did not go back");
     await input("click", { element: byLabel(head, "批量操作").id });
     const all = await until(() => readNodes("全选"), r => barButton(r, "全选"), "batch bar did not show 全选");
     await input("click", { element: barButton(all, "全选").id });
@@ -274,7 +238,7 @@ try {
     await input("click", { element: (byLabel(dialog, "取消") ?? byLabel(dialog, "知道了")).id });
     await until(() => readNodes(""), r => barButton(r, "取消全选") && !byLabel(r, "下载选中的歌曲"), "cancelling the download dialog dropped the choice");
     await input("click", { element: barButton(await readNodes("取消"), "取消").id });
-    console.log("Album comments, download and batch download dialog verified");
+    console.log("Album download and batch download dialog verified");
   }
   await app("open_mini");
   await until(state, s => inWindow("mini")(s) && inWindow("main", false)(s), "mini window did not replace the main window");
@@ -289,7 +253,7 @@ try {
   assert.ok(panel.nodes.some(n => n.label === "固定在桌面"), "mini window panel has no 固定在桌面");
   await app("close_mini");
   await until(state, s => inWindow("main")(s) && !inWindow("mini")(s) && !inWindow("mini-panel")(s), "main window did not return from Mini mode");
-  console.log("Mini and desktop lyrics windows verified");
+  console.log("Mini window verified");
 
   // Out of sight: hidden to the tray, then minimized, the window still
   // reads, takes input and draws.
