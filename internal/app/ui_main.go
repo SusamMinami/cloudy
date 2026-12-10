@@ -150,7 +150,6 @@ func (a *app) view(c *ui.Context) {
 	a.updateDialog(c)
 	a.channelDialog(c)
 	a.whatsNewDialog(c)
-	a.shortcutEditorDialog(c)
 	a.fontPickerDialog(c)
 	a.lyricDownloadDialog(c)
 	a.menuOverlay(c)
@@ -163,7 +162,7 @@ func (a *app) view(c *ui.Context) {
 			editing = true
 		}
 	}
-	if !editing && a.keys.setup.recording == "" {
+	if !editing {
 		// Space plays and pauses wherever the focus is, as in Music. On
 		// the container around everything, it comes before a button the
 		// pointer focused, which would take Space as a click; on the

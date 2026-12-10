@@ -2,104 +2,11 @@ package app
 
 import (
 	"fmt"
-	"log"
 	"math"
-	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
-
-type shortcutAction struct {
-	id, label string
-	keys      []string
-	do        func(a *app)
-}
-
-// shortcutActions are the keys that work from any app. The first key of
-// each that no other app holds is used, for no one key is free on every
-// computer. A custom key in the settings replaces the defaults.
-var shortcutActions = []shortcutAction{
-	{"play", "播放/暂停", []string{"Ctrl+Alt+P", "Ctrl+Alt+Space", "Ctrl+Alt+Home"}, func(a *app) { a.pl.TogglePlay() }},
-	{"next", "下一首", []string{"Ctrl+Alt+Right"}, func(a *app) { a.pl.Next() }},
-	{"prev", "上一首", []string{"Ctrl+Alt+Left"}, func(a *app) { a.pl.Prev() }},
-	{"volume-up", "音量 +", []string{"Ctrl+Alt+Up"}, func(a *app) { a.nudgeVolume(0.05) }},
-	{"volume-down", "音量 -", []string{"Ctrl+Alt+Down"}, func(a *app) { a.nudgeVolume(-0.05) }},
-	{"mute", "静音/取消静音", []string{"Ctrl+Alt+Shift+M"}, func(a *app) { a.toggleMute() }},
-	{"like", "喜欢当前歌曲", []string{"Ctrl+Alt+V", "Ctrl+Alt+L"}, func(a *app) { a.likeCurrent() }},
-	{"show", "显示/隐藏窗口", []string{"Ctrl+Alt+M"}, func(a *app) { a.toggleWindow() }},
-}
-
-// These are the system's shortcut registry; tests replace them.
-var (
-	registerShortcut   = mygo.GlobalShortcut.Register
-	unregisterShortcut = mygo.GlobalShortcut.Unregister
-)
-
-// applyGlobalKeys registers the keys that work from any app, or lets them go.
-// Other apps may hold all of those of something, which keys.taken counts.
-func (a *app) applyGlobalKeys() {
-	for _, key := range a.keys.held {
-		unregisterShortcut(key)
-	}
-	a.keys.held, a.keys.taken = nil, 0
-	a.keys.bound = map[string]string{}
-	if !a.settings.GlobalKeys {
-		return
-	}
-	for _, k := range shortcutActions {
-		keys := k.keys
-		custom := strings.TrimSpace(a.settings.Shortcuts[k.id])
-		if custom == shortcutOff {
-			continue // turned off by the listener: no key, none taken
-		}
-		if custom != "" {
-			keys = []string{custom}
-		}
-		do, taken := k.do, true
-		for _, key := range keys {
-			err := registerShortcut(key, func() {
-				do(a)
-				a.syncThumbs()
-				a.redraw()
-			})
-			if err == nil {
-				taken = false
-				a.keys.held = append(a.keys.held, key)
-				a.keys.bound[k.id] = key
-				break
-			}
-			log.Printf("shortcut %s: %v", key, err)
-		}
-		if taken {
-			a.keys.taken++
-		}
-	}
-}
-
-// pauseKeys lets go of the global shortcuts and turns off the menu items
-// with keys while a shortcut is recorded, and takes them back after: the
-// system runs a registered hot key, and the window a menu item's key,
-// before the recording sees the keys, so that Ctrl+← skipped back a song
-// instead of being recorded.
-func (a *app) pauseKeys(on bool) {
-	if a.keys.paused == on {
-		return
-	}
-	a.keys.paused = on
-	for _, it := range a.keys.items {
-		it.SetEnabled(!on)
-	}
-	if !on {
-		a.applyGlobalKeys()
-		return
-	}
-	for _, key := range a.keys.held {
-		unregisterShortcut(key)
-	}
-	a.keys.held = nil
-}
 
 // toggleWindow shows the window when it is hidden, and hides it when it is
 // showing, for the global shortcut.

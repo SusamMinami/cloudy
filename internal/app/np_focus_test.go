@@ -112,13 +112,4 @@ func TestNowPlayingSpaceLeavesForegroundInput(t *testing.T) {
 	a.naming.open = false
 	tt.Frame()
 	tt.Advance(time.Second)
-	a.keys.setup.open = true
-	a.keys.setup.recording = "play"
-	tt.Frame()
-	tt.Advance(time.Second)
-	tt.Key(0, ui.KeySpace)
-	tt.Frame()
-	if !a.pl.Playing() {
-		t.Fatal("recording Space paused playback")
-	}
 }

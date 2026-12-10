@@ -263,7 +263,6 @@ type app struct {
 	pageImgOut            pageImageState   // the picture that was the background, fading out as none is chosen
 	pageGallery           pageGallery      // the pictures kept for it, in a gallery (page_gallery.go)
 	sleep                 sleepState       // the timer that pauses the music
-	keys                  shortcutState    // the global keys and the menu keys
 	spin                  discState        // how far the bar's cover has turned
 	npPointer             bool             // the pointer is over Now Playing
 	headAt                ui.Rect          // where the cover of the page's header is
@@ -491,7 +490,6 @@ func Run() error {
 		})
 		a.setMenu()
 		a.boot()
-		a.applyGlobalKeys()
 		a.watchAltTab()
 		// From the menu bar alone, the Dock icon shows while the window
 		// does.

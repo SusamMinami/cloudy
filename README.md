@@ -95,7 +95,6 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 **好用的小事**
 
 - 任务栏缩略图：封面和播放按钮（Windows）
-- 全局快捷键，每一项都能自己录制
 - 单实例，开机启动，托盘常驻
 - 后台静默时回收内存
 - 触屏（实验性，仅 Windows）
@@ -161,7 +160,6 @@ curl -fsSL https://github.com/nya-owo/cloudy/releases/latest/download/install.sh
 
 还没有在真机上充分测试，以下功能暂不可用或受限：
 
-- Wayland 下窗口位置记不住，全局快捷键要经系统授权
 - 没有任务栏缩略图和缩略图按钮
 - 不能选择音频输出设备
 

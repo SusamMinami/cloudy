@@ -10,7 +10,7 @@
   - Pages: `ui_pages.go` routes; `ui_discovery.go`, `ui_daily.go`, `ui_style_daily.go`, `ui_playlist.go`, `ui_album.go`, `ui_artist.go`, `ui_user.go`, `ui_mine.go`, `ui_search.go`, `ui_radio.go`, `ui_recent.go`, `ui_cloud.go`.
   - Player: `ui_player.go` (the bar), `ui_nowplaying.go` (Now Playing and its panes), `fullscreen.go`, `ui_float.go` (the mini window).
   - Settings: `settings.go` (the stored choices) and `ui_settings.go`; `session.go` and `history.go` keep the queue and what was played. Write such files with `writeFileAtomic`.
-  - Windows integration: `tray.go`, `thumbbar.go`, `taskbar_progress.go`, `keys.go` and `ui_shortcuts.go` (global shortcuts), `menu.go`, `updates.go` and `ui_update.go`.
+  - Windows integration: `tray.go`, `thumbbar.go`, `taskbar_progress.go`, `keys.go` (the keys that work in the window), `menu.go`, `updates.go` and `ui_update.go`.
   - Account: `login.go`, `ui_account.go` (`signedIn` resets what is personal; `accountGen` drops replies meant for the account before).
 
 ### Threads

@@ -145,11 +145,6 @@ type settings struct {
 	// BarSpin turns the cover in the bar as a record while music plays. Off
 	// is kept too.
 	BarSpin bool `json:"barSpin"`
-	// GlobalKeys has the shortcuts work from any app.
-	GlobalKeys bool `json:"globalKeys"`
-	// Shortcuts are the listener's own global shortcuts, by action id; an
-	// action absent here uses its defaults.
-	Shortcuts map[string]string `json:"shortcuts,omitempty"`
 	// LyricScale is the size of lyrics, of their size as designed: 0 for 1.
 	LyricScale float64 `json:"lyricScale,omitempty"`
 	// LyricPerspective displays scrolling lyrics on an arc in Now Playing.
@@ -303,7 +298,7 @@ type settings struct {
 }
 
 func defaultSettings() settings {
-	return settings{UpdateChecks: true, BarSpin: true, GlobalKeys: true, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5}
+	return settings{UpdateChecks: true, BarSpin: true, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5}
 }
 
 func (s settings) playerGlass() bool {
