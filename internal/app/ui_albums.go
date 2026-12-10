@@ -180,11 +180,7 @@ func (a *app) myAlbumsSection(c *ui.Context) {
 	}
 	rows.Children(func() {
 		albums := a.sortedAlbums()
-		shown := a.sideShown(len(albums))
-		a.albumRows(c, albums[:shown])
-		if shown < len(albums) {
-			a.sideMore(c, len(albums), mineAlbums)
-		}
+		a.albumRows(c, albums)
 	})
 }
 

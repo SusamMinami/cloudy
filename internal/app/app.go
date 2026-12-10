@@ -174,7 +174,6 @@ type app struct {
 	mineCollapsed, savedCollapsed bool
 	mineSidebar                   mineSidebar
 	albumsCollapsed               bool
-	mineView                      mineView // the search on the listener's page, and the kinds opened on it
 
 	query        string
 	searchBox    ui.Handle

@@ -1,11 +1,7 @@
 package app
 
 import (
-	"image/png"
-	"os"
-	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -20,7 +16,8 @@ func fakeSubscriptions(t *testing.T) chan struct{} {
 	return asked
 }
 
-// ownPageApp is signed in as user 9, whose page has what they follow.
+// ownPageApp is signed in as user 9, whose page has playlists and the artists
+// they follow, as someone else's page would.
 func ownPageApp() *app {
 	a := newTestApp()
 	a.settings = defaultSettings()
@@ -33,27 +30,6 @@ func ownPageApp() *app {
 		artistsShown: true,
 	}
 	return a
-}
-
-// The listener's own page asks again for what they follow each time it
-// shows, as they may have followed someone since, and a followed artist
-// opens their page.
-func TestOwnPageFollows(t *testing.T) {
-	asked := fakeSubscriptions(t)
-	a := ownPageApp()
-	a.open(route{page: pageUser, id: 9})
-	wait(t, asked, "the artists followed")
-	tt := ui.NewTester(a.view, 1200, 1200)
-	tt.Frame()
-	if err := tt.Click("Ave Mujica"); err != nil {
-		t.Fatal(err)
-	}
-	if a.route.page != pageArtist || a.route.id != 10 {
-		t.Fatalf("route = %+v, want the page of artist 10", a.route)
-	}
-	a.users[9].subsLoading = 0 // what was asked for has landed
-	a.back()
-	wait(t, asked, "the artists followed, again")
 }
 
 // Someone else's page doesn't ask for what the listener follows, nor shows
@@ -72,45 +48,3 @@ func TestOthersPageHidesFollows(t *testing.T) {
 		t.Fatal("the listener's artists showed on someone else's page")
 	}
 }
-
-// The listener's own page asks for no frames once shown.
-func TestOwnPageFrameBudget(t *testing.T) {
-	fakeSubscriptions(t)
-	a := ownPageApp()
-	a.open(route{page: pageUser, id: 9})
-	tt := ui.NewTester(a.view, 1200, 800)
-	tt.Advance(time.Second)
-	tt.Frame()
-	tt.Advance(time.Second)
-	if tt.FramePending() {
-		t.Error("the page asks for frames while idle")
-	}
-}
-
-// With NM_FRAMES set, saves the listener's own page, scrolled to what they
-// follow, in the light and the dark.
-func TestOwnPageFrames(t *testing.T) {
-	dir := os.Getenv("NM_FRAMES")
-	if dir == "" {
-		t.Skip()
-	}
-	fakeSubscriptions(t)
-	for _, dark := range []bool{false, true} {
-		a := ownPageApp()
-		a.open(route{page: pageUser, id: 9})
-		tt := ui.NewTester(a.view, 1200, 1200)
-		tt.SetDark(dark)
-		tt.Advance(time.Second)
-		tt.Frame()
-		name := "user-own.png"
-		if dark {
-			name = "user-own-dark.png"
-		}
-		f, _ := os.Create(filepath.Join(dir, name))
-		png.Encode(f, tt.Image())
-		f.Close()
-	}
-}
-
-// With NM_FRAMES set, saves the foot of the sidebar with the account menu
-// open, light and dark.

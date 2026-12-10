@@ -466,11 +466,7 @@ func (a *app) myPlaylists(c *ui.Context, title string, lists []netease.Playlist,
 				a.minePlaylistRows(c, rows, lists)
 				return
 			}
-			shown := a.sideShown(len(lists))
-			a.playlistRows(c, lists[:shown], false)
-			if shown < len(lists) {
-				a.sideMore(c, len(lists), mineSaved)
-			}
+			a.playlistRows(c, lists, false)
 		})
 	}
 }

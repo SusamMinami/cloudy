@@ -215,18 +215,17 @@ func (a *app) minePlaylistRow(c *ui.Context, pl *netease.Playlist, sortable bool
 func (a *app) minePlaylistFooter(c *ui.Context, total int, expanded bool) {
 	width, _ := c.Size()
 	sideWidth := a.sideWidth(width)
-	all := fmt.Sprintf("查看全部 %d 个", total)
 	more := fmt.Sprintf("向下展开 %d 个", total)
-	allWords, moreWords := all, more
+	moreWords := more
 	if sideWidth < 216 {
-		allWords, moreWords = fmt.Sprintf("查看全部%d个", total), fmt.Sprintf("向下展开%d个", total)
+		moreWords = fmt.Sprintf("向下展开%d个", total)
 	}
-	forward, arrow := iconForward, iconDown
+	arrow := iconDown
 	if expanded {
 		more, moreWords, arrow = "收起", "收起", iconUp
 	}
 	if sideWidth < 244 {
-		forward, arrow = nil, nil
+		arrow = nil
 	}
 	actions := ui.Row(c.Key("mine-actions"))
 	if a.mineSidebar.revealMore {
@@ -234,18 +233,13 @@ func (a *app) minePlaylistFooter(c *ui.Context, total int, expanded bool) {
 		a.mineSidebar.revealMore = false
 	}
 	actions.Children(func() {
-		if a.sideMoreButton(c, "more", all, allWords, forward).WidthPercent(50).PaddingX(6).Gap(4).Tooltip(all).Clicked() {
-			a.openMine(mineMade)
-		}
-		toggle := a.sideMoreButton(c, "expand", more, moreWords, arrow).WidthPercent(50).PaddingX(6).Gap(4).
+		toggle := a.sideMoreButton(c, "expand", more, moreWords, arrow).
 			Role(ui.RoleDisclosure).Expanded(expanded).Tooltip(more)
 		if toggle.Clicked() {
 			a.mineSidebar.expanded = new(!expanded)
 			a.mineSidebar.revealMore = expanded
 			a.mineSidebar.drag = 0
 		}
-		ui.Box(c.Key("divider")).Absolute().LeftPercent(50).Top(8).Bottom(8).Width(1).
-			Background(a.pal.hairline).PassThrough()
 	})
 }
 

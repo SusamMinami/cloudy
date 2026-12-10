@@ -168,7 +168,7 @@ func (a *app) view(c *ui.Context) {
 	// A retained Handle may stay focused after its input is omitted. Check
 	// this build, after the page and foreground panels have bound their inputs.
 	editing := false
-	for _, field := range []ui.Handle{a.searchBox, a.filterBox, a.mineView.box, a.settingsView.searchBox} {
+	for _, field := range []ui.Handle{a.searchBox, a.filterBox, a.settingsView.searchBox} {
 		if c.Focused(field) && c.Resolve(field).Valid() {
 			editing = true
 		}

@@ -16,17 +16,22 @@ import (
 	"netease-music-mygo/internal/netease"
 )
 
-// Expanding the sidebar keeps the page in place and the left button still opens the full page.
+// Expanding the sidebar lists the rest of its group and keeps the page in place.
 func TestSidebarPlaylistExpand(t *testing.T) {
 	a := mineApp(t, 12)
 	a.motion = motionOff
 	tt := ui.NewTester(a.view, 1200, 1200)
 	tt.Frame()
 	before := a.route
-	left, leftOK := tt.Find("查看全部 12 个")
-	right, rightOK := tt.Find("向下展开 12 个")
-	if !leftOK || !rightOK || left.Y != right.Y || left.X+left.W > right.X || left.W != right.W {
-		t.Fatalf("expected two equal buttons on one row, got %v and %v", left, right)
+	if _, ok := tt.Find("查看全部 12 个"); ok {
+		t.Fatal("the sidebar still offers to open a page for the rest")
+	}
+	toggle, ok := tt.Find("向下展开 12 个")
+	if !ok {
+		t.Fatal("no button offers to expand the sidebar")
+	}
+	if toggle.W <= 0 {
+		t.Fatalf("the button is not laid out: %v", toggle)
 	}
 	if err := tt.Click("向下展开 12 个"); err != nil {
 		t.Fatal(err)
@@ -41,12 +46,6 @@ func TestSidebarPlaylistExpand(t *testing.T) {
 	tt.Frame()
 	if a.route != before || tt.HasText("歌单 12") {
 		t.Fatal("collapsing the sidebar changed the page or left extra playlists visible")
-	}
-	if err := tt.Click("查看全部 12 个"); err != nil {
-		t.Fatal(err)
-	}
-	if a.route != (route{page: pageUser, id: 1}) || !a.mineView.open[mineMade] {
-		t.Fatalf("left button opened %+v, want the complete playlist page", a.route)
 	}
 }
 

@@ -119,7 +119,6 @@ func (a *app) userPage(c *ui.Context) {
 		return
 	}
 	u := d.user
-	own := a.profile != nil && a.profile.UserID == id
 	a.scrollPage(c, func() {
 		ui.Row(c).Gap(28).AlignItems(ui.End).Children(func() {
 			ui.Box(c).Size(artistPhotoSize, artistPhotoSize).Radius(artistPhotoSize/2).Shadow(0, 18, 40, -10, p.cardShade).Children(func() {
@@ -136,10 +135,6 @@ func (a *app) userPage(c *ui.Context) {
 				}
 			})
 		})
-		if own {
-			a.minePage(c, d)
-			return
-		}
 		a.section(c, "创建的歌单")
 		switch {
 		case d.loading > 0:
