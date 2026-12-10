@@ -79,6 +79,13 @@ type settings struct {
 	// own since 1.3.11, where one switch (界面玻璃) took all three.
 	MenuPlain   bool `json:"menuPlain,omitempty"`
 	DialogPlain bool `json:"dialogPlain,omitempty"`
+	// SoftwareRender paints every window on the CPU (mygo's raster renderer,
+	// handed to Windows through GDI) rather than on a Direct3D 11 device:
+	// some forty MB less memory and some fifty threads fewer, at the cost
+	// of the CPU drawing each frame, which shows when the page scrolls or
+	// an animation runs. It has to be known before the window is made, so
+	// it takes effect when the app starts again (app.go).
+	SoftwareRender bool `json:"softwareRender,omitempty"`
 	// BarDocked lays the player bar along the foot of the window, square,
 	// rather than floating as a round capsule (by default), whatever its
 	// material: glass, or plain where there is none (#69).

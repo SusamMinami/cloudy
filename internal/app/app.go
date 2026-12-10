@@ -1,6 +1,7 @@
 package app
 
 import (
+	"os"
 	"runtime"
 	"time"
 
@@ -465,6 +466,11 @@ func Run() error {
 		a.volume = a.settings.Volume
 		a.pl.SetVolume(a.volume)
 		a.windowMaterial = a.settings.mainWindowMaterial()
+		if a.settings.SoftwareRender {
+			// The renderer reads it as the window is made (mygo's ui/window.go),
+			// so it comes before NewWindow and takes effect at the next start.
+			os.Setenv("MYGO_GPU", "0")
+		}
 		startHidden := a.startsHidden()
 		a.art.setHidden(startHidden)
 		a.win = mygo.NewWindow(mygo.WindowOptions{

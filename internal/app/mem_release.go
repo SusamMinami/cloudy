@@ -38,8 +38,8 @@ const (
 	eventGap = 15 * time.Second
 	// quietWorth and eventWorth are the least memory that sending back
 	// takes, for a look or for a blur or page change to do it.
-	quietWorth = 32 << 20
-	eventWorth = 16 << 20
+	quietWorth = 16 << 20
+	eventWorth = 8 << 20
 )
 
 // memRelease is when memory last went back, and the release on its way.
@@ -132,7 +132,7 @@ func (a *app) releaseHidden(tray bool) {
 
 // hiddenArtLimit is how many bytes of covers the cache keeps while the
 // window is hidden to the tray.
-const hiddenArtLimit = 8 << 20
+const hiddenArtLimit = 4 << 20
 
 // setHidden keeps the tray budget in effect even for covers that finish
 // loading after the window has gone away.

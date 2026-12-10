@@ -1251,6 +1251,13 @@ func (a *app) settingsSystemPage(k *settingsKit) {
 			}
 		})
 	})
+	k.group("内存", func() {
+		k.row("软件渲染", "不用显卡而在 CPU 上画界面：内存少四十 MB 上下、线程少五十来个，滚动和动画更费 CPU；下次启动生效", func() {
+			k.toggle("software-render", "软件渲染", &s.SoftwareRender, false, func() {
+				a.say("software-render", "下次打开 Cloudy 时改用 CPU 画界面")
+			})
+		})
+	})
 	k.group("任务栏与系统媒体", func() {
 		k.row("任务栏播放进度", "在任务栏图标上显示当前歌曲播放到哪里，暂停时显示为黄色", func() {
 			k.toggle("taskbar-progress", "任务栏播放进度", &s.TaskbarProgress, false, a.syncProgress)

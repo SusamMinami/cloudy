@@ -63,10 +63,11 @@ type artCache struct {
 
 // artLimit is how many bytes of covers the cache keeps. A cover keeps its
 // data, some 50–100 KB for Now Playing's and a few for a row's, so this
-// is still a thousand or more: going back to a page shows its covers as
-// they were rather than loading them again. Hidden to the tray, the cache
-// keeps only hiddenArtLimit (see releaseHidden).
-const artLimit = 32 << 20
+// still holds a page's worth and the last one's, a hundred or more: going
+// back to a page shows its covers as they were rather than loading them
+// again. Hidden to the tray, the cache keeps only hiddenArtLimit (see
+// releaseHidden).
+const artLimit = 8 << 20
 
 func newArtCache(post func(func())) *artCache {
 	return &artCache{art: map[string]*artwork{}, gone: map[string]weak.Pointer[artwork]{}, busy: map[string]bool{}, sem: make(chan struct{}, 8), post: post, now: time.Now, limit: artLimit}
