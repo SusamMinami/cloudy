@@ -538,16 +538,10 @@ func (a *app) npInfo(c *ui.Context, tr *netease.Track, titleSize float32) {
 	})
 }
 
-// npActions are the heart, the comments and, in a room, the two listening,
-// by what plays.
+// npActions are the heart and the comments, by what plays.
 func (a *app) npActions(c *ui.Context, tr *netease.Track, size float32) {
 	a.likeCountButton(c.Key("like"), tr, size, white.Alpha(0.7))
 	a.commentCountButton(c.Key("comment-count"), tr, size, white.Alpha(0.7))
-	if a.inTogether() {
-		// In a room, the two: what opens it (the song menu's row
-		// does too).
-		a.togetherAvatars(c.Key("together"), size, white, ui.RGB(40, 36, 46))
-	}
 	a.dislikeButton(c, tr, size, white.Alpha(0.7))
 }
 

@@ -162,7 +162,6 @@ func (a *app) view(c *ui.Context) {
 	a.fontPickerDialog(c)
 	a.effectsDialog(c)
 	a.lyricDownloadDialog(c)
-	a.togetherDialog(c)
 	a.menuOverlay(c)
 	a.paneToasts(c)
 	// A retained Handle may stay focused after its input is omitted. Check

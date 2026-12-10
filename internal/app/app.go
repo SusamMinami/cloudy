@@ -55,9 +55,6 @@ type app struct {
 	// through, always (automation_server.go).
 	automation *automationServer
 
-	// together is the 一起听 room the listener is in, if any (together.go).
-	together togetherState
-
 	win  *mygo.Window
 	tray *mygo.Tray // the icon in the menu bar or notification area, while it shows
 	art  *artCache
@@ -512,7 +509,7 @@ func Run() error {
 		a.useMediaCover(false)
 		a.useOwnCovers()
 		a.pl.Normalize = func() bool { return a.settings.Normalize }
-		a.pl.Crossfade = a.togetherCrossfade
+		a.pl.Crossfade = a.crossfade
 		a.pl.Cache = newSongCache(a.settings.CacheFolder, a.settings.CacheMB)
 		a.pl.Loud = openLoudness()
 		go player.DropStreamSpools()
@@ -521,7 +518,6 @@ func Run() error {
 		a.pl.Listened = func(t netease.Track, played time.Duration, ended bool) {
 			a.remember(t, played, ended)
 			if ended {
-				a.together.natural = true
 			}
 		}
 		a.pl.Leaving = a.noteSpot
@@ -534,7 +530,6 @@ func Run() error {
 			a.followResume()
 			a.autoFollow()
 			a.syncThumbs()
-			a.togetherNoteLocal()
 			a.scrobbleStarted()
 			// 暂停后的桌面歌词已停止定时刷新，恢复播放时需唤醒其他窗口。
 			a.redraw()
