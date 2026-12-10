@@ -211,10 +211,6 @@ type settings struct {
 	// over CrossfadeSec seconds (0 for 3).
 	Crossfade    bool `json:"crossfade,omitempty"`
 	CrossfadeSec int  `json:"crossfadeSec,omitempty"`
-	// SmartTransition was how songs went into each other by how each
-	// ends and begins, in place of Crossfade: read, so that a file that
-	// held it still loads, and written back out empty.
-	SmartTransition bool `json:"smartTransition,omitempty"`
 	// ClickAdds plays a song clicked in a list after the one playing, the
 	// queue left as it was, instead of the list becoming the queue. Search
 	// always adds, whatever this says.
