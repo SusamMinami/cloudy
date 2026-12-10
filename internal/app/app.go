@@ -255,8 +255,6 @@ type app struct {
 	pageDir               int              // the way the page last changed: 1 in, -1 back, 0 across
 	roam                  *roamer          // what deals the songs of styles
 	miniWin               *mygo.Window     // the window that floats, once opened
-	splashed              bool             // the record has come in, as the app started
-	splashAt              time.Time        // when it started to
 	miniScrub             scrubState       // the progress of the mini window
 	morph                 floatMorph       // the player on its way to or from it
 	pageImg               pageImageState   // the main window's own background picture, as loaded

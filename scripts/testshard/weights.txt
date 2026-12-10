@@ -89,9 +89,7 @@ TestSettingsRowOpensAsAWhole 1.3
 TestAccountMenuMorphs 1.3
 TestGlobalGlassNowPlayingDoesNotFlash 1.3
 TestAccentCoversWindow 1.3
-TestSplashPaintsOnlyAndEnds 1.3
 TestMenuGrowsOutOfItsButton 1.3
-TestSplashTakesItsTime 1.3
 TestLyricDownloadDuringResize 1.3
 TestSidebarListsTheFirstFew 1.2
 TestQueueEmptyPlaysAPlaylist 1.1
