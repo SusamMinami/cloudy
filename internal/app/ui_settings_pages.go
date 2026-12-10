@@ -142,9 +142,6 @@ func (a *app) settingsNowPlayingPage(k *settingsKit) {
 			effect("np-light", "播放页微光", &s.NpLight)
 		})
 		slider("微光强度", &s.GlowLevel, s.NpLight)
-		k.row("进度条烟雾", "进度条化作拖着烟雾的光点", func() {
-			effect("smoke", "进度条烟雾特效", &s.Smoke)
-		})
 		k.row("空闲时隐藏控件", "鼠标静止 3 秒后只留封面、歌名、进度和播放键", func() {
 			k.toggle("np-calm", "播放页空闲时隐藏控件", &s.NpCalm, false, nil)
 		})
@@ -512,12 +509,15 @@ func (a *app) settingsHomePage(k *settingsKit) {
 					i = j
 				}
 			}
+			k.row("侧栏常驻展开", "关闭时侧栏是一列图标，鼠标移上去才展开成面板，展开时盖在页面上，页面不跟着挤", func() {
+				k.toggle("sidebar-open", "侧栏常驻展开", &s.SideAlwaysOpen, false, nil)
+			})
 			if k.pick("sidebar-size", "侧边栏大小", &i, labels...) {
 				s.SidebarSize = sidebarSizes[i].id
 				a.changed()
 			}
 		})
-		k.row("列出全部歌单", "关闭时每组只列出前 8 个，其余在「我的主页」里", func() {
+		k.row("列出全部歌单", "关闭时每组只列出前 8 个，其余用「查看全部」打开", func() {
 			k.toggle("sidebar-all", "侧边栏列出全部歌单", &s.SidebarAll, false, func() { a.mineSidebar.expanded = nil })
 		})
 		k.row("歌单按最近播放排序", "「我喜欢的音乐」固定在最前，其余按在这台电脑上最近播放的先后排列；打开时不能拖动调整顺序", func() {
@@ -639,8 +639,7 @@ func (a *app) nowPlayingPreview(c *ui.Context, pinned bool) {
 					Shadow(0, 10, 24, 0, ui.RGBA(0, 0, 0, 0.35)).Children(func() {
 					ui.Icon(c, iconSparkles).Size(30, 30).TextColor(white.Alpha(0.85))
 				})
-				// The bar: with the glow, and the smoke's point of light.
-				smoke := s.Smoke
+				// The bar: with the glow.
 				ui.Box(c).Height(12).Draw(func(p *ui.Painter, r ui.Rect) {
 					y := r.Y + r.H/2
 					p.Fill(ui.Rect{X: r.X, Y: y - 1.5, W: r.W, H: 3}, white.Alpha(0.22), 1.5)
@@ -650,15 +649,7 @@ func (a *app) nowPlayingPreview(c *ui.Context, pinned bool) {
 					}
 					p.Fill(fill, white, 1.5)
 					d := float32(7)
-					if smoke {
-						d = 9
-						tail := ui.Rect{X: fill.X + fill.W - 26, Y: y - 2, W: 26, H: 4}
-						p.Shadow(tail, 2, 0, 0, 12, 0, white.Alpha(0.35))
-					}
 					dot := ui.Rect{X: fill.X + fill.W - d/2, Y: y - d/2, W: d, H: d}
-					if smoke {
-						p.Shadow(dot, d/2, 0, 0, 9, 1, white.Alpha(0.75))
-					}
 					p.Fill(dot, white, d/2)
 				})
 			})

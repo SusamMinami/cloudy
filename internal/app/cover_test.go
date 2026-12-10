@@ -155,7 +155,6 @@ func TestCoverTiltTransitionsOnNowPlayingToggle(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
 	a.settings.BarSpin = false
-	a.settings.Smoke = false
 	a.settings.NpCalm = false
 	url := "https://example.com/tilt-cover.jpg"
 	markArt(a, url, 120)

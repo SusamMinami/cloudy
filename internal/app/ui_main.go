@@ -89,7 +89,7 @@ func (a *app) view(c *ui.Context) {
 				a.glassPageBackdrop(page)
 			}
 			winW, _ := c.Size()
-			side := ui.Column(c).Width(a.sideWidth(winW))
+			side := ui.Column(c).Width(a.sideSpan(winW))
 			switch {
 			case image:
 				// A heavier veil than the page's, which tells it apart.
@@ -109,9 +109,16 @@ func (a *app) view(c *ui.Context) {
 				a.sideColor = side.AnimateColor("tint", a.sidebarColor(), ui.Animation{Duration: 700 * time.Millisecond})
 				side.Background(a.sideColor.Alpha(0.55))
 			}
+			// Closed, the rail; out, the sidebar itself, which takes the page's
+			// room back as the pointer comes over it.
+			a.sideK = a.sideKOut(c, side, side.Hovered())
 			side.Children(func() {
-				a.sidebar(c, foreground)
-				a.sidebarResizer(c, winW)
+				if a.sideRailed() {
+					a.sideRail(c, foreground)
+				} else {
+					a.sidebar(c, foreground)
+					a.sidebarResizer(c, winW)
+				}
 			})
 			// Keyed, so that a popover of the sidebar opening or closing
 			// keeps what the page and its bars hold, their edges' fades.
@@ -128,10 +135,15 @@ func (a *app) view(c *ui.Context) {
 				// The bars float over the page, which scrolls under them:
 				// positioned, they paint over it.
 				a.pageTop(c, foreground)
-				a.playerBar(c, foreground)
 				a.batchBar(c, foreground)
 			})
 		})
+		// The player spans the window, the sidebar included. It is out of
+		// the way while Now Playing covers it, as the page is: not built,
+		// so that its buttons keep no hand in the window's business.
+		if !(npOpen && (npSettled || a.npK == 1)) {
+			a.playerBar(c, foreground)
+		}
 		a.coverFlightView(c)
 		a.nowPlayingLayer(c, npOpen, npSettled)
 	})
@@ -454,13 +466,11 @@ func (a *app) goForward() {
 func (a *app) sidebar(c *ui.Context, foreground float32) {
 	// Under the window buttons where they sit over the sidebar, as the
 	// traffic lights do; elsewhere, as close to the top as to the sides.
-	top := float32(14)
-	if c.TitleBar().Left > 0 {
-		top = topBar(c) + 4
-	}
+	// The search field's middle, on the line the page's buttons sit on.
+	top := (topBar(c) - searchFieldHeight) / 2
 	// Where nothing in it takes the press, the sidebar moves the window, as
 	// the title bar it reaches up into would.
-	ui.Column(c).Fill().Padding(top, 14, 14, 14).Gap(4).DragWindow().Opacity(foreground).Children(func() {
+	ui.Column(c).Fill().Padding(top, 14, 14, playerBarHeight).Gap(4).DragWindow().Opacity(foreground).Children(func() {
 		if foreground == 0 {
 			a.mineSidebar.drag = 0
 			// Keep the sidebar's box and window drag region, but not its
@@ -469,6 +479,10 @@ func (a *app) sidebar(c *ui.Context, foreground float32) {
 			return
 		}
 		a.searchField(c)
+		if a.focusSearch {
+			a.searchBox.Focus()
+			a.focusSearch = false
+		}
 
 		// The scroll reaches into the sidebar's margin at the right, as far
 		// as its bar is wide, the rows where they were: the bar, wider under
@@ -490,12 +504,6 @@ func (a *app) sidebar(c *ui.Context, foreground float32) {
 		// edit what it shows.
 		a.contextMenu(nav, false, func() [][]menuAction { return a.sideMenu("") }, nil)
 
-		// What plays, as a card at the foot of the sidebar, over who listens.
-		// Not with the bar of glass, which says as much, and more, beside it.
-		if tr := a.pl.Current(); tr != nil && !a.settings.barFloats() {
-			a.sidebarNowPlaying(c, tr)
-		}
-		a.accountRow(c)
 	})
 }
 

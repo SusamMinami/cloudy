@@ -267,15 +267,6 @@ func drawChorus(p *ui.Painter, x0, x1, y, thick float32, color ui.Color, alpha, 
 	}}, thick/2)
 }
 
-// chorusColor is the color a bar marks its choruses in: its smoke's, the
-// color it glows in, or, for a bar with none, its fill's.
-func chorusColor(fill, smoke ui.Color) ui.Color {
-	if smoke.A > 0 {
-		return smoke
-	}
-	return fill
-}
-
 // drawChorusName names the chorus with the pointer over it, k of the way
 // in: 副歌 and when it is, in a bubble over its middle, x, as the time the
 // bar is dragged to shows, in r.

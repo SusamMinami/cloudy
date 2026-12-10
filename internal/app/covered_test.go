@@ -15,6 +15,7 @@ import (
 func TestCoveredPageKeepsItsPlace(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
+	a.settings.SideAlwaysOpen = true // the tests draw the sidebar out
 	tracks := make([]netease.Track, 200)
 	for i := range tracks {
 		tracks[i] = netease.Track{ID: int64(i + 1), Name: fmt.Sprintf("曲目%d", i+1)}

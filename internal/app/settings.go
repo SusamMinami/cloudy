@@ -11,6 +11,11 @@ import (
 
 // settings are the listener's choices, kept in settings.json in the user
 // data directory.
+// sideRailByDefault is whether the sidebar starts as a rail of icons, which
+// is what a listener who has chosen nothing sees; the tests draw it out, so
+// that they measure the sidebar itself instead (helpers_test.go).
+var sideRailByDefault = true
+
 type settings struct {
 	// DeckHints is how many times the home page's calendar showed, by
 	// itself, that its pages flip; once the listener flips one, no more.
@@ -86,6 +91,11 @@ type settings struct {
 	// an animation runs. It has to be known before the window is made, so
 	// it takes effect when the app starts again (app.go).
 	SoftwareRender bool `json:"softwareRender,omitempty"`
+	// SideAlwaysOpen keeps the sidebar out beside the page. Closed, it is a
+	// rail of icons, which opens over the page as the pointer comes over it,
+	// and the page gets its width back (ui_main.go, side_rail.go).
+	SideAlwaysOpen bool `json:"sideAlwaysOpen,omitempty"`
+
 	// BarDocked lays the player bar along the foot of the window, square,
 	// rather than floating as a round capsule (by default), whatever its
 	// material: glass, or plain where there is none (#69).
@@ -214,9 +224,6 @@ type settings struct {
 	MiniLocked bool `json:"miniLocked,omitempty"`
 	// MiniStill keeps the mini window's record from turning (#204).
 	MiniStill bool `json:"miniStill,omitempty"`
-	// Smoke makes the progress bars comets trailing smoke as music plays,
-	// for a few percent of a core: the listener turns it on.
-	Smoke bool `json:"smoke"`
 	// Volume is where the volume was left, from 0 to 1.
 	Volume float64 `json:"volume"`
 	// Normalize evens out the loudness of tracks, by what NetEase
@@ -309,7 +316,7 @@ type settings struct {
 }
 
 func defaultSettings() settings {
-	return settings{UpdateChecks: true, BarSpin: true, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5}
+	return settings{UpdateChecks: true, BarSpin: true, SideAlwaysOpen: !sideRailByDefault, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5}
 }
 
 func (s settings) playerGlass() bool {

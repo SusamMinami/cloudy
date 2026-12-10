@@ -37,7 +37,6 @@ func entranceTracks(n int, grouped bool) []netease.Track {
 func TestTrackVisibleEntranceLifecycle(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.settings.Smoke = false
 	a.settings.BarSpin = false
 	tracks := entranceTracks(40, false)
 	r := route{page: pagePlaylist, id: 7}
@@ -170,7 +169,6 @@ func TestTrackVisibleEntranceGroupsAndOff(t *testing.T) {
 	// song animation slots, and the last visible song (> 14) must animate.
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.settings.Smoke = false
 	a.settings.BarSpin = false
 	a.settings.AlbumGrid = false
 	tracks := entranceTracks(45, true)

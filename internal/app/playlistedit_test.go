@@ -18,6 +18,7 @@ import (
 func editTestApp() *app {
 	a := newTestApp()
 	a.settings = defaultSettings()
+	a.settings.SideAlwaysOpen = true // the tests draw the sidebar out
 	a.profile = &netease.Profile{UserID: 1, Nickname: "小明"}
 	a.mine = []netease.Playlist{
 		{ID: 5, Name: "小明喜欢的音乐", SpecialType: 5},

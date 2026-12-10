@@ -34,8 +34,7 @@ type scrubState struct {
 	lamp bool
 	// wave shows the track's loudness along it behind the bar
 	// (player.Wave), in Now Playing.
-	wave  bool
-	level barState
+	wave bool
 }
 
 func secs(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
@@ -45,11 +44,8 @@ func secs(s float64) time.Duration { return time.Duration(s * float64(time.Secon
 const scrubTouch = 6
 
 // scrubber shows how far the track is, and seeks where it is dragged or
-// clicked: the bar thickens under the pointer, and its knob shows. With a
-// smoke color, the bar is a comet while music plays: what has played is a
-// streak brightening to the playhead, which glows and trails smoke that
-// rises and fades, thicker as the music is louder.
-func (a *app) scrubber(c *ui.Context, st *scrubState, track, fill ui.Color, height float32, smoke ui.Color) ui.Element {
+// clicked: the bar thickens under the pointer, and its knob shows.
+func (a *app) scrubber(c *ui.Context, st *scrubState, track, fill ui.Color, height float32) ui.Element {
 	pl := a.pl
 	dur := pl.Duration().Seconds()
 	if !st.active && !st.held {
@@ -101,12 +97,6 @@ func (a *app) scrubber(c *ui.Context, st *scrubState, track, fill ui.Color, heig
 	} else {
 		knob = s.AnimateTo("knob", knob, ui.Snappy)
 	}
-	// The smoke settles away as the music pauses, and while dragging.
-	smoking := float32(0)
-	if smoke.A > 0 && a.settings.Smoke && pl.Playing() && !pl.Loading() && !st.active {
-		smoking = 1
-	}
-	smoking = s.AnimateTo("smoke", smoking, ui.Animation{Duration: 600 * time.Millisecond})
 	// Where the choruses are, coming in as they are known, each named
 	// while the pointer is over it (#94).
 	choruses, chorusSince := a.choruses(c.Now())
@@ -120,7 +110,7 @@ func (a *app) scrubber(c *ui.Context, st *scrubState, track, fill ui.Color, heig
 	}
 	named = s.AnimateTo("chorus-name", named, ui.Animation{Duration: 120 * time.Millisecond})
 	near := s.AnimateTo("chorus-near", b2f(s.Hovered() || pressed), motionHover)
-	chorusIn := chorusColor(fill, smoke)
+	chorusIn := fill
 	s.Draw(func(p *ui.Painter, r ui.Rect) {
 		at := st.v
 		if !st.active {
@@ -159,13 +149,7 @@ func (a *app) scrubber(c *ui.Context, st *scrubState, track, fill ui.Color, heig
 		if st.lamp {
 			drawBarGlow(p, played, cy, a.glowColor, a.glowGain())
 		}
-		if smoking > 0.01 {
-			lv, live := pl.Levels()
-			st.level.step(p.Now(), lv, live)
-			drawStreak(p, played, head, cy, thick, st.level.group(0, 6), fill, smoke, smoking)
-		} else {
-			p.Fill(played, fill, thick/2)
-		}
+		p.Fill(played, fill, thick/2)
 		if st.lens && knob > 0.01 {
 			w, h := 30*knob, 18*knob
 			k := ui.Rect{X: head - w/2, Y: cy - h/2, W: w, H: h}
@@ -185,11 +169,6 @@ func (a *app) scrubber(c *ui.Context, st *scrubState, track, fill ui.Color, heig
 			}
 		}
 		switch {
-		case smoking > 0.01 && (pl.Playing() || smoking < 1):
-			// The smoke drifts slowly, under a point a frame at 30 frames
-			// a second, which show it smooth for a quarter of what a 120 Hz
-			// display would draw.
-			p.After(time.Second / 30)
 		case pl.Playing() && !st.active && dur > 0:
 			// Again when the fill has moved a pixel of the screen, which
 			// takes a good part of a second, rather than every frame.
@@ -285,54 +264,6 @@ func drawScrubTime(p *ui.Painter, r ui.Rect, x, top float32, at float64) {
 // solid is c with no transparency: a knob's color, the bar not showing
 // through it.
 func solid(c ui.Color) ui.Color { return ui.RGB(c.R, c.G, c.B) }
-
-// drawStreak draws what has played, as music plays: a streak of light,
-// brightest at its head, with the smoke of the head and its glow, swelling
-// with the bass.
-func drawStreak(p *ui.Painter, played ui.Rect, head, cy, thick, bass float32, fill, smoke ui.Color, smoking float32) {
-	p.FillGradient(played, ui.LinearGradient{Angle: 90, Oklab: true,
-		From: fill.Mix(smoke, smoking).Alpha(0.3), To: fill.Mix(smoke, 0.8*smoking)}, thick/2)
-	drawSmoke(p, head, cy, p.Now(), bass, smoke, smoking)
-	glow := 9 + 8*bass
-	p.Shadow(ui.Rect{X: head, Y: cy}, 0, 0, 0, glow, 2.5+2.5*bass, smoke.Alpha(0.95*smoking))
-	core := thick * (1 + 0.25*bass)
-	p.Fill(ui.Rect{X: head - core/2, Y: cy - core/2, W: core, H: core}, white.Mix(smoke, 0.15).Alpha(smoking), core/2)
-}
-
-// Smoke from the playhead: wisps shed one after another, each drifting
-// back along the bar and rising, growing and fading over its life. Where a
-// wisp is follows from the time alone, so nothing is kept between frames.
-const (
-	smokeLife  = 1.4 // seconds
-	smokeWisps = 36  // alive at once, at most
-)
-
-// drawSmoke draws the smoke of a playhead at (x, y) at now, thicker as
-// loud (0 to 1) is higher, at opacity shown.
-func drawSmoke(p *ui.Painter, x, y float32, now time.Time, loud float32, color ui.Color, shown float32) {
-	t := float64(now.UnixMilli()) / 1000
-	interval := smokeLife / smokeWisps
-	first := math.Floor(t / interval)
-	for j := range smokeWisps {
-		k := first - float64(j)
-		age := float32(t - k*interval)
-		if age < 0 || age > smokeLife {
-			continue
-		}
-		// A wisp of its own: how fast it drifts and rises, how it curls,
-		// how large it grows. Quiet music sheds fewer of them.
-		r := func(o float64) float32 { return lineRandom(k, o) }
-		if r(5) > 0.6+0.4*loud {
-			continue
-		}
-		f := age / smokeLife
-		wx := x - age*(12+22*r(1))
-		wy := y - age*(12+18*r(2)) + float32(math.Sin(float64(age)*(2.5+2*float64(r(3)))+float64(r(4))*2*math.Pi))*6*f
-		size := 3 + f*(12+10*r(4))
-		alpha := 0.5 * float32(math.Pow(float64(1-f), 1.4)) * shown * (0.75 + 0.5*loud)
-		p.Shadow(ui.Rect{X: wx, Y: wy}, 0, 0, 0, size, size*0.45, color.Alpha(alpha))
-	}
-}
 
 // tickTimes redraws the view as the next second of the track begins, for
 // the times shown.
@@ -625,9 +556,9 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 	// Budget the room INSIDE the bar, not the window (whose sidebar can
 	// grow). The title gets its own share before progress takes the rest.
 	ww, _ := c.Size()
-	available := ww - a.sideWidth(ww) - 40
+	available := ww - 40
 	if floats {
-		available = ww - a.sideWidth(ww) - 2*glassBarSide - glassBarInset - 20
+		available = ww - 2*glassBarSide - glassBarInset - 20
 	}
 	compact := available < 840
 	// The play mode goes into the menu only well under that.
@@ -767,9 +698,9 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			}
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Margin(-4, 0, 0, 0).Children(func() {
 				ui.Text(c, clock(pl.Position())).FontSize(10.5).FontFeatures("tnum").TextColor(faint).Width(34).TextAlign(ui.End)
-				scrub := a.scrubber(c.Key("bar-scrub"), &a.barScrub, track, p.text.Alpha(0.75), 14, p.accent).Grow(1)
+				scrub := a.scrubber(c.Key("bar-scrub"), &a.barScrub, track, p.text.Alpha(0.75), 14).Grow(1)
 				a.barSpot.scrub = scrub.LayoutBounds()
-				a.barSpot.radius, a.barSpot.track, a.barSpot.fill, a.barSpot.smoke = cover, track, p.text.Alpha(0.75), p.accent
+				a.barSpot.radius, a.barSpot.track, a.barSpot.fill = cover, track, p.text.Alpha(0.75)
 				a.lifted(scrub)
 				ui.Text(c, clock(pl.Duration())).FontSize(10.5).FontFeatures("tnum").TextColor(faint).Width(34)
 			})

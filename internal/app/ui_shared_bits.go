@@ -1,5 +1,4 @@
-// The pieces the pages still draw that used to live with the comments and
-// the private messages: a listener's picture, the counts' badges, the
+// The pieces the pages draw: a listener's picture, the counts' badges, the
 // headings of a page's sections, and how long ago a time was.
 
 package app

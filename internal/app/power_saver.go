@@ -10,7 +10,6 @@ type savedEffects struct {
 	MainGlass    bool `json:"mainGlass,omitempty"`
 	BarSpin      bool `json:"barSpin"`
 	NpLight      bool `json:"npLight"`
-	Smoke        bool `json:"smoke"`
 }
 
 // setPowerSaver turns the effects that cost power off, keeping how they
@@ -24,13 +23,13 @@ func (a *app) setPowerSaver(on bool) {
 		s.SaverBefore = &savedEffects{
 			LiquidGlass: s.LiquidGlass, GlobalGlass: s.GlobalGlass, GlassPanels: s.GlassPanels,
 			SidebarGlass: s.SidebarGlass, MainGlass: s.MainGlass,
-			BarSpin: s.BarSpin, NpLight: s.NpLight, Smoke: s.Smoke,
+			BarSpin: s.BarSpin, NpLight: s.NpLight,
 		}
 		s.GlobalGlass, s.SidebarGlass, s.MainGlass, s.GlassPanels = false, false, false, false
-		s.LiquidGlass, s.BarSpin, s.NpLight, s.Smoke = false, false, false, false
+		s.LiquidGlass, s.BarSpin, s.NpLight = false, false, false
 	} else if b := s.SaverBefore; b != nil {
 		s.GlobalGlass, s.SidebarGlass, s.MainGlass, s.GlassPanels = b.GlobalGlass, b.SidebarGlass, b.MainGlass, b.GlassPanels
-		s.LiquidGlass, s.BarSpin, s.NpLight, s.Smoke = b.LiquidGlass, b.BarSpin, b.NpLight, b.Smoke
+		s.LiquidGlass, s.BarSpin, s.NpLight = b.LiquidGlass, b.BarSpin, b.NpLight
 	}
 	s.PowerSaver = on
 	if !on {
@@ -46,7 +45,7 @@ func (a *app) leavePowerSaver() {
 	if !s.PowerSaver {
 		return
 	}
-	if s.GlassPanels || s.GlobalGlass || s.SidebarGlass || s.MainGlass || s.LiquidGlass || s.BarSpin || s.NpLight || s.Smoke {
+	if s.GlassPanels || s.GlobalGlass || s.SidebarGlass || s.MainGlass || s.LiquidGlass || s.BarSpin || s.NpLight {
 		s.PowerSaver, s.SaverBefore = false, nil
 	}
 }

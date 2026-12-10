@@ -42,7 +42,6 @@ func writeSolidPNG(t *testing.T, dir, name string, c color.RGBA) string {
 func TestTrackCoverKeepsDisplayedImageAcrossPlaylistRefresh(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.settings.Smoke = false
 	a.settings.BarSpin = false
 
 	artPosts := make(chan func(), 8)
@@ -193,7 +192,6 @@ func TestTrackCoverKeepsImageOnlyForSameIdentity(t *testing.T) {
 func TestCoverStackUsesCachedThumbnailWhileFullSizeLoads(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.settings.Smoke = false
 	a.settings.BarSpin = false
 
 	artPosts := make(chan func(), 8)

@@ -153,6 +153,15 @@ func (a *app) growSource(key string, open bool) (ui.Rect, float32, bool) {
 // growK is how far the pane key has grown out of what opened it: 0 put away,
 // 1 open, a little over on the way. It is built whether the pane shows or
 // not, for its first frame to start from where it was.
+// growBodyShown is how much a growing pane's body shows at k: once the pane
+// has grown some, opening; it goes before the pane shrinks much, put away.
+func growBodyShown(k float32, open bool) float32 {
+	if open {
+		return smoothstep(0.3, 0.85, k)
+	}
+	return smoothstep(0.5, 0.9, k)
+}
+
 func (a *app) growK(c *ui.Context, key string, open bool, opening ui.Animation) float32 {
 	g := a.growKeep(key)
 	if open && (!g.shown || g.kseen+1 < a.mk.frame) {
@@ -259,7 +268,7 @@ func (a *app) growPane(c *ui.Context, s growSpec, fill func(body ui.Element)) (s
 		shape.Opacity(f)
 	}
 	shape.Children(func() {
-		shown := accountShown(s.k, s.open)
+		shown := growBodyShown(s.k, s.open)
 		body = ui.Column(c.Key(s.key + "-body")).Absolute().Left(full.X - rect.X).Top(full.Y - rect.Y).Width(full.W)
 		if s.full.H > 0 && s.rest > full.H {
 			body.Top(full.Y + full.H - s.rest - rect.Y).Height(s.rest).Justify(ui.End)
@@ -468,7 +477,7 @@ func (a *app) growInside(c *ui.Context, panel ui.Element, key string, k float32,
 			if full.W > 0 {
 				body.Absolute().Left(-dx).Top(-dy)
 			}
-			shown := accountShown(k, open)
+			shown := growBodyShown(k, open)
 			if shown < 1 {
 				body.Opacity(shown)
 			}

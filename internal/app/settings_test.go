@@ -240,14 +240,14 @@ func TestPowerSaver(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
 	s := &a.settings
-	s.NpLight, s.Smoke = true, false
+	s.NpLight = true
 	s.GlobalGlass, s.SidebarGlass, s.MainGlass = true, true, false
 	a.setPowerSaver(true)
-	if s.panelGlass() || s.playerGlass() || s.sidebarGlass() || s.mainGlass() || s.BarSpin || s.NpLight || s.Smoke || !s.PowerSaver {
+	if s.panelGlass() || s.playerGlass() || s.sidebarGlass() || s.mainGlass() || s.BarSpin || s.NpLight || !s.PowerSaver {
 		t.Fatal("the saver left an effect on")
 	}
 	a.setPowerSaver(false)
-	if !s.LiquidGlass || !s.GlobalGlass || !s.SidebarGlass || s.MainGlass || !s.BarSpin || !s.NpLight || s.Smoke || s.PowerSaver {
+	if !s.LiquidGlass || !s.GlobalGlass || !s.SidebarGlass || s.MainGlass || !s.BarSpin || !s.NpLight || s.PowerSaver {
 		t.Fatalf("the saver did not put the effects back: %+v", s)
 	}
 	a.setPowerSaver(true)

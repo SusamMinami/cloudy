@@ -42,6 +42,7 @@ func mineApp(t *testing.T, made int) *app {
 	}
 	a := newTestApp()
 	a.settings = defaultSettings()
+	a.settings.SideAlwaysOpen = true // the tests draw the sidebar out
 	a.profile = &netease.Profile{UserID: 1, Nickname: "nya_owo"}
 	a.mine = madePlaylists(made)
 	a.saved = []netease.Playlist{{ID: 900, Name: "别人的歌单", TrackCount: 20}}

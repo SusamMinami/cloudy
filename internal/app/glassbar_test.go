@@ -77,7 +77,6 @@ func TestGlassBarFrames(t *testing.T) {
 	for _, dark := range []bool{false, true} {
 		a := newTestApp()
 		a.settings.LiquidGlass = true
-		a.settings.Smoke = true
 		tr := netease.Track{ID: 1, Name: "Echo of You", Duration: 125000}
 		a.pl.Cue([]netease.Track{tr})
 		a.pl.Seek(25 * time.Second)
@@ -161,9 +160,15 @@ func TestGlobalGlassWindowCoverage(t *testing.T) {
 	img := tt.Image()
 	w, h := img.Bounds().Dx(), img.Bounds().Dy()
 	seam := int(a.sideWidth(1100) * float32(w) / 1100)
+	// The bar spans the window's width now, so its own round corners are
+	// at the window's corners: only the rows above it come whole.
 	for _, y := range []int{4, h - 5} {
 		want := img.RGBAAt(w/10, y).A
-		for _, x := range []int{4, seam - 4, seam + 4, w - 5} {
+		xs := []int{seam - 4, seam + 4}
+		if y == 4 {
+			xs = []int{4, seam - 4, seam + 4, w - 5}
+		}
+		for _, x := range xs {
 			if got := img.RGBAAt(x, y).A; got != want {
 				t.Errorf("glass coverage at (%d, %d) = %d, want %d", x, y, got, want)
 			}

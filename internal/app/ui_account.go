@@ -2,7 +2,6 @@ package app
 
 import (
 	"errors"
-	"runtime"
 	"strings"
 	"time"
 
@@ -398,81 +397,6 @@ func (a *app) profileName() string {
 		return ""
 	}
 	return a.profile.Nickname
-}
-
-// accountRow sits at the foot of the sidebar: who is signed in, with a
-// dropdown to open their page or the settings or sign out, or a way to
-// sign in.
-func (a *app) accountRow(c *ui.Context) {
-	p := a.pal
-	b := ui.ButtonBase(c.Key("account")).Height(40).PaddingX(8).Gap(10).Radius(8).AlignItems(ui.Center).Justify(ui.Start).FocusRing(false)
-	if a.profile == nil {
-		if b.Hovered() {
-			b.Background(p.hover)
-		}
-		a.accountOpen = false
-		b.Label("登录").Children(func() {
-			ui.Box(c).Size(26, 26).Radius(13).Background(p.press).Center().Children(func() {
-				ui.Icon(c, iconUser).Size(14, 14).TextColor(p.muted)
-			})
-			ui.Text(c, "登录网易云音乐").FontSize(13).FontWeight(500).TextColor(p.muted)
-		})
-		if b.Clicked() {
-			a.openLogin()
-		}
-		return
-	}
-	prof := a.profile
-	k := a.accountMenuK(b)
-	// While the menu shows, it has taken the row in as its last row, drawn
-	// over it: the row itself keeps no hover under the glass.
-	if b.Hovered() && k <= accountGone {
-		b.Background(p.hover)
-	}
-	b.Label(prof.Nickname).Expanded(a.accountOpen).Children(func() { a.accountRowContent(c, prof) })
-	if b.Clicked() {
-		a.accountOpen = !a.accountOpen
-	}
-	a.accountMenu(c, b, k)
-}
-
-// accountRowContent is what the account row shows: the listener's avatar
-// and name, and that it opens a menu.
-func (a *app) accountRowContent(c *ui.Context, prof *netease.Profile) {
-	p := a.pal
-	a.avatar(c, prof.AvatarURL, 26, p.press)
-	ui.Text(c, prof.Nickname).FontSize(13).FontWeight(600).SingleLine().Shrink(1).MinWidth(0)
-	if len(a.vip) > 0 {
-		memberTag(c, a.vip[0], true)
-	}
-	ui.Box(c).Grow(1)
-	ui.Icon(c, iconUpDown).Size(13, 13).TextColor(p.faint)
-}
-
-// accountItems are the rows of the account menu: the listener's own page,
-// and the settings, then signing out. Only an open menu
-// takes clicks, not one going away.
-func (a *app) accountItems(c *ui.Context, open bool) {
-	pop := popoverColors(a.pal.dark)
-	shortcut := "Ctrl+,"
-	if runtime.GOOS == "darwin" {
-		shortcut = "⌘,"
-	}
-	if a.menuItem(c, iconUser, "我的主页", "").AutoFocus().Clicked() && open {
-		a.accountOpen = false
-		a.open(route{page: pageUser, id: a.profile.UserID})
-	}
-	if row := a.menuItem(c, iconSettings, "设置…", shortcut); row.Clicked() && open {
-		a.growFrom("settings", row, 14)
-		a.accountOpen = false
-		a.openSettings()
-	}
-	ui.Box(c.Key("account-line")).Height(0.5).Margin(4, 8).Background(pop.edge)
-	if row := a.menuItem(c, iconSignOut, "退出登录…", ""); row.Clicked() && open {
-		a.growFrom("sign-out", row, 14)
-		a.accountOpen = false
-		a.askSignOut()
-	}
 }
 
 // menuItem is an item of a dropdown: an icon, its label, and the shortcut

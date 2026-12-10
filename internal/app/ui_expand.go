@@ -47,7 +47,7 @@ type flightSpot struct {
 	tilt                      ui.Point // the cover's current depth tilt
 	glare                     ui.Point // the cover's current glare center
 	shine                     float32  // the cover's current glare opacity
-	track, fill, smoke        ui.Color // of the progress
+	track, fill               ui.Color // of the progress
 }
 
 // lerpRect is the rectangle k of the way from a to b.
@@ -140,7 +140,7 @@ func (a *app) flights(c *ui.Context, tr *netease.Track, k float32) {
 	}
 	if to.scrub.W > 0 {
 		// The gray track keeps the playback view's color throughout its flight.
-		a.flyScrub(c, lerpRect(from.scrub, to.scrub, k), to.track, from.fill.Mix(to.fill, k), from.smoke.Mix(to.smoke, k), k, shown)
+		a.flyScrub(c, lerpRect(from.scrub, to.scrub, k), to.track, from.fill.Mix(to.fill, k), k, shown)
 	}
 	if to.play.W > 0 {
 		r := lerpRect(from.play, to.play, k)
@@ -182,7 +182,7 @@ func (a *app) npFlightShadow(c *ui.Context, k float32) {
 // choruses and all: they go with it from the player bar to Now Playing and
 // back, stretching as it does, rather than leave with the bar and show up
 // on Now Playing once it is there (#94).
-func (a *app) flyScrub(c *ui.Context, r ui.Rect, track, fill, smoke ui.Color, k, shown float32) {
+func (a *app) flyScrub(c *ui.Context, r ui.Rect, track, fill ui.Color, k, shown float32) {
 	track = flyScrubTrack(track, k)
 	pl, st := a.pl, &a.npScrub
 	dur := pl.Duration().Seconds()
@@ -190,10 +190,6 @@ func (a *app) flyScrub(c *ui.Context, r ui.Rect, track, fill, smoke ui.Color, k,
 	at := float32(0)
 	if dur > 0 {
 		at = float32(pl.Position().Seconds() / dur)
-	}
-	smoking := float32(0)
-	if a.settings.Smoke && pl.Playing() && !pl.Loading() {
-		smoking = 1
 	}
 	ui.Box(c.Key("fly-scrub")).Absolute().Left(r.X).Top(r.Y).Size(r.W, r.H).Opacity(shown).Draw(func(p *ui.Painter, b ui.Rect) {
 		const thick = 4
@@ -212,7 +208,7 @@ func (a *app) flyScrub(c *ui.Context, r ui.Rect, track, fill, smoke ui.Color, k,
 			in *= flyChorusIn(k, 0.34*in) // drawChorus washes at 0.34 of in
 			for _, ch := range choruses {
 				if x0, x1, ok := chorusSpan(ch, b.X, b.W, dur); ok {
-					drawChorus(p, x0, x1, y, thick, chorusColor(fill, smoke), in, 0)
+					drawChorus(p, x0, x1, y, thick, fill, in, 0)
 					st.flownChoruses++
 				}
 			}
@@ -221,13 +217,7 @@ func (a *app) flyScrub(c *ui.Context, r ui.Rect, track, fill, smoke ui.Color, k,
 		if st.lamp {
 			drawBarGlow(p, played, cy, a.glowColor, a.glowGain()*k)
 		}
-		if smoking > 0 {
-			lv, live := pl.Levels()
-			st.level.step(p.Now(), lv, live)
-			drawStreak(p, played, head, cy, thick, st.level.group(0, 6), fill, smoke, smoking)
-		} else {
-			p.Fill(played, fill, thick/2)
-		}
+		p.Fill(played, fill, thick/2)
 	})
 }
 

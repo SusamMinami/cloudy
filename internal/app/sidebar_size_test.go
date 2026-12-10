@@ -17,6 +17,7 @@ import (
 func TestSidebarDrags(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
+	a.settings.SideAlwaysOpen = true // the tests draw the sidebar out
 	tt := ui.NewTester(a.view, 1180, 780)
 	tt.Frame()
 	r, ok := tt.Find("调整侧边栏宽度")
@@ -55,6 +56,7 @@ func TestSidebarSizeFrames(t *testing.T) {
 	}{{"standard", "", 0}, {"huge-wide", "huge", 330}} {
 		a := newTestApp()
 		a.settings = defaultSettings()
+		a.settings.SideAlwaysOpen = true // the tests draw the sidebar out
 		a.settings.SidebarSize, a.settings.SidebarWidth = c.size, c.width
 		a.profile = &netease.Profile{UserID: 1, Nickname: "nya_owo"}
 		a.mine = []netease.Playlist{{ID: 1, Name: "nya_owo喜欢的音乐", SpecialType: 5}, {ID: 2, Name: "此生无悔入MC（建造专用BGM合集）"}}

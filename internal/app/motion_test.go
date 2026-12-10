@@ -173,7 +173,6 @@ func TestOtherMotionFrames(t *testing.T) {
 	} {
 		a := newTestApp()
 		a.settings = defaultSettings()
-		a.settings.Smoke = false
 		a.mine, a.saved = lists, lists
 		a.pl.Cue([]netease.Track{{ID: 1, Name: "第一首歌", Duration: 180000}, {ID: 2, Name: "第二首歌", Duration: 180000}})
 		tt := ui.NewTester(a.view, 1100, 760)
@@ -272,7 +271,6 @@ func TestCoverStaysAsPageLoads(t *testing.T) {
 func TestNowPlayingCoverGoesAndComesBack(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.settings.Smoke = false
 	url := "https://example.com/album.jpg"
 	markArt(a, url, 120)
 	a.art.add(netease.Sized(url, 600)+"#backdrop", a.art.peek(netease.Sized(url, 120)))

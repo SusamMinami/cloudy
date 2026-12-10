@@ -127,6 +127,7 @@ func TestCoversKeptOnDisk(t *testing.T) {
 func TestSidebarAsChosen(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
+	a.settings.SideAlwaysOpen = true // the tests draw the sidebar out
 	tt := ui.NewTester(a.view, 1200, 800)
 	tt.Frame()
 	if _, ok := tt.Find("排行榜"); !ok {

@@ -199,7 +199,6 @@ func TestOpenMotionFrames(t *testing.T) {
 	}
 	a := newTestApp()
 	a.settings = defaultSettings()
-	a.settings.Smoke = false
 	url := "https://example.com/album.jpg"
 	markArt(a, url, 120)
 	a.art.add(netease.Sized(url, 600)+"#backdrop", a.art.peek(netease.Sized(url, 120)))

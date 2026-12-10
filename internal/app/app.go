@@ -102,9 +102,7 @@ type app struct {
 	myAlbumsErr    string
 	myAlbumsBusy   bool
 	login          loginState
-	accountOpen    bool           // the dropdown of the account row shows
 	accountMenuH   float32        // the account menu's full height, as last laid out
-	accountShut    time.Time      // when a press outside put the account menu away
 	naming         nameDialog     // the name of a playlist asked for
 	deleting       deleteDialog   // whether to delete a playlist, asked
 	signingOut     bool           // whether to sign out, asked
@@ -216,6 +214,9 @@ type app struct {
 	more          moreState       // what 1.2.13's additions keep (more_state.go)
 	loginKnown    *bool           // whether the app starts at login, once asked
 	sideDragging  bool            // the sidebar's edge is being dragged
+	sideLeft      time.Time       // when the pointer last left the sidebar's rail
+	sideK         float32         // how far the rail's panel is out
+	focusSearch   bool            // the rail's magnifier asked for the search field
 	shownTracks   []netease.Track // the songs the page lists now, for choosing among them
 	recent        recentState     // the songs played on this computer
 	outputList    outputList      // the audio outputs, as last listed

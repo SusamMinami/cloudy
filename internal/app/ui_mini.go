@@ -430,7 +430,7 @@ func (a *app) miniVolume(c *ui.Context, width float32) {
 }
 
 func (a *app) miniScrubber(c *ui.Context) ui.Element {
-	return a.scrubber(c.Key("mini-scrub"), &a.miniScrub, white.Alpha(0.18), white.Alpha(0.85), 14, ui.Color{})
+	return a.scrubber(c.Key("mini-scrub"), &a.miniScrub, white.Alpha(0.18), white.Alpha(0.85), 14)
 }
 
 // miniStripView is the strip: everything in a row.

@@ -48,8 +48,6 @@ func init() {
 				mygo.RunOnMain(func() {
 					a.win.SetAlwaysOnTop(true)
 					a.win.Show()
-					// NM_SMOKE=0 turns it off, to measure it.
-					a.settings.Smoke = os.Getenv("NM_SMOKE") != "0"
 				})
 				for range 40 {
 					var n int

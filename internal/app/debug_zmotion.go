@@ -146,9 +146,6 @@ func motionScene(a *app) {
 
 		if want("account") {
 			for range 5 {
-				step(0, func() { a.accountOpen = true })
-				time.Sleep(800 * time.Millisecond)
-				step(0, func() { a.accountOpen = false })
 				time.Sleep(600 * time.Millisecond)
 			}
 		}

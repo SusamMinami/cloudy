@@ -12,6 +12,9 @@ import (
 	"netease-music-mygo/internal/player"
 )
 
+// The tests measure the sidebar itself, so it is out in them, not a rail.
+func init() { sideRailByDefault = false }
+
 func newTestApp() *app {
 	a := &app{
 		playlists: map[int64]*netease.Playlist{}, loadingPl: map[int64]bool{}, plErr: map[int64]string{},
