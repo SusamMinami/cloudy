@@ -12,9 +12,15 @@ func TestScrollEdgesFollowContent(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
 	a.settings.SideAlwaysOpen = true // the tests draw the sidebar out
-	for i := range 40 {
-		a.featured = append(a.featured, netease.Playlist{ID: int64(i + 1), Name: "歌单"})
+	// A page long enough to scroll: a playlist of songs, not the home page,
+	// whose recommendations now show four at a time.
+	var tracks []netease.Track
+	for i := range 200 {
+		tracks = append(tracks, netease.Track{ID: int64(i + 1), Name: "歌", Duration: 200000})
 	}
+	pl := &netease.Playlist{ID: 1, Name: "长歌单", Tracks: tracks}
+	a.playlists[pl.ID] = pl
+	a.route = route{page: pagePlaylist, id: pl.ID}
 	tt := ui.NewTester(a.view, 1200, 800)
 	tt.Frame()
 	if a.underTop {

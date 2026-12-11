@@ -119,7 +119,7 @@ func (a *app) radarSection(c *ui.Context) {
 		ui.Text(c, "私人雷达").FontSize(19).FontWeight(700).LetterSpacing(-0.3)
 		ui.Text(c, "每天更新").FontSize(13).FontWeight(600).TextColor(p.faint).Margin(3, 0, 0, 0)
 		ui.Box(c).Grow(1)
-		if len(radars) <= cols {
+		if len(radars) <= homeCards {
 			return
 		}
 		if a.foldButton(c, open, len(radars)) {
@@ -127,7 +127,7 @@ func (a *app) radarSection(c *ui.Context) {
 		}
 	})
 	grid := func(c *ui.Context) ui.Element { return ui.Grid(c).Columns(cols).GapX(20).GapY(28) }
-	a.foldGrid(c, "radars", open, len(radars), cols, 28, grid, func(c *ui.Context, i int) {
+	a.foldGrid(c, "radars", open, len(radars), homeCards, 28, grid, func(c *ui.Context, i int) {
 		r := radars[i]
 		pl := a.radar.lists[r.id]
 		if a.coverCard(c.Key(r.id), r.name, pl.Cover(), 0, radarTitle(r, pl), func() { a.loadPlaylist(r.id, true) }) {

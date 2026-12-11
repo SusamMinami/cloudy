@@ -13,7 +13,7 @@ import (
 func TestHomeOfEarlierLogin(t *testing.T) {
 	old := fetchHome
 	defer func() { fetchHome = old }()
-	fetchHome = func(bool) homeReply { return homeReply{err: errors.New("offline")} }
+	fetchHome = func(homeAsk) homeReply { return homeReply{err: errors.New("offline")} }
 
 	reply := func(id int64) homeReply {
 		return homeReply{

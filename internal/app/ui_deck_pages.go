@@ -147,7 +147,7 @@ func (a *app) deckCover(pg deckPage) string {
 func (a *app) deckTint(pg deckPage) ui.Color {
 	var art *artwork
 	if url := a.deckCover(pg); url != "" {
-		art = a.art.get(netease.Sized(url, 600), true)
+		art = a.art.get(netease.Sized(url, 400), true)
 	}
 	_, rich, _ := dailyColors(art)
 	return rich
@@ -174,7 +174,7 @@ func (a *app) deckSheet(c *ui.Context, pg deckPage, back bool, cover string, ope
 	}
 	var art *artwork
 	if cover != "" {
-		art = a.art.get(netease.Sized(cover, 600), true)
+		art = a.art.get(netease.Sized(cover, 400), true)
 	}
 	still := c.Preferences().ReduceMotion
 	card := ui.ButtonBase(c.Key(deckID(pg))).Height(dailyHeight).Radius(dailyRadius).FocusRing(false).Label(deckName(pg)).TextColor(white)

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -126,7 +127,13 @@ func (a *app) playlistFilterAnswered(gen, filter int, data *playlistBrowseData, 
 
 // recommendedPlaylists changes only the grid below the category menu.
 func (a *app) recommendedPlaylists(c *ui.Context) {
-	a.section(c, "推荐歌单")
+	ui.Row(c.Key("playlists-head")).AlignItems(ui.Center).Gap(10).Margin(34, 0, 14, 0).Children(func() {
+		ui.Text(c, "推荐歌单").FontSize(19).FontWeight(700).LetterSpacing(-0.3)
+		ui.Box(c).Grow(1)
+		if len(a.featured) > homeCards && a.foldButton(c, a.featuredOpen, len(a.featured)) {
+			a.featuredOpen = !a.featuredOpen
+		}
+	})
 	a.playlistFilterMenu(c)
 	filter := a.playlistFilter
 	lists := a.featured
@@ -157,9 +164,31 @@ func (a *app) recommendedPlaylists(c *ui.Context) {
 		}
 		lists = data.lists
 	}
-	ui.Grid(c.Key(filter)).Columns(a.columns(c, 168)).GapX(20).GapY(28).Children(func() {
-		for i := range lists {
-			a.playlistCard(c.Key(lists[i].ID), &lists[i])
-		}
+	// Four of them to begin with: the rest of what NetEase picked is asked
+	// for when the section is unfolded.
+	if filter == 0 && a.featuredOpen && len(a.featured) < 30 {
+		a.moreFeatured()
+	}
+	gap := func(c *ui.Context) ui.Element { return ui.Grid(c).Columns(a.columns(c, 168)).GapX(20).GapY(28) }
+	a.foldGrid(c, fmt.Sprint("playlists", filter), filter != 0 || a.featuredOpen, len(lists), homeCards, 28, gap, func(c *ui.Context, i int) {
+		a.playlistCard(c.Key(lists[i].ID), &lists[i])
 	})
+}
+
+// moreFeatured asks for the rest of the playlists NetEase picked for the day,
+// the first answer holding only what the section shows.
+func (a *app) moreFeatured() {
+	if a.featuredBusy || len(a.featured) >= 30 {
+		return
+	}
+	a.featuredBusy = true
+	go func() {
+		lists, err := netease.FeaturedPlaylists(30)
+		a.post(func() {
+			a.featuredBusy = false
+			if err == nil && len(lists) > 0 {
+				a.featured = lists
+			}
+		})
+	}()
 }

@@ -17,7 +17,7 @@ import (
 func (a *app) dailyArt(c *ui.Context, now time.Time, size float32) {
 	var art *artwork
 	if len(a.daily) > 0 {
-		art = a.art.get(netease.Sized(a.daily[0].Album.PicURL, 600), true)
+		art = a.art.get(netease.Sized(a.daily[0].Album.PicURL, 400), true)
 	}
 	radius := size * 0.07
 	box := ui.Box(c).Size(size, size).Radius(radius).Background(ui.Hex("#3a3a40")).
@@ -53,7 +53,7 @@ func (a *app) dailyCard(c *ui.Context, now time.Time, back bool) {
 	w, _ := c.Size()
 	inner := w - a.sideWidth(w) - 2*pagePad
 	still := c.Preferences().ReduceMotion
-	art := a.art.get(netease.Sized(songs[0].Album.PicURL, 600), true)
+	art := a.art.get(netease.Sized(songs[0].Album.PicURL, 400), true)
 	card := ui.ButtonBase(c.Key("daily")).Height(dailyHeight).Radius(dailyRadius).FocusRing(false).Label("每日推荐").TextColor(white)
 	hovered := card.Hovered() && !back
 	a.deckGrip(card, deckDaily)

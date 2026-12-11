@@ -163,16 +163,14 @@ func TestRadarSection(t *testing.T) {
 	}
 }
 
-// The daily card and 风格推荐 are the pages of a calendar at the head of
-// the home page, the daily card in front: the strip at its foot flips it
-// away, up and out, and the style page comes to the front, whose songs
-// each play from there, whose 换风格 opens the dialog, and the rest of
-// which opens the songs' page; pulled up and let go, it flips back.
+// The daily card and 风格推荐 stand side by side on the row at the head of
+// the home page: the style page's songs each play from there, its 换风格
+// opens the dialog, and its card opens the songs' page.
 func TestHomeCalendar(t *testing.T) {
 	a := newTestApp()
 	accentHome(a)
 	a.profile = &netease.Profile{UserID: 1, Nickname: "听众"}
-	// The two pages alone; TestCalendarBookmarks has all of them.
+	// The two cards alone; the rest of the deck is tested elsewhere.
 	a.settings.DeckOff = []string{"fm", "radar", "week"}
 	var songs []netease.Track
 	for i, name := range []string{"Best Part", "Location", "Japanese Denim", "第四首"} {
@@ -181,6 +179,7 @@ func TestHomeCalendar(t *testing.T) {
 	a.style.songs = netease.StyleSongs{Songs: songs, Picked: netease.StyleCategory{ID: 1000, Tags: []netease.StyleTag{{ID: 1, Name: "R&B"}, {ID: 2, Name: "欧美流行"}}}}
 	a.style.loaded = true
 	a.style.cats = []netease.StyleCategory{{ID: 1000, Name: "曲风"}}
+	a.daily = songs
 	tt := ui.NewTester(a.view, 1700, 1100)
 	tt.Advance(time.Second)
 	dir := os.Getenv("NM_FRAMES")
@@ -191,32 +190,22 @@ func TestHomeCalendar(t *testing.T) {
 			f.Close()
 		}
 	}
-	shot("deck-daily")
-	if a.deck.front != deckDaily {
-		t.Fatalf("front %v", a.deck.front)
+	shot("deck-row")
+	// Both cards are on the row, the style one beside the daily card.
+	if _, ok := tt.Find("每日推荐"); !ok {
+		t.Fatal("no daily card")
 	}
-	r, ok := tt.Find("翻到风格推荐")
-	if !ok {
-		t.Fatal("no strip to flip")
+	if !tt.HasText("R&B · 欧美流行") {
+		t.Fatalf("the style card is not beside the daily one")
 	}
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
-	tt.Advance(400 * time.Millisecond)
-	shot("deck-lift")
-	if err := tt.Click("翻到风格推荐"); err != nil {
-		t.Fatal(err)
+	// Swiped to the style card, as the listener does.
+	swipe := func(tt *ui.Tester) {
+		t.Helper()
+		tt.Wheel(600, 160, 900, 0)
+		tt.Advance(400 * time.Millisecond)
 	}
-	tt.Advance(120 * time.Millisecond)
-	shot("deck-flip-1")
-	if !a.deck.flipping || a.deck.front != deckStyle {
-		t.Fatalf("flipping %v, front %v", a.deck.flipping, a.deck.front)
-	}
-	tt.Advance(100 * time.Millisecond)
-	shot("deck-flip-2")
-	tt.Advance(time.Second)
-	shot("deck-style")
-	if a.deck.flipping || !tt.HasText("R&B · 欧美流行") || !tt.HasText("Japanese Denim") {
-		t.Fatalf("flipping %v; want the styles and the songs", a.deck.flipping)
-	}
+	swipe(tt)
+	shot("deck-row-swiped")
 	if err := tt.Click("Location"); err != nil {
 		t.Fatal(err)
 	}
@@ -226,41 +215,6 @@ func TestHomeCalendar(t *testing.T) {
 	if a.route.page == pageStyle {
 		t.Fatal("a song opened the page")
 	}
-	// Pulled up, its foot under the pointer, on past edge on, where the
-	// pointer is off the page, the page stays up, never falling back to
-	// start again; let go, it flips.
-	// The pointer leaves the strip first, which lifts the page while hovered.
-	tt.Move(5, 5)
-	tt.Advance(time.Second)
-	r, _ = tt.Find("R&B · 欧美流行")
-	x, y := r.X+400, r.Y+140
-	tt.Press(x, y)
-	last := float32(0)
-	for i := 1; i <= 22; i++ {
-		tt.Move(x, y-float32(i)*14)
-		tt.Advance(16 * time.Millisecond)
-		if i == 8 {
-			shot("deck-pull")
-		}
-		if !a.deck.pulling || a.deck.lift < last-0.001 {
-			t.Fatalf("step %d: pulling %v, lift %v after %v", i, a.deck.pulling, a.deck.lift, last)
-		}
-		last = a.deck.lift
-	}
-	if last < 0.99 {
-		t.Fatalf("pulled to %v", last)
-	}
-	tt.Release(x, y-22*14)
-	tt.Advance(1500 * time.Millisecond)
-	if a.deck.front != deckDaily || a.deck.flipping || a.route.page == pageStyle {
-		t.Fatalf("let go: front %v, flipping %v, page %v", a.deck.front, a.deck.flipping, a.route.page)
-	}
-
-	// Flipped back to it, 换风格 opens the dialog.
-	if err := tt.Click("翻到风格推荐"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Advance(1500 * time.Millisecond)
 	if err := tt.Click("换风格"); err != nil {
 		t.Fatal(err)
 	}
@@ -272,29 +226,18 @@ func TestHomeCalendar(t *testing.T) {
 	b := newTestApp()
 	accentHome(b)
 	b.profile, b.style = a.profile, styleState{songs: a.style.songs, loaded: true}
-	b.deck = deckState{front: deckStyle, chosen: true}
 	b.settings.DeckOff = a.settings.DeckOff
 	tt = ui.NewTester(b.view, 1200, 1100)
 	tt.Advance(time.Second)
+	swipe(tt)
 	if err := tt.Click("R&B · 欧美流行"); err != nil {
 		t.Fatal(err)
 	}
 	if b.route.page != pageStyle {
 		t.Fatal("the page did not open the songs' page")
 	}
-
-	// Signed out there is one page, and nothing to flip.
-	o := newTestApp()
-	accentHome(o)
-	tt = ui.NewTester(o.view, 1200, 1100)
-	tt.Advance(time.Second)
-	if _, ok := tt.Find("翻到风格推荐"); ok || !tt.HasText("每日推荐") {
-		t.Fatal("want the daily card alone")
-	}
 }
 
-// A song on the daily or the style card, once it plays, pauses and plays
-// on from its row rather than starting again.
 func TestCardPicksToggle(t *testing.T) {
 	a := newTestApp()
 	accentHome(a)
@@ -332,43 +275,17 @@ func TestCardPicksToggle(t *testing.T) {
 			t.Fatalf("%s: clicked again, playing %v %v", name, cur, a.pl.Playing())
 		}
 	}
-	// The rows are named by their songs; the style page is under the daily
-	// card till it flips.
+	// The rows are named by their songs; both cards are on the row.
 	toggle("", "日Best Part", 200)
-	if err := tt.Click("翻到风格推荐"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Advance(1500 * time.Millisecond)
+	// Swiped to the style card, as the listener does.
+	tt.Wheel(600, 160, 900, 0)
+	tt.Advance(400 * time.Millisecond)
 	toggle("", "Location", 101)
 	if dir := os.Getenv("NM_FRAMES"); dir != "" {
 		r, _ := tt.Find("R&B")
 		tt.Move(r.X+40, r.Y+60)
 		tt.Advance(300 * time.Millisecond)
 		f, _ := os.Create(filepath.Join(dir, "picks.png"))
-		png.Encode(f, tt.Image())
-		f.Close()
-	}
-}
-
-// With NM_FRAMES set, saves each page of the calendar in a narrow window,
-// where a small cover stands at its right in place of what wider pages
-// show there.
-func TestCalendarNarrowFrames(t *testing.T) {
-	dir := os.Getenv("NM_FRAMES")
-	if dir == "" {
-		t.Skip("set NM_FRAMES to a directory to save frames")
-	}
-	a := newTestApp()
-	accentHome(a)
-	a.profile = &netease.Profile{UserID: 1, Nickname: "听众"}
-	songs := []netease.Track{{ID: 100, Name: "Best Part", Duration: 200000, Album: netease.Album{PicURL: "cover-1"}}}
-	a.style.songs = netease.StyleSongs{Songs: songs, Picked: netease.StyleCategory{ID: 1000, Tags: []netease.StyleTag{{ID: 1, Name: "R&B"}}}}
-	a.style.loaded = true
-	for _, pg := range deckAll {
-		a.deck = deckState{front: pg, chosen: true}
-		tt := ui.NewTester(a.view, 1000, 700)
-		tt.Advance(time.Second)
-		f, _ := os.Create(filepath.Join(dir, "narrow-"+deckID(pg)+".png"))
 		png.Encode(f, tt.Image())
 		f.Close()
 	}

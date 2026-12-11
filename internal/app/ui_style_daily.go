@@ -100,18 +100,18 @@ func (a *app) recommendedGrid(c *ui.Context) {
 	cols := a.columns(c, 168)
 	// 私人雷达 shows in the radars' section, under this one.
 	recs := slices.DeleteFunc(slices.Clone(a.recPlaylists), func(pl netease.Playlist) bool { return isRadar(pl.ID) })
-	// Two rows of them, and all NetEase picked unfolded: 20 a day, the
-	// radars among them.
+	// Four of them, and all NetEase picked unfolded: 20 a day, the radars
+	// among them.
 	open := a.recOpen
 	ui.Row(c.Key("daily-head")).AlignItems(ui.Center).Gap(10).Margin(34, 0, 14, 0).Children(func() {
 		ui.Text(c, "今日为你推荐").FontSize(19).FontWeight(700).LetterSpacing(-0.3)
 		ui.Box(c).Grow(1)
-		if len(recs) > cols*2 && a.foldButton(c, open, len(recs)) {
+		if len(recs) > homeCards && a.foldButton(c, open, len(recs)) {
 			a.recOpen = !open
 		}
 	})
 	grid := func(c *ui.Context) ui.Element { return ui.Grid(c).Columns(cols).GapX(20).GapY(28) }
-	a.foldGrid(c, "daily", open, len(recs), cols*2, 28, grid, func(c *ui.Context, i int) {
+	a.foldGrid(c, "daily", open, len(recs), homeCards, 28, grid, func(c *ui.Context, i int) {
 		a.playlistCard(c.Key(recs[i].ID), &recs[i])
 	})
 }
@@ -136,7 +136,7 @@ func (a *app) styleCard(c *ui.Context, back bool) {
 	w, _ := c.Size()
 	inner := w - a.sideWidth(w) - 2*pagePad
 	still := c.Preferences().ReduceMotion
-	art := a.art.get(netease.Sized(cover, 600), true)
+	art := a.art.get(netease.Sized(cover, 400), true)
 	card := ui.ButtonBase(c.Key("style")).Height(dailyHeight).Radius(dailyRadius).FocusRing(false).Label("风格推荐").TextColor(white)
 	hovered := card.Hovered() && !back
 	a.deckGrip(card, deckStyle)

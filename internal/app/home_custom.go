@@ -8,6 +8,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// homeCards is how many cards a section of the home page shows before it
+// unfolds: four, a row that ends where the eye does.
+const homeCards = 4
+
 // The home page's sections under the calendar are the listener's to
 // order, and to hide (#228): 今日为你推荐, 私人雷达, 官方榜单 and 推荐歌单.
 // They are changed in the settings (首页与侧栏 → 首页 → 首页模块), as the

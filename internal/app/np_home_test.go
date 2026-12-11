@@ -47,8 +47,10 @@ func TestClosingPlaybackRestoresHomeCards(t *testing.T) {
 	if a.nowPlaying || !tt.Focused("搜索") || a.pageScroll.Y != y {
 		t.Fatalf("home restore: open=%v search=%v scroll=%v (was %v)", a.nowPlaying, tt.Focused("搜索"), a.pageScroll.Y, y)
 	}
-	for _, pl := range a.recPlaylists[:8] {
-		if r, ok := tt.Find(pl.Name); ok && r.Y > 60 && r.Y+r.H < 680 {
+	// The cards of the page, which now show four at a time: the first one
+	// that the page lays out opens its playlist.
+	for _, pl := range a.recPlaylists {
+		if r, ok := tt.Find(pl.Name); ok && r.H > 60 {
 			if err := tt.Click(pl.Name); err != nil {
 				t.Fatal(err)
 			}

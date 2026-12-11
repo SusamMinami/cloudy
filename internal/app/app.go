@@ -103,6 +103,8 @@ type app struct {
 	savingPl       map[int64]bool     // the playlists whose saving or its end is on its way
 	recPlaylists   []netease.Playlist // the day's playlists picked for the listener
 	recOpen        bool               // 今日为你推荐 shows all of them
+	featuredOpen   bool               // 推荐歌单 shows all of them
+	featuredBusy   bool               // the rest of them are being asked for
 	myAlbums       []netease.AlbumProfile
 	myAlbumsErr    string
 	myAlbumsBusy   bool

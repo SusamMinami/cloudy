@@ -223,8 +223,9 @@ func (a *app) autoCheckUpdates() {
 	if last := time.Unix(a.settings.UpdateChecked, 0); time.Since(last) < 20*time.Hour {
 		return
 	}
-	// Let the app open, and the first page load, before asking GitHub.
-	time.Sleep(12 * time.Second)
+	// Let the app open, the first page load, and the covers land, before
+	// asking GitHub: the answer is not needed for a while.
+	time.Sleep(30 * time.Second)
 	a.post(func() {
 		// Not while the listener is asked which channel to look on: the
 		// next launch does.

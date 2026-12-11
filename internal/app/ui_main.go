@@ -810,19 +810,35 @@ func (a *app) centered(c *ui.Context, err string, retry func()) {
 
 func (a *app) loadHome() {
 	a.homeLoading, a.homeErr = true, ""
-	a.style.loaded = false
-	a.loadStyle()
-	a.radar.lists = nil
-	a.loadRadars()
 	a.filteredPlaylists = [len(playlistFilters)]*playlistBrowseData{}
-	signedIn := a.profile != nil
 	at := time.Now()
 	a.homeGen++
 	gen := a.homeGen
+	// Only what the page shows is asked for: the sections the listener
+	// hid are not, and NetEase hears nothing of them.
+	ask := homeAsk{
+		featured: a.settings.homeOn("playlists"),
+		charts:   a.settings.homeOn("charts"),
+		rec:      a.profile != nil,
+		recPage:  a.settings.homeOn("daily"),
+	}
 	go func() {
-		r := fetchHome(signedIn)
+		r := fetchHome(ask)
 		a.post(func() { a.homeAnswered(gen, at, r) })
 	}()
+	a.laterHome()
+}
+
+// laterHome loads the day's taste and the radars a moment after the page
+// has shown: they are the slow half of the home page, and none of them is
+// needed for the cards that come first.
+func (a *app) laterHome() {
+	a.style.loaded = false
+	a.radar.lists = nil
+	a.afterBoot(1200*time.Millisecond, func() {
+		a.loadStyle()
+		a.loadRadars()
+	})
 }
 
 // homeReply is what the home page shows, as NetEase answered, and err if
@@ -833,14 +849,26 @@ type homeReply struct {
 	err                   error
 }
 
+// homeAsk is which parts of the home page to ask NetEase for: the sections
+// the listener hid are left out, so opening the app costs only what shows.
+type homeAsk struct {
+	featured, charts, rec, recPage bool
+}
+
 // fetchHome asks NetEase for the home page; tests replace it.
-var fetchHome = func(signedIn bool) homeReply {
+var fetchHome = func(w homeAsk) homeReply {
 	var r homeReply
 	var err1, err2 error
-	r.featured, err1 = netease.FeaturedPlaylists(30)
-	r.charts, err2 = netease.Charts()
-	r.daily, _ = netease.DailySongs()
-	if signedIn {
+	if w.featured {
+		r.featured, err1 = netease.FeaturedPlaylists(homeFeatured)
+	}
+	if w.recPage {
+		r.daily, _ = netease.DailySongs()
+	}
+	if w.charts {
+		r.charts, err2 = netease.Charts()
+	}
+	if w.rec {
 		r.rec, _ = netease.RecommendedPlaylists()
 	}
 	if err1 != nil && err2 != nil {
@@ -848,6 +876,10 @@ var fetchHome = func(signedIn bool) homeReply {
 	}
 	return r
 }
+
+// homeFeatured is how many of the recommended playlists come with the first
+// answer; the rest wait for the section to be unfolded.
+const homeFeatured = 8
 
 // homeAnswered shows the home page asked for at at, unless it was asked for
 // again since, as another listener signed in or out.
