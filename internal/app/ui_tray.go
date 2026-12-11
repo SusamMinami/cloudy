@@ -11,8 +11,9 @@ import (
 const (
 	trayPopupWidth = 288 // 240 DIP menu, with room for its transparent shadow
 	// As tall as the rows it holds, and no taller: the card had eighty
-	// odd pixels of nothing under 退出 before.
-	trayPopupHeight = 320
+	// odd pixels of nothing under 退出 before, and then 退出 itself was
+	// cut off by the card's own bottom edge once that space was gone.
+	trayPopupHeight = 338
 	trayPopupMargin = 24
 	// trayPopupGap is between the icon and the card, not the window: the
 	// window's transparent margin reaches over it.
