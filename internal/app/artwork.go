@@ -67,10 +67,15 @@ type artCache struct {
 // back to a page shows its covers as they were rather than loading them
 // again. Hidden to the tray, the cache keeps only hiddenArtLimit (see
 // releaseHidden).
-const artLimit = 8 << 20
+const artLimit = 24 << 20
+
+// artSide is the longest side a cover is kept at: a row shows it small, and
+// Now Playing covers a quarter of the window at most, so the pixels past it
+// were memory no one looked at.
+const artSide = 512
 
 func newArtCache(post func(func())) *artCache {
-	return &artCache{art: map[string]*artwork{}, gone: map[string]weak.Pointer[artwork]{}, busy: map[string]bool{}, sem: make(chan struct{}, 8), post: post, now: time.Now, limit: artLimit}
+	return &artCache{art: map[string]*artwork{}, gone: map[string]weak.Pointer[artwork]{}, busy: map[string]bool{}, sem: make(chan struct{}, 2), post: post, now: time.Now, limit: artLimit}
 }
 
 // add keeps a cover, and drops those asked for least recently once the
@@ -237,7 +242,9 @@ func artOf(b []byte, url string, backdrop bool) (*artwork, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &artwork{bmp: bmp, tint: dominantColor(img), size: len(b)}
+	img = withinSide(img, artSide)
+	bmp = ui.NewBitmap(img)
+	a := &artwork{bmp: bmp, tint: dominantColor(img), size: pixelsOf(bmp)}
 	if backdrop {
 		blurred := blurImage(img)
 		a.backdrop = ui.NewBitmap(blurred)
@@ -277,6 +284,32 @@ func thumbnail(b []byte, n int) []byte {
 		return b
 	}
 	return buf.Bytes()
+}
+
+// withinSide makes img no larger than n pixels across, as the cache keeps
+// covers: the pixels past that were only ever scaled down to be shown.
+func withinSide(img image.Image, n int) image.Image {
+	b := img.Bounds()
+	w, h := b.Dx(), b.Dy()
+	if w <= n && h <= n || w <= 0 || h <= 0 {
+		return img
+	}
+	tw, th := n, max(1, h*n/w)
+	if h > w {
+		tw, th = max(1, w*n/h), n
+	}
+	out := image.NewRGBA(image.Rect(0, 0, tw, th))
+	xdraw.CatmullRom.Scale(out, out.Bounds(), img, img.Bounds(), xdraw.Src, nil)
+	return out
+}
+
+// pixelsOf is what the bitmap's pixels cost, which is what the cache holds.
+func pixelsOf(bmp *ui.Bitmap) int {
+	if bmp == nil {
+		return 0
+	}
+	w, h := bmp.Size()
+	return w * h * 4
 }
 
 // decodeArt decodes a cover twice: as a bitmap, which keeps the data to

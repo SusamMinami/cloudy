@@ -103,8 +103,13 @@ func (a *app) signedIn(prof *netease.Profile) {
 	if prof == nil {
 		return
 	}
-	a.refreshLibrary(time.Now())
-	a.loadMyAlbums()
+	// The playlists and the albums of the listener are not what the page
+	// shows first: loaded after the page has come up, their covers do not
+	// fill the memory the first frame is painted out of.
+	a.afterBoot(1500*time.Millisecond, func() {
+		a.refreshLibrary(time.Now())
+		a.loadMyAlbums()
+	})
 }
 
 func (a *app) openLogin() {

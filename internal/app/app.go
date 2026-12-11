@@ -349,6 +349,13 @@ func (a *app) post(fn func()) {
 	})
 }
 
+// afterBoot runs fn once the window has had its first frames: the work
+// whose pictures would otherwise fill the memory the first ones are
+// painted out of.
+func (a *app) afterBoot(d time.Duration, fn func()) {
+	time.AfterFunc(d, func() { a.post(fn) })
+}
+
 // postQuiet returns a post that runs fn on the main thread but redraws
 // only if shown, asked there, says what fn changed is on screen: progress
 // every tenth of a second that nothing shows wakes no window.
