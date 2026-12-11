@@ -640,7 +640,6 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			// Each in a slot of one width, so that they stand at even
 			// steps; roomy, the counts sit in notches of their icons.
 			a.countedHeart(c.Key("like"), tr, 16, muted, !r.compact).Shrink(0)
-			a.barCommentButton(c.Key("comment-count"), tr, 16, muted, !r.compact).Shrink(0)
 		})
 
 		// Controls over the progress.

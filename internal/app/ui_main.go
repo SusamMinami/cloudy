@@ -111,7 +111,7 @@ func (a *app) view(c *ui.Context) {
 			}
 			// Closed, the rail; out, the sidebar itself, which takes the page's
 			// room back as the pointer comes over it.
-			a.sideK = a.sideKOut(c, side, side.Hovered())
+			a.sideK = a.sideKOut(c, side)
 			side.Children(func() {
 				if a.sideRailed() {
 					a.sideRail(c, foreground*(1-min(1, a.sideK*2)))
@@ -502,7 +502,7 @@ func (a *app) sidebar(c *ui.Context, foreground float32) {
 	// Drawn out, the sidebar keeps the rail's icon column where it was: the
 	// panel only adds the room the names take, to the right of them.
 	indent := float32(sidebarIndent)
-	ui.Column(c).Fill().Padding(top, indent, 14, playerBarHeight).Gap(4).DragWindow().Opacity(foreground).Children(func() {
+	ui.Column(c).Fill().Padding(top, 14, playerBarHeight, indent).Gap(4).DragWindow().Opacity(foreground).Children(func() {
 		if foreground == 0 {
 			a.mineSidebar.drag = 0
 			// Keep the sidebar's box and window drag region, but not its
@@ -556,7 +556,7 @@ func (a *app) navItem(c *ui.Context, icon *ui.SVG, label string, r route) {
 	// The icon takes its color as the pill slides to it, in step, rather
 	// than before it gets there.
 	color = b.AnimateColor("ink", color, navMotion(a.motion))
-	a.navRowContent(c, b, selected, 10, func() {
+	a.navRowContent(c, b, selected, d.navIndent(), func() {
 		ui.Icon(c, icon).Size(d.icon, d.icon).TextColor(color)
 		ui.Text(c, label).FontSize(d.navText).FontWeight(500).TextColor(p.text)
 	})

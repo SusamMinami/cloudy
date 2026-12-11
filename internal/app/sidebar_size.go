@@ -79,6 +79,13 @@ var sidebarSizes = []struct {
 	{"huge", "特大", sideDims{row: 48, cover: 36, coverRadius: 7, text: 16, navText: 16.5, icon: 21, title: 13.5}},
 }
 
+// navIndent is the room a row of the sidebar's list leaves before its
+// icon, so that the icon's middle sits where the rail's does. The column
+// itself starts at sidebarIndent, and the list's own padding cancels out.
+func (d sideDims) navIndent() float32 {
+	return float32(sideRailWidth)/2 - sidebarIndent - d.icon/2
+}
+
 // side is the sizes of the sidebar's rows.
 func (a *app) side() sideDims {
 	for _, s := range sidebarSizes {

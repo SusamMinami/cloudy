@@ -32,22 +32,16 @@ func (a *app) sideSpan(w float32) float32 {
 // sideKOut is how far the rail's panel is out: the whole way on a sidebar
 // that is always out, else in as the pointer comes over the rail and out
 // once it has left it and kept away for sideRailKeep.
-func (a *app) sideKOut(c *ui.Context, rail ui.Element, open bool) float32 {
+func (a *app) sideKOut(c *ui.Context, rail ui.Element) float32 {
 	if !a.sideRailed() {
 		return 1
 	}
-	// The pointer over the panel keeps it out, as one that rests over the
-	// rail brings it there: the panel lies beyond the rail's own column, so
-	// its hover is the rail's, one frame behind.
-	if !open {
-		a.sideHoverAt = time.Time{}
-	} else if a.sideHoverAt.IsZero() {
-		a.sideHoverAt = c.Now()
-	}
-	rested := open && c.Now().Sub(a.sideHoverAt) >= sideOpenDelay
-	want := rested || a.sideOutHover || a.railHover
+	// Only the icons take the panel out, not the column they sit in: the
+	// rail is mostly air, and the pointer crossing it on its way to the
+	// page should not open anything. Once out, the panel keeps itself out
+	// while the pointer is over it, which is sideOverlay's to say.
 	target := float32(0)
-	if want {
+	if a.sideOutHover || a.railHover {
 		target = 1
 	}
 	return rail.AnimateTo("side-rail", target, motionHover)
@@ -72,7 +66,10 @@ func (a *app) sideRail(c *ui.Context, foreground float32) {
 	// The pointer over an icon, not the column: the rail is mostly air,
 	// and hovering it anywhere would take the panel out for nothing.
 	a.railHover = false
-	items := ui.Column(c.Key("rail-items")).Fill().Gap(4).AlignItems(ui.Center).Children(func() {
+	// The rail's rows sit where the sidebar's do when it is out: its
+	// search field on the page's line, then the same gap to the list.
+	top := (topBar(c) - searchFieldHeight) / 2
+	items := ui.Column(c.Key("rail-items")).Fill().Padding(top, 0, 0, 0).Gap(4).AlignItems(ui.Center).Children(func() {
 		a.railSearch(c, d.row)
 		if a.searched.query != "" {
 			a.railItem(c, iconSearch, "搜索结果", a.searched, d.row)
@@ -127,7 +124,7 @@ func (a *app) railItem(c *ui.Context, icon *ui.SVG, label string, r route, heigh
 // field is.
 func (a *app) railSearch(c *ui.Context, height float32) {
 	p := a.pal
-	b := ui.ButtonBase(c.Key("rail-search")).Height(height).Width(sideRailWidth - 12).Radius(8).FocusRing(false).Label("搜索")
+	b := ui.ButtonBase(c.Key("rail-search")).Height(height).Width(sideRailWidth-12).Radius(8).FocusRing(false).Label("搜索").Margin(0, 0, 14, 0)
 	bg := ui.Transparent
 	if b.Hovered() {
 		a.railHover = true
@@ -182,6 +179,12 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 	if !a.sideRailed() {
 		return
 	}
+	// Closed, it paints nothing at all: a zone over the rail, however faint,
+	// takes the pointer from the icons, and nothing would open it then.
+	if k <= 0.02 {
+		a.sideOutHover = false
+		return
+	}
 	w := a.sideWidth(winW)
 	p := a.pal
 	// A wash of nothing, so the zone paints and takes the pointer: a box
@@ -213,5 +216,8 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 			a.sidebarResizer(c, winW)
 		})
 	})
-	a.sideOutHover = zone.Hovered()
+	// Only while it is out does the panel's own hover hold it: closed, the
+	// zone is the rail's air, and the pointer crossing it should not open
+	// anything.
+	a.sideOutHover = k > 0.02 && zone.Hovered()
 }
