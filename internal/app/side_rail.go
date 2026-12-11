@@ -38,7 +38,7 @@ func (a *app) sideKOut(c *ui.Context, rail ui.Element, open bool) float32 {
 	// The pointer over the panel keeps it out, as one over the rail brings
 	// it there: the panel lies beyond the rail's own column, so its hover
 	// is the rail's, one frame behind.
-	want := open || a.sideOutHover || c.Now().Before(a.sideForce)
+	want := open || a.sideOutHover
 	if !want && !a.sideLeft.IsZero() {
 		want = c.Now().Sub(a.sideLeft) < sideRailKeep
 	}
@@ -138,8 +138,8 @@ func (a *app) railSearch(c *ui.Context, height float32) {
 	}
 }
 
-// railGroup is a group of playlists in the rail: its icon, which opens the
-// panel unfolded rather than a page of its own.
+// railGroup is a group of playlists in the rail: its icon opens the page
+// that holds the group, rather than unfolding it over the sidebar.
 func (a *app) railGroup(c *ui.Context, it sideItem, height float32) {
 	p := a.pal
 	b := ui.ButtonBase(c.Key("rail-" + it.label)).Height(height).Width(sideRailWidth - 12).Radius(8).FocusRing(false).Label(it.label)
@@ -153,16 +153,15 @@ func (a *app) railGroup(c *ui.Context, it sideItem, height float32) {
 			ui.Icon(c, it.icon).Size(19, 19).TextColor(p.text)
 		})
 	})
-	// Its playlists show in the panel, out and unfolded.
+	// Its playlists show in the page, laid out beside the rail.
 	if b.Clicked() {
-		a.sideForce = c.Now().Add(6 * time.Second)
 		switch it.id {
 		case "mine":
-			a.mineCollapsed = false
+			a.open(route{page: pageMyLists})
 		case "saved":
-			a.savedCollapsed = false
+			a.open(route{page: pageSavedLists})
 		case "albums":
-			a.albumsCollapsed = false
+			a.open(route{page: pageAlbumShelf})
 		}
 	}
 }

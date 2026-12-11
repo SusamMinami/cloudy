@@ -87,7 +87,9 @@ func (a *app) npFrameOf(c *ui.Context, w, h float32, accent ui.Color, calm float
 	// Calm, the room f.under the column for the lyrics' tools is gone.
 	f.foot = lerp(npRowFoot, npCalmFoot, f.lay)
 	f.padX = npSideX(w)
-	f.padR = f.padX
+	// The comments, out, take their room from the pane's right, where the
+	// window has it to spare.
+	f.padR = f.padX + a.npDrawer*npDrawerRoom(w)
 	a.more.npPaneW = w - f.padX - f.padR - f.side - npGapX(w)
 
 	return f

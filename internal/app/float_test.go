@@ -17,11 +17,13 @@ func TestMiniSeeksAndSetsVolume(t *testing.T) {
 	a.settings = defaultSettings()
 	a.volume = 0.8
 	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船", Duration: 200000}})
-	tt := ui.NewTester(a.miniView, miniW, miniH)
+	// Wide enough for the volume beside the transport, in the low layout.
+	const cw = 520
+	tt := ui.NewTester(a.miniView, cw, miniH)
 	tt.Frame()
 
 	const y = miniH - 12
-	left, width := float32(miniTitleLeft), float32(miniW-miniTitleLeft-18)
+	left, width := float32(miniTitleLeft), float32(cw-miniTitleLeft-18)
 	tt.Press(left+width/4, y)
 	tt.Frame()
 	tt.Move(left+width*3/4, y)

@@ -26,6 +26,11 @@ const (
 	pageStyle // the day's songs in the styles picked
 	// pageHistoryDaily shows the past daily recommendations NetEase keeps.
 	pageHistoryDaily
+	// pageMyLists, pageSavedLists and pageAlbumShelf show what the sidebar's
+	// groups hold, in the page rather than unfolded over it.
+	pageMyLists
+	pageSavedLists
+	pageAlbumShelf
 )
 
 type route struct {
@@ -182,16 +187,20 @@ type app struct {
 	suggestions  suggestState          // what the search field's query may be after
 	suggestShown suggestShown          // what the search field's popup showed last, as it goes
 
-	nowPlaying   bool
-	npFull       bool       // Now Playing taking the whole screen
-	fullHintAt   time.Time  // when the bubble telling of F11 first showed in this run
-	sysAccent    string     // the desktop's accent as #RRGGBB, "" where it has none
-	sysOpaque    bool       // the desktop asks for opaque surfaces: Windows's transparency effects off
-	npOpen       bool       // Now Playing as it last showed: open or not
-	npChangedAt  time.Time  // when it last opened or closed
-	mem          memRelease // memory given back when the app is quiet (releaseSoon)
-	npPane       int        // paneLyrics, paneQueue or paneWiki
-	npPaneTop    float32    // how far the cover beside the pane starts below its top
+	nowPlaying  bool
+	npFull      bool       // Now Playing taking the whole screen
+	fullHintAt  time.Time  // when the bubble telling of F11 first showed in this run
+	sysAccent   string     // the desktop's accent as #RRGGBB, "" where it has none
+	sysOpaque   bool       // the desktop asks for opaque surfaces: Windows's transparency effects off
+	npOpen      bool       // Now Playing as it last showed: open or not
+	npChangedAt time.Time  // when it last opened or closed
+	mem         memRelease // memory given back when the app is quiet (releaseSoon)
+	npPane      int        // paneLyrics, paneQueue, paneComments or paneWiki
+	// npComments is whether the comments are out, in their drawer at
+	// the right of Now Playing (ui_comment_drawer.go).
+	npComments   bool
+	npDrawer     float32 // how far out the drawer is, eased, 0 to 1
+	npPaneTop    float32 // how far the cover beside the pane starts below its top
 	lyricScroll  ui.ScrollState
 	lyricGlide   lyricGlide
 	lyricWheel   float32   // the wheel over a lyric value, short of a step
@@ -214,11 +223,12 @@ type app struct {
 	sideLeft      time.Time       // when the pointer last left the sidebar's rail
 	sideK         float32         // how far the rail's panel is out
 	sideOutHover  bool            // whether the pointer is over the panel out
-	sideForce     time.Time       // until, the panel stays out whatever the pointer
 	focusSearch   bool            // the rail's magnifier asked for the search field
 	shownTracks   []netease.Track // the songs the page lists now, for choosing among them
 	recent        recentState     // the songs played on this computer
 	outputList    outputList      // the audio outputs, as last listed
+	comments      commentState
+	tabCount      rollState // the count on the comments' tab, as it rolls
 
 	fmMode        int // the FM mode chosen, in fmModes
 	fmCoversState fmCoverStack

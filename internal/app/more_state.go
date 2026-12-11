@@ -8,6 +8,13 @@ import (
 
 // moreState holds what 1.2.13's additions keep between frames.
 type moreState struct {
+	// previewDrag is the drag of the mini window's corner in the settings
+	// preview: the size it began at, and the preview's scale then.
+	previewDrag struct {
+		active bool
+		w, h   int
+		k      float32
+	}
 	npCalm npCalmState // how long Now Playing has been left alone
 	// queue is the queue's popover over the player bar.
 	queue struct {

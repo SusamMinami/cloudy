@@ -75,6 +75,7 @@ func (a *app) openSettings() {
 // openSettingsAt shows the settings at a category.
 func (a *app) openSettingsAt(category settingsCategory) {
 	a.settingsView.tab = category
+	a.settingsView.scroll[category] = ui.ScrollState{}
 	a.openSettings()
 }
 
@@ -242,6 +243,9 @@ func (a *app) settingsNavItems(c *ui.Context, ink paneInk, searching bool) {
 		if button.Clicked() {
 			a.settingsView.tab = settingsCategory(i)
 			a.settingsView.query = ""
+			// Chosen anew, the page starts at its head: where it was left
+			// belongs to the category it was read in.
+			a.settingsView.scroll[i] = ui.ScrollState{}
 		}
 	}
 }

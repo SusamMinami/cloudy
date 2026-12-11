@@ -41,6 +41,8 @@ func (a *app) songActionsNext(tr *netease.Track, pid int64, withNext bool) [][]m
 			{label: "复制链接", icon: iconLink, do: func() { copyText(tr.URL()) }},
 		},
 	}
+	// 查看评论 beside the first (#245).
+	groups[0] = a.withComments(groups[0], song)
 	files := []menuAction{{label: "下载歌词", icon: iconLyrics, do: func() { a.openLyricDownload(song) }}}
 	files = append(files, a.ownLyricsActions(song)...)
 	if tr.Album.PicURL != "" {

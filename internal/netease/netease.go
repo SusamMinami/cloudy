@@ -135,6 +135,11 @@ func (t *Track) URL() string {
 	return apiBase + "/song?id=" + strconv.FormatInt(t.ID, 10)
 }
 
+// Thread names the track's comments, and what NetEase likes it by.
+func (t *Track) Thread() string {
+	return "R_SO_4_" + strconv.FormatInt(t.ID, 10)
+}
+
 type Playlist struct {
 	ID          int64   `json:"id"`
 	Name        string  `json:"name"`
@@ -147,8 +152,9 @@ type Playlist struct {
 	SpecialType int     `json:"specialType"` // 5: the listener's liked songs
 	Privacy     int     `json:"privacy"`     // 10: only its creator sees it
 	Subscribed  bool    `json:"subscribed"`  // the listener saved it
-	// How many saved it and shared it, on its page.
+	// How many saved it, commented on it and shared it, on its page.
 	SubscribedCount int `json:"subscribedCount"`
+	CommentCount    int `json:"commentCount"`
 	ShareCount      int `json:"shareCount"`
 	Creator         struct {
 		UserID   int64  `json:"userId"`

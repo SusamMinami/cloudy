@@ -279,7 +279,7 @@ func (a *app) miniView(c *ui.Context) {
 		case miniStrip:
 			a.miniStripView(c, tr, w, h, over)
 		case miniStandard:
-			a.miniStandardView(c, tr, w, over)
+			a.miniStandardView(c, tr, w, h, over)
 		case miniCard:
 			a.miniCardView(c, tr, w, h, over)
 		default:
@@ -380,21 +380,15 @@ func (a *app) miniTitle(c *ui.Context, tr *netease.Track, size float32, percent 
 	})
 }
 
-// miniBack goes back to the main window, after the lock if lock and the
-// gear of its panel if gear.
+// miniBack is the lock if lock and the gear of the panel if gear: the
+// cover itself is the way back to the main window, its click counted there,
+// so there is no second button for it.
 func (a *app) miniBack(c *ui.Context, over, lock, gear bool) {
 	if lock && !a.settings.MiniNoLock {
 		a.miniLock(c, over)
 	}
 	if gear && !a.settings.MiniNoGear {
 		a.miniGear(c, over)
-	}
-	ink := white.Alpha(0.35)
-	if over {
-		ink = white.Alpha(0.85)
-	}
-	if iconButton(c.Key("back"), iconExpand, 14, ink, "回到主窗口").Size(26, 26).Shrink(0).Tooltip("回到主窗口").Clicked() {
-		a.closeMini()
 	}
 }
 
@@ -449,8 +443,29 @@ func (a *app) miniStripView(c *ui.Context, tr *netease.Track, w, h float32, over
 	a.miniScrubber(c).Absolute().Left(h + 2).Right(h / 2).Bottom(-3)
 }
 
-// miniStandardView is the mini window as it always was.
-func (a *app) miniStandardView(c *ui.Context, tr *netease.Track, w float32, over bool) {
+// miniStandardView is the mini window as it always was: high enough for
+// the title over the transport. Low, the transport stands beside the song
+// rather than under the artist, which in that little height read as a third
+// row of a list.
+func (a *app) miniStandardView(c *ui.Context, tr *netease.Track, w, h float32, over bool) {
+	if h < 132 {
+		disc := max(40, min(miniDisc, h-40))
+		ui.Row(c.Key("top")).Absolute().Top(10).Left(14).Right(12).Gap(12).AlignItems(ui.Center).Children(func() {
+			a.miniCover(c, tr, disc, false)
+			ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(2).Children(func() {
+				a.miniTitle(c, tr, 14, w < 380)
+			})
+			if w >= 430 && !a.settings.MiniNoVolume {
+				a.miniVolume(c, min(120, w-360))
+			}
+			ui.Row(c).Gap(2).AlignItems(ui.Center).Shrink(0).Children(func() {
+				a.miniControls(c, tr, 1, w >= 330)
+			})
+			a.miniBack(c, over, true, true)
+		})
+		a.miniScrubber(c).Absolute().Left(miniTitleLeft).Right(18).Bottom(5)
+		return
+	}
 	ui.Row(c.Key("top")).Absolute().Top(12).Left(14).Right(12).Gap(13).AlignItems(ui.Start).Children(func() {
 		a.miniCover(c, tr, miniDisc, false)
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(2).Children(func() {

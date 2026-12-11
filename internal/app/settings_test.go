@@ -3,7 +3,6 @@ package app
 import (
 	"fmt"
 	"image/png"
-	"math"
 	"os"
 	"path/filepath"
 	"testing"
@@ -100,8 +99,8 @@ func TestSettingsCategoryNavigation(t *testing.T) {
 		t.Fatal("switching categories lost the edit or shared the scroll position")
 	}
 	choose("外观", settingsAppearance)
-	if math.Abs(float64(a.settingsView.scroll[settingsAppearance].Y-at)) > 1 {
-		t.Fatal("returning to effects lost its scroll position")
+	if a.settingsView.scroll[settingsAppearance].Y != 0 {
+		t.Fatalf("returning to effects kept its scroll position: %v, was %v", a.settingsView.scroll[settingsAppearance].Y, at)
 	}
 	choose("播放", settingsPlayback)
 	choose("关于", settingsAbout)

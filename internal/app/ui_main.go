@@ -130,11 +130,15 @@ func (a *app) view(c *ui.Context) {
 			case !mainGlass:
 				main.Background(p.bg)
 			}
+			// What the page's comments take from its right, over it.
+			// (ui_social.go)
+			a.pageDrawerStep(main)
 			main.Children(func() {
 				a.content(c, foreground)
 				// The bars float over the page, which scrolls under them:
 				// positioned, they paint over it.
 				a.pageTop(c, foreground)
+				a.pageDrawer(c, foreground)
 				a.batchBar(c, foreground)
 			})
 		})
@@ -168,7 +172,7 @@ func (a *app) view(c *ui.Context) {
 	// A retained Handle may stay focused after its input is omitted. Check
 	// this build, after the page and foreground panels have bound their inputs.
 	editing := false
-	for _, field := range []ui.Handle{a.searchBox, a.filterBox, a.settingsView.searchBox} {
+	for _, field := range []ui.Handle{a.searchBox, a.filterBox, a.settingsView.searchBox, a.comments.draft.box, a.more.social.cs.draft.box} {
 		if c.Focused(field) && c.Resolve(field).Valid() {
 			editing = true
 		}
@@ -374,6 +378,10 @@ func (a *app) show(r route) {
 			a.batch = batchSelection{}
 		}
 	}
+	// Another page does not show the comments, nor this one gone back to.
+	if r != a.route {
+		a.more.social.out = false
+	}
 	a.pageDir = pageLevel(r) - pageLevel(a.route)
 	// The page left keeps its songs no longer: shownTracks shares the list
 	// the page cache holds, which may go before the next page lists one.
@@ -417,6 +425,12 @@ func (a *app) load(r route) {
 	case pageStyle:
 		if !a.style.loaded {
 			a.loadStyle()
+		}
+	case pageMyLists, pageSavedLists:
+		a.refreshLibrary(time.Now())
+	case pageAlbumShelf:
+		if len(a.myAlbums) == 0 && !a.myAlbumsBusy {
+			a.loadMyAlbums()
 		}
 	}
 }
@@ -716,7 +730,8 @@ func (a *app) content(c *ui.Context, foreground float32) {
 	// Keyed by its route, the page before leaves as this one comes. The
 	// drawer that took room from its right is gone, so it takes the width
 	// beside the sidebar.
-	page := ui.Box(c.Key(a.route)).Absolute().Top(0).Left(0).Bottom(0).Opacity(foreground)
+	w, _ := c.Size()
+	page := ui.Box(c.Key(a.route)).Absolute().Top(0).Left(0).Right(a.pageRoomNow(w - a.sideWidth(w))).Bottom(0).Opacity(foreground)
 	a.pageMotion(page)
 	if foreground == 0 {
 		// Global glass has already faded this page out. Keep its keyed
@@ -754,6 +769,8 @@ func (a *app) content(c *ui.Context, foreground float32) {
 			a.stylePage(c)
 		case pageHistoryDaily:
 			a.historyPage(c)
+		case pageMyLists, pageSavedLists, pageAlbumShelf:
+			a.listsPage(c)
 		}
 	})
 }

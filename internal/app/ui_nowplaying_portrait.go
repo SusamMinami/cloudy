@@ -52,7 +52,9 @@ func npPortraitCover(w, h float32) float32 {
 // do the lyrics.
 func (a *app) npPortrait(c *ui.Context, tr *netease.Track, art *artwork, accent ui.Color, w, h, calm float32) {
 	padX := npSideX(w)
-	padR := padX
+	// The comments, out, take their room from the lyrics' right, where the
+	// window has it to spare; the head stays.
+	padR := padX + a.npDrawer*npDrawerRoom(w)
 	gap := max(40, npGapX(w)*0.75)
 	cover := npPortraitCover(w, h)
 	colW := max(npSideLeast, min(npPortraitColW, w-2*padX-cover-gap))

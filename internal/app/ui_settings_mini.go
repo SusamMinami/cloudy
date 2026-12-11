@@ -1,8 +1,6 @@
 package app
 
 import (
-	"fmt"
-
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -12,11 +10,6 @@ import (
 const (
 	previewMiniH = 200 // how tall it may be drawn
 	previewMiniW = 520 // and how wide
-)
-
-var (
-	miniWidthChoices  = []int{260, 300, 340, 380, 420, 460, 520, 600, 720}
-	miniHeightChoices = []int{64, 80, 100, 116, 140, 170, 200, 260, 320, 440}
 )
 
 // settingsMiniPage is 迷你窗: its preview, its buttons, and its size.
@@ -41,17 +34,7 @@ func (a *app) settingsMiniPage(k *settingsKit) {
 	})
 	k.group("大小", func() {
 		w, h := a.miniSize()
-		k.row("宽", fmt.Sprintf("%d", w), func() {
-			k.menu("mini-width", "宽", fmt.Sprintf("%d", w), miniSizeLabels(miniWidthChoices), func(i int) {
-				a.setMiniSize(miniWidthChoices[i], h)
-			})
-		})
-		k.row("高", fmt.Sprintf("%d", h), func() {
-			k.menu("mini-height", "高", fmt.Sprintf("%d", h), miniSizeLabels(miniHeightChoices), func(i int) {
-				a.setMiniSize(w, miniHeightChoices[i])
-			})
-		})
-		k.row("默认大小", fmt.Sprintf("%d × %d", miniW, miniH), func() {
+		k.row("大小", "拖住预览右下角的把手，把迷你窗拉成想要的大小；双点预览回到默认", func() {
 			if k.button("mini-default", "回到默认", nil, w == miniW && h == miniH, false).Clicked() {
 				a.setMiniSize(miniW, miniH)
 			}
@@ -59,12 +42,39 @@ func (a *app) settingsMiniPage(k *settingsKit) {
 	})
 }
 
-func miniSizeLabels(sizes []int) []string {
-	labels := make([]string, len(sizes))
-	for i, size := range sizes {
-		labels[i] = fmt.Sprint(size)
+// miniPreviewGrab is the corner of the preview the pointer drags to size the
+// mini window: the size the drag began at is kept, and the pointer's travel
+// at the preview's scale grows it.
+func (a *app) miniPreviewGrab(c *ui.Context, w, h int, k float32) {
+	grab := ui.Box(c.Key("mini-preview-grab")).Absolute().Right(0).Bottom(0).Size(18, 18).
+		Cursor(ui.CursorResizeNWSE).Label("拖动改变迷你窗大小")
+	grab.Draw(func(p *ui.Painter, r ui.Rect) {
+		ink := white.Alpha(0.3)
+		if grab.Hovered() {
+			ink = white.Alpha(0.8)
+		}
+		for i := 0; i < 3; i++ {
+			u := r.X + r.W - 5 - float32(i)*4
+			v := r.Y + r.H - 5 - float32(i)*4
+			p.Fill(ui.Rect{X: u, Y: r.Y + r.H - 5, W: 2.5, H: 2.5}, ink, 1.25)
+			p.Fill(ui.Rect{X: r.X + r.W - 5, Y: v, W: 2.5, H: 2.5}, ink, 1.25)
+		}
+	})
+	drag := &a.more.previewDrag
+	if dx, dy, ok := grab.Dragged(); ok {
+		if !drag.active {
+			drag.active, drag.w, drag.h, drag.k = true, w, h, k
+		}
+		if drag.k > 0 {
+			a.setMiniSize(drag.w+int(dx/drag.k), drag.h+int(dy/drag.k))
+		}
+	} else if drag.active {
+		drag.active = false
+		a.settings.save()
 	}
-	return labels
+	if grab.DoubleClicked() {
+		a.setMiniSize(miniW, miniH)
+	}
 }
 
 // setMiniSize sets how large the mini window is, here and, where it is
@@ -102,8 +112,11 @@ func (a *app) miniPreview(c *ui.Context) {
 			layout := miniLayoutOf(float32(w), float32(h))
 			frame := ui.Box(c.Key("mini-preview-window")).Size(float32(w)*k, float32(h)*k).
 				Radius(miniRadius(layout, float32(h))*k).
-				Background(a.miniSurface()).Border(1, white.Alpha(0.14)).PassThrough()
-			frame.Children(func() { a.miniPreviewBody(c, w, h, k) })
+				Background(a.miniSurface()).Border(1, white.Alpha(0.14))
+			frame.Children(func() {
+				a.miniPreviewBody(c, w, h, k)
+				a.miniPreviewGrab(c, w, h, k)
+			})
 		})
 	})
 }

@@ -99,6 +99,7 @@ func (a *app) albumHeader(c *ui.Context, d *albumData) {
 				if a.savePill(c, a.albumSaved(al.ID), d.counts.Saved, fit).Clicked() {
 					a.toggleAlbum(*al)
 				}
+				a.commentPill(c, d.counts.Comments, fit)
 				a.sharePill(c, "专辑", al.Name, al.URL(), d.counts.Shares, fit)
 			})
 		})

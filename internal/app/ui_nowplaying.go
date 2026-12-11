@@ -182,6 +182,10 @@ func (a *app) nowPlayingView(c *ui.Context) {
 		// once there is room for it.
 		root.Opacity(easeRange(k, 0, 0.3))
 	}
+	if !commentable(tr) {
+		a.npComments = false
+	}
+	a.npDrawer = root.AnimateTo("comments", b2f(a.npCommentsOut()), npDrawerMove)
 	root.Children(func() {
 		a.backdrop(c, shown, tint, artOpacity)
 
@@ -191,15 +195,20 @@ func (a *app) nowPlayingView(c *ui.Context) {
 		if k < 1 {
 			body.Opacity(easeRange(k, npTextStart, 0.95))
 		}
+		a.commentDrawer(c, tr, w)
 		a.npCalmCover(c)
 	})
 }
 
 func (a *app) nowPlayingBody(c *ui.Context, tr *netease.Track, art *artwork, accent ui.Color, w, h float32, pointerIn bool, calm float32) {
+	a.commentsFor(tr)
 	a.npSpot = flightSpot{radius: 14, track: white.Alpha(0.18), fill: white.Alpha(0.9)}
 	switch {
 	case a.npPane == paneWiki && !wikiShown(tr):
 		a.npPane = a.lyricsPaneChosen()
+	case a.npPane == paneComments:
+		// The comments are a drawer now, not a pane.
+		a.npPane, a.npComments = paneLyrics, true
 	}
 	if a.npPane != paneQueue {
 		a.queueAt = -1
@@ -436,6 +445,8 @@ func (a *app) npPaneBody(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 	switch a.npPane {
 	case paneLyrics:
 		return a.lyricsPane(c, tr, h)
+	case paneComments:
+		a.commentsPane(c, a.commentsFor(tr))
 	case paneWiki:
 		a.wikiPane(c, tr)
 	default:
@@ -470,9 +481,10 @@ func (a *app) npInfo(c *ui.Context, tr *netease.Track, titleSize float32) {
 	})
 }
 
-// npActions are the heart and the dislike, by what plays.
+// npActions are the heart, the comments and the dislike, by what plays.
 func (a *app) npActions(c *ui.Context, tr *netease.Track, size float32) {
 	a.likeCountButton(c.Key("like"), tr, size, white.Alpha(0.7))
+	a.commentCountButton(c.Key("comment-count"), tr, size, white.Alpha(0.7)).Shrink(0)
 	a.dislikeButton(c, tr, size, white.Alpha(0.7))
 }
 
@@ -546,6 +558,7 @@ func (a *app) lyricsPaneChosen() int {
 const (
 	paneLyrics = iota
 	paneQueue
+	paneComments
 	paneWiki
 )
 
@@ -558,6 +571,8 @@ type npTab struct {
 // npTabs returns the tabs of Now Playing, in order, for what plays: ⌘1
 // chooses the first, ⌘2 the second, and on.
 func (a *app) npTabs() []npTab {
+	// The comments have no tab: they come out from the right, in their
+	// drawer, from the comments button (ui_comment_drawer.go).
 	tabs := []npTab{{paneLyrics, "歌词"}, {paneQueue, "待播清单"}}
 	if wikiShown(a.pl.Current()) {
 		tabs = append(tabs, npTab{paneWiki, "百科"})
@@ -580,6 +595,9 @@ func (a *app) paneTabs(c *ui.Context, row ui.Element) {
 	})
 	for _, t := range a.npTabs() {
 		label := t.label
+		if t.pane == paneComments {
+			label = a.commentsTab()
+		}
 		tab := a.paneTab(c, t.pane, label)
 		if t.pane == a.npPane {
 			b, r := tab.LayoutBounds(), row.LayoutBounds()
@@ -671,7 +689,17 @@ func (a *app) paneTab(c *ui.Context, i int, label string) ui.Element {
 	}
 	b.Background(b.AnimateColor("bg", bg, motionHover))
 	b.Children(func() {
-		ui.Text(c, label).FontSize(13).FontWeight(600).TextColor(fg)
+		if i != paneComments {
+			ui.Text(c, label).FontSize(13).FontWeight(600).TextColor(fg)
+			return
+		}
+		// The count rolls as it changes, from one song's to the next.
+		n, text := a.commentCount(), ""
+		if n > 0 {
+			text = " " + count(n)
+		}
+		ui.Text(c, "评论").FontSize(13).FontWeight(600).TextColor(fg)
+		rollCount(c, &a.tabCount, n, text, fg)
 	})
 	if b.Clicked() {
 		a.choosePane(i)

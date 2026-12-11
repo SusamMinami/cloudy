@@ -365,6 +365,7 @@ func (a *app) playlistHeader(c *ui.Context, pl *netease.Playlist) {
 							a.startHeartMode()
 						}
 					}
+					a.commentPill(c, pl.CommentCount, fit)
 					if pl.Privacy != privatePlaylist {
 						// Nobody else can open a private one's link.
 						a.sharePill(c, "歌单", pl.Name, pl.URL(), pl.ShareCount, fit)
