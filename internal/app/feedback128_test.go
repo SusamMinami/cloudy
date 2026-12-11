@@ -206,6 +206,21 @@ func TestHomeCalendar(t *testing.T) {
 	}
 	swipe(tt)
 	shot("deck-row-swiped")
+	// The dots under the row name its pages, and take the row to one.
+	if err := tt.Click("第 2 页"); err != nil {
+		t.Fatalf("the dots under the row: %v", err)
+	}
+	tt.Advance(500 * time.Millisecond)
+	tt.Frame()
+	if r, ok := tt.Find("R&B · 欧美流行"); !ok || r.X > 600 {
+		t.Fatalf("the second page after the dots: %v at %.0f", ok, r.X)
+	}
+	shot("deck-row-dotted")
+	if err := tt.Click("第 1 页"); err != nil {
+		t.Fatalf("the dots back: %v", err)
+	}
+	tt.Advance(500 * time.Millisecond)
+	tt.Frame()
 	if err := tt.Click("Location"); err != nil {
 		t.Fatal(err)
 	}
@@ -215,6 +230,7 @@ func TestHomeCalendar(t *testing.T) {
 	if a.route.page == pageStyle {
 		t.Fatal("a song opened the page")
 	}
+	swipe(tt)
 	if err := tt.Click("换风格"); err != nil {
 		t.Fatal(err)
 	}

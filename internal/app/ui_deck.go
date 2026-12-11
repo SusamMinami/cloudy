@@ -1,6 +1,8 @@
 package app
 
 import (
+	"fmt"
+	"math"
 	"slices"
 	"time"
 
@@ -33,6 +35,8 @@ const (
 // away and the one coming back at the foot, and the front page pulled up.
 type deckState struct {
 	scroll ui.ScrollState // how far the row of cards has been swiped
+	settle time.Time      // when it last moved, so the row settles once it rests
+	lastX  float32        // where X was when the row was last seen
 	front  deckPage
 	chosen bool // front was picked, as the pages came
 
@@ -230,19 +234,59 @@ func (a *app) homeDeck(c *ui.Context, now time.Time) {
 	order := a.deckOrder(pages)
 	w, _ := c.Size()
 	cardW := w - a.sideWidth(w) - 2*pagePad
-	ui.ScrollHorizontal(c.Key("deck-row")).Height(dailyHeight).TrackScroll(&a.deck.scroll).Children(func() {
-		for _, pg := range order {
-			sheet := ui.Box(c.Key(pg)).Width(cardW).Shrink(0).Margin(0, 0, 0, 18)
-			sheet.Children(func() {
-				switch pg {
-				case deckDaily:
-					a.dailyCard(c, now, false)
-				case deckStyle:
-					a.styleCard(c, false)
-				case deckFM:
-					a.fmSheet(c, false)
-				case deckRadar:
-					a.radarSheet(c, false)
+	// Which page the row rests on: the swipe lands between two of them, and
+	// the row settles onto the one nearer its middle.
+	page := func() int {
+		if cardW <= 0 {
+			return 0
+		}
+		i := int(math.Round(float64(a.deck.scroll.X / cardW)))
+		return max(0, min(len(order)-1, i))
+	}
+	at := page()
+	if now := c.Now(); a.deck.lastX != a.deck.scroll.X {
+		a.deck.lastX, a.deck.settle = a.deck.scroll.X, now
+	} else if !a.deck.scroll.Scrolling() && now.Sub(a.deck.settle) > 500*time.Millisecond {
+		// Come to rest between two pages and it slides onto the nearer one.
+		if want := float32(at) * cardW; math.Abs(float64(a.deck.scroll.X-want)) > 1 {
+			a.deck.scroll.ScrollTo(want, 0, motionHover)
+		}
+	}
+	ui.Column(c.Key("deck-head")).Shrink(0).Children(func() {
+		ui.ScrollHorizontal(c.Key("deck-row")).Height(dailyHeight).TrackScroll(&a.deck.scroll).Children(func() {
+			for _, pg := range order {
+				sheet := ui.Box(c.Key(pg)).Width(cardW).Shrink(0).Margin(0, 0, 0, 18)
+				sheet.Children(func() {
+					switch pg {
+					case deckDaily:
+						a.dailyCard(c, now, false)
+					case deckStyle:
+						a.styleCard(c, false)
+					case deckFM:
+						a.fmSheet(c, false)
+					case deckRadar:
+						a.radarSheet(c, false)
+					}
+				})
+			}
+		})
+		if len(order) > 1 {
+			ui.Row(c.Key("deck-dots")).Shrink(0).Height(16).Gap(6).AlignItems(ui.Center).Margin(0, 12, 0, 10).Children(func() {
+				for i, pg := range order {
+					dot := pg
+					button := ui.ButtonBase(c.Key(fmt.Sprintf("deck-dot-%d", int(dot)))).Size(14, 14).Radius(13).Label(fmt.Sprintf("第 %d 页", i+1))
+					button.Draw(func(p *ui.Painter, r ui.Rect) {
+						ink := a.pal.text.Alpha(0.3)
+						size := float32(5)
+						if i == at {
+							ink = a.pal.accent
+							size = 7
+						}
+						p.Fill(ui.Rect{X: r.X + (r.W-size)/2, Y: r.Y + (r.H-size)/2, W: size, H: size}, ink, size/2)
+					})
+					if button.Clicked() {
+						a.deck.scroll.ScrollTo(float32(i)*cardW, 0, motionHover)
+					}
 				}
 			})
 		}
