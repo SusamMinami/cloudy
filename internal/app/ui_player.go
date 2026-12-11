@@ -668,15 +668,6 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 
 		// The floating windows, the volume, and the song's details.
 		ui.Row(c.Key("bar-tools")).Grow(r.sideGrow).Basis(0).MinWidth(r.tools).Justify(ui.End).AlignItems(ui.Center).Gap(toolGap).Opacity(foreground).Children(func() {
-			// The song's translation under each line of its lyrics, lit
-			// while it shows.
-			trans := muted
-			if a.settings.LyricTrans {
-				trans = p.accent
-			}
-			if iconButton(c.Key("lyric-trans"), crisp(iconTranslate), toolGlyph, trans, "歌词翻译").Size(toolButton, toolButton).Clicked() {
-				a.toggleLyricTrans()
-			}
 			if !r.compact && tr != nil && tr.ID > 0 {
 				add := iconButton(c.Key("add-to-playlist"), crisp(iconBarAdd), toolGlyph, muted, "添加到歌单").Size(toolButton, toolButton)
 				if add.Clicked() {

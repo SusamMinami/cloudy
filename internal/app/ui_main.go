@@ -48,8 +48,19 @@ func (a *app) view(c *ui.Context) {
 		if accent, ok := a.coverAccent(); ok && a.settings.AccentCover {
 			a.pal.accent = accent
 		}
+		if dark {
+			// Dark ink on a dark page is hard to read whichever theme was
+			// chosen: the words take the light of the lyrics over the same
+			// backdrop, white on it, and the quieter ones a step below.
+			a.pal.text, a.pal.muted, a.pal.faint = white, white.Alpha(0.7), white.Alpha(0.42)
+		}
 	}
 	p := a.pal
+	if !p.dark {
+		// Over a pale cover the glass is paler still: the words go a
+		// step darker than a plain page's, to read on it.
+		p.text, p.muted = ui.Hex("#121214"), ui.RGBA(42, 42, 48, 0.72)
+	}
 	t.Accent, t.AccentText = p.accent, p.onAccent
 	if accent, ok := a.coverAccent(); ok && (a.settingsView.open || a.settingsView.drawn) {
 		// The settings' switches take the color of what plays, a little

@@ -187,7 +187,7 @@ func (a *app) settingsNowPlayingPage(k *settingsKit) {
 func (a *app) settingsLyricsPage(k *settingsKit) {
 	s := &a.settings
 	k.group("歌词内容", func() {
-		k.row("原文下方", "意译是翻译，音译是日语、韩语等的读音；播放页歌词上方和播放栏的翻译按钮也能切换", func() {
+		k.row("原文下方", "意译是翻译，音译是日语、韩语等的读音；播放页歌词上方也能切换", func() {
 			under := a.lyricUnder()
 			a.segmentedControl(k.c.Key("lyric-under"), &under, lyricUnderLabels, true, a.setLyricUnder)
 		})

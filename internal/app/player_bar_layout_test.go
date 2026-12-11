@@ -188,7 +188,7 @@ func TestPlayerBarEvenSteps(t *testing.T) {
 		if gap := queue.X - (add.X + add.W); gap < 0 || gap > 5 || queue.X+queue.W > volume.X {
 			t.Fatalf("%d: want add, queue, volume adjacent, got %+v %+v %+v", width, add, queue, volume)
 		}
-		for _, name := range []string{"歌词翻译", "添加到歌单", "播放列表", "音量"} {
+		for _, name := range []string{"添加到歌单", "播放列表", "音量"} {
 			if r := barElement(t, tt, name); r.W < 33 {
 				t.Fatalf("%d: %q still has its old size: %+v", width, name, r)
 			}
@@ -201,8 +201,8 @@ func TestPlayerBarEvenSteps(t *testing.T) {
 	}
 	a := playerBarLayoutApp()
 	tt := playerBarTester(a, 880)
-	trans, queue, volume := barElement(t, tt, "歌词翻译"), barElement(t, tt, "播放列表"), barElement(t, tt, "音量")
-	if queue.X < trans.X+trans.W || queue.X+queue.W > volume.X {
-		t.Fatalf("compact queue is no longer with the tools: %+v %+v %+v", trans, queue, volume)
+	like, queue, volume := barElement(t, tt, "喜欢"), barElement(t, tt, "播放列表"), barElement(t, tt, "音量")
+	if queue.X < like.X+like.W || queue.X+queue.W > volume.X {
+		t.Fatalf("compact queue is no longer with the tools: %+v %+v %+v", like, queue, volume)
 	}
 }

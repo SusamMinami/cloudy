@@ -208,7 +208,7 @@ func TestSettingsSearch(t *testing.T) {
 		tt.Frame()
 	}
 	search("翻译")
-	if !tt.HasText("歌词翻译") || tt.HasText("音量均衡") {
+	if !tt.HasText("原文下方") || tt.HasText("音量均衡") {
 		t.Fatal("searching 翻译 did not find just the translation")
 	}
 	search("缓存")

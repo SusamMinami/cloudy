@@ -678,7 +678,6 @@ func (a *app) playlistTop(c *ui.Context) {
 	if a.batchActive(pl.ID) {
 		return
 	}
-	p := a.pal
 	bar := ui.Row(c.Key("list-top")).Gap(10).AlignItems(ui.Center).Margin(0, 0, 0, 8).Padding(4, 4, 4, 4)
 	k := b2f(a.headGone > 250)
 	if a.motion != motionOff {
@@ -700,10 +699,6 @@ func (a *app) playlistTop(c *ui.Context) {
 		})
 		if up.Clicked() {
 			a.trackList.ScrollTo(0, ui.Start)
-		}
-		play := iconButton(c.Key("list-play"), iconPlay, 13, p.onAccent, "播放").Size(28, 28).Background(p.accent)
-		if play.Clicked() {
-			a.playList(pl.Tracks, false)
 		}
 	})
 }

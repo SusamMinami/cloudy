@@ -94,7 +94,8 @@ func (a *app) nowPlayingLayer(c *ui.Context, open, settled bool) {
 		if a.backdropCache.canvas != nil || a.backdropCache.before != nil {
 			a.releaseSoon()
 		}
-		a.backdropCache = backdropCache{}
+		// The pages' clock is kept: their light carries on where it was.
+		a.backdropCache.stopFlow()
 		layer.Top(0).Left(0).Right(0).Bottom(0).Invisible()
 		a.queueAt = -1
 		a.npK = 0

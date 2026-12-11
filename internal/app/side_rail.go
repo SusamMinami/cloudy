@@ -199,7 +199,9 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 		Width(span).
 		Background(ui.RGBA(0, 0, 0, 0.002))
 	zone.Children(func() {
-		panel := ui.Box(c.Key("side-panel")).Absolute().Left(-sidebarIndent * (1 - k)).Top(0).Bottom(0).Width(w).
+		// The panel keeps the rail's place, so its icons sit where the rail's
+		// do and only the names come in: no icon shows twice as it opens.
+		panel := ui.Box(c.Key("side-panel")).Absolute().Left(0).Top(0).Bottom(0).Width(w).
 			Opacity(foreground * min(1, k*1.2))
 		if k > 0.01 {
 			panel.Shadow(12, 0, 28, -8, ui.RGBA(0, 0, 0, 0.28))
