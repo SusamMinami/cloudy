@@ -124,8 +124,6 @@ func (a *app) thumbTint() ui.Color {
 
 func (a *app) settingsNowPlayingPage(k *settingsKit) {
 	c, s := k.c, &a.settings
-	// The backdrop it is painted on belongs here rather than under 外观.
-	a.fluidBackdropGroup(k)
 	effect := func(key, label string, on *bool) {
 		k.toggle(key, label, on, false, a.leavePowerSaver)
 	}
@@ -140,6 +138,8 @@ func (a *app) settingsNowPlayingPage(k *settingsKit) {
 			a.nowPlayingPreview(c, false)
 		}
 	}
+	// The backdrop it is painted on belongs here, right under its preview.
+	a.fluidBackdropGroup(k)
 	k.group("效果", func() {
 		k.row("微光", "当前歌词、进度条与音量带一层柔光", func() {
 			effect("np-light", "播放页微光", &s.NpLight)

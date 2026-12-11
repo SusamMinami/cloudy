@@ -119,44 +119,10 @@ func TestSongMenuOnRightClick(t *testing.T) {
 	}
 }
 
-// The player bar's three dots open the song's menu, as Now Playing's do.
-func TestPlayerBarDetailsMenu(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船", Artists: []netease.Artist{{Name: "DOUDOU"}}, Duration: 200000}})
-	tt := ui.NewTester(a.view, 1200, 800)
-	tt.Frame()
-	if err := tt.Click("歌曲详情"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Frame()
-	for _, label := range []string{"复制歌名", "复制歌名和歌手", "下载歌词", "复制链接"} {
-		if !slices.Contains(tt.Texts(), label) {
-			t.Fatalf("the details menu has no %s: %q", label, tt.Texts())
-		}
-	}
-}
-
-// The player bar's details menu takes the theme, as the bar's other menus
-// do, and so does Now Playing's (the user, 1.3.7-test.6).
-func TestPlayerBarDetailsMenuTakesTheTheme(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船", Artists: []netease.Artist{{Name: "DOUDOU"}}, Duration: 200000}})
-	tt := ui.NewTester(a.view, 1200, 800)
-	tt.Frame()
-	if a.pal.dark {
-		t.Fatal("the test app is not in the light theme")
-	}
-	if err := tt.Click("歌曲详情"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Frame()
-	if !a.menu.open || a.menu.onDark {
-		t.Fatalf("the bar's details menu: open %v, dark %v; want open and light", a.menu.open, a.menu.onDark)
-	}
-
-	a, tt = coverMenuApp(true)
+// Now Playing's menu takes the theme, as the bar's other menus do
+// (the user, 1.3.7-test.6).
+func TestNowPlayingMenuTakesTheTheme(t *testing.T) {
+	a, tt := coverMenuApp(true)
 	if err := tt.Click("更多"); err != nil {
 		t.Fatal(err)
 	}
@@ -166,28 +132,3 @@ func TestPlayerBarDetailsMenuTakesTheTheme(t *testing.T) {
 	}
 }
 
-// A menu opened under a control follows it when the window grows.
-func TestMenuFollowsWindowResize(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船", Artists: []netease.Artist{{Name: "DOUDOU"}}, Duration: 200000}})
-	tt := ui.NewTester(a.view, 1200, 800)
-	tt.Frame()
-	if err := tt.Click("歌曲详情"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Frame()
-	before, ok := tt.Find("复制歌名")
-	if !ok {
-		t.Fatal("the details menu did not open")
-	}
-	tt.SetSize(1500, 900)
-	tt.Frame()
-	after, ok := tt.Find("复制歌名")
-	if !ok {
-		t.Fatal("the details menu closed when the window grew")
-	}
-	if after.X <= before.X+20 || after.Y <= before.Y+20 {
-		t.Fatalf("menu stayed at %v, then %v", before, after)
-	}
-}

@@ -37,6 +37,13 @@ type backdropCache struct {
 	pageAt   time.Time // when the pages' flowing backdrop began
 }
 
+// stopFlow drops what Now Playing paints, and keeps the pages' clock: the
+// light behind the pages carries on where it was, so that closing Now
+// Playing does not set it back to its beginning.
+func (bd *backdropCache) stopFlow() {
+	bd.canvas, bd.before, bd.flowAt, bd.flowFrom, bd.fadeAt = nil, nil, time.Time{}, ui.Color{}, time.Time{}
+}
+
 // backdrop paints the backdrop behind Now Playing: flowing, as a shader
 // paints it on the GPU, where the listener wants it so, and a still wash
 // of the cover's colors where not, where the window is drawn by the CPU,

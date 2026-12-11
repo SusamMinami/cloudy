@@ -2,6 +2,7 @@ package app
 
 import (
 	"log"
+	"os"
 	"sync"
 	"time"
 
@@ -162,6 +163,9 @@ func (a *app) pageFlow(p *ui.Painter, r ui.Rect, tint ui.Color) {
 	if bd.pageAt.IsZero() {
 		bd.pageAt = now
 	}
+	if f := flowLog(); f != nil {
+		f.WriteString(now.Format("15:04:05.000") + "\n")
+	}
 	top, foot := backdropColors(tint)
 	sh.Draw(p, r, shader.Options{Uniforms: map[string]any{
 		"Time":   float32(now.Sub(bd.pageAt).Seconds()),
@@ -172,5 +176,23 @@ func (a *app) pageFlow(p *ui.Painter, r ui.Rect, tint ui.Color) {
 		"B":      top,
 		"C":      tint.Mix(ui.Hex("#ffffff"), 0.7),
 	}})
-	p.AnimationFrameRate(20)
+	p.AnimationFrameRate(30)
+}
+
+// flowLog is where every frame of the page's light is written, with NM_FLOWLOG.
+var flowLogOnce sync.Once
+var flowLogFile *os.File
+
+func flowLog() *os.File {
+	flowLogOnce.Do(func() {
+		name := os.Getenv("NM_FLOWLOG")
+		if name == "" {
+			return
+		}
+		f, err := os.OpenFile(name, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+		if err == nil {
+			flowLogFile = f
+		}
+	})
+	return flowLogFile
 }

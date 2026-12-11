@@ -36,6 +36,19 @@ func (a *app) view(c *ui.Context) {
 	if accent, ok := a.coverAccent(); ok && a.settings.AccentCover {
 		a.pal.accent = accent
 	}
+	if dark := a.pageBackdropDark(); dark != a.pal.dark {
+		// The page's own light decides the ink on it, as the theme decides
+		// it elsewhere: a dark cover under a light theme would otherwise
+		// leave dark words on a dark page.
+		t.Dark = dark
+		a.pal = paletteFor(&t)
+		if accent := a.chosenAccent(); accent != "" {
+			a.pal = themeAccent(a.pal, accent)
+		}
+		if accent, ok := a.coverAccent(); ok && a.settings.AccentCover {
+			a.pal.accent = accent
+		}
+	}
 	p := a.pal
 	t.Accent, t.AccentText = p.accent, p.onAccent
 	if accent, ok := a.coverAccent(); ok && (a.settingsView.open || a.settingsView.drawn) {
@@ -203,6 +216,35 @@ func (a *app) view(c *ui.Context) {
 		a.toast, a.toastAs = "", ""
 	}
 	a.settleQueueTakeOut()
+}
+
+// pageBackdropDark reports whether the pages' backdrop is dark enough to
+// want light ink on it: the shade the page's glass lays, the cover's color
+// over the panel's, lifted where the light page lifts it and veiled where
+// it veils.
+func (a *app) pageBackdropDark() bool {
+	if !a.settings.mainGlass() && !a.settings.sidebarGlass() {
+		return a.pal.dark
+	}
+	tint := a.pal.bg
+	if g := a.pageGlass.shown; g != nil {
+		tint = g.tint
+	} else if a.chosenAccent() != "" {
+		tint = a.pal.accent
+	}
+	veil := float32(0)
+	if !a.pal.dark {
+		tint = liftTint(tint)
+		if g := a.pageGlass.shown; g != nil {
+			veil = coverVeil(g)
+		}
+	}
+	bg := a.pal.bg.Mix(tint, 0.28)
+	if veil > 0 {
+		bg = bg.Mix(white, veil)
+	}
+	light := 0.2126*float32(bg.R)/255 + 0.7152*float32(bg.G)/255 + 0.0722*float32(bg.B)/255
+	return light < 0.5
 }
 
 // glassPageBackdrop shares the cached, blurred cover across both panes.
@@ -556,8 +598,8 @@ func (a *app) navItem(c *ui.Context, icon *ui.SVG, label string, r route) {
 	// The icon takes its color as the pill slides to it, in step, rather
 	// than before it gets there.
 	color = b.AnimateColor("ink", color, navMotion(a.motion))
-	a.navRowContent(c, b, selected, d.navIndent(), func() {
-		ui.Icon(c, icon).Size(d.icon, d.icon).TextColor(color)
+	a.navRowContent(c, b, selected, navIndent(), func() {
+		ui.Icon(c, icon).Size(navIcon, navIcon).TextColor(color)
 		ui.Text(c, label).FontSize(d.navText).FontWeight(500).TextColor(p.text)
 	})
 	if b.Clicked() {

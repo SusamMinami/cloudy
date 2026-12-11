@@ -1,6 +1,8 @@
 package app
 
 import (
+	"fmt"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -34,12 +36,48 @@ func (a *app) settingsMiniPage(k *settingsKit) {
 	})
 	k.group("大小", func() {
 		w, h := a.miniSize()
-		k.row("大小", "拖住预览右下角的把手，把迷你窗拉成想要的大小；双点预览回到默认", func() {
+		k.row("宽度", "迷你窗的宽；也可以拖住预览右下角的把手", func() {
+			labels, values := miniSizes(miniWidthChoices)
+			k.choose("mini-width", "宽度", labels[miniAt(values, w)], labels, func(i int) { a.setMiniSize(values[i], h) })
+		})
+		k.row("高度", "迷你窗的高；高度小到 132 以下时，歌名和按钮改排成一行", func() {
+			labels, values := miniSizes(miniHeightChoices)
+			k.choose("mini-height", "高度", labels[miniAt(values, h)], labels, func(i int) { a.setMiniSize(w, values[i]) })
+		})
+		k.row("回到默认", "260 × 64", func() {
 			if k.button("mini-default", "回到默认", nil, w == miniW && h == miniH, false).Clicked() {
 				a.setMiniSize(miniW, miniH)
 			}
 		})
 	})
+}
+
+// The sizes the settings offer, a step wide enough to tell at a glance and
+// fine enough for the layouts the mini window switches between at 132 tall.
+var (
+	miniWidthChoices  = []int{260, 300, 340, 380, 420, 460, 520, 600, 720}
+	miniHeightChoices = []int{64, 80, 100, 116, 140, 170, 200, 260, 320, 440}
+)
+
+// miniSizes names the sizes the settings offer, in the words of the menu.
+func miniSizes(values []int) ([]string, []int) {
+	labels := make([]string, len(values))
+	for i, v := range values {
+		labels[i] = fmt.Sprint(v)
+	}
+	return labels, values
+}
+
+// miniAt is the place of v among the sizes, or the nearest one below it.
+func miniAt(values []int, v int) int {
+	at := 0
+	for i, s := range values {
+		if s > v {
+			break
+		}
+		at = i
+	}
+	return at
 }
 
 // miniPreviewGrab is the corner of the preview the pointer drags to size the

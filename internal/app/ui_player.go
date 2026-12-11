@@ -685,13 +685,8 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			}
 			a.queueButton(c, muted, toolGlyph)
 			a.volumeButton(c, p.text.Alpha(0.75), toolGlyph)
-			if tr != nil {
-				if r.compact {
-					a.songMenuLabeled(c.Key("details"), tr, false, toolGlyph, muted, "歌曲详情", a.compactPlayerActions(tr)).Size(toolButton, toolButton)
-				} else {
-					a.songMenuLabeled(c.Key("details"), tr, false, toolGlyph, muted, "歌曲详情").Size(toolButton, toolButton)
-				}
-			}
+			// The bar keeps no song menu of its own: the song's details
+			// are a right press on it, and on Now Playing's cover.
 		})
 	})
 }

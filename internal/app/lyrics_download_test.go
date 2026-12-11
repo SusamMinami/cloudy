@@ -154,15 +154,16 @@ func TestLyricDownloadFileSafety(t *testing.T) {
 	}
 }
 
-// Both three-dot menus open the same options; the toggle and format picker control the saved extension.
+// Now Playing's menu opens the options; the toggle and format picker control the saved extension.
+// The bar's own menu is gone with its three dots.
 func TestLyricDownloadMenuOptions(t *testing.T) {
 	for _, tc := range []struct {
 		name, button, format   string
 		nowPlaying, timestamps bool
 	}{
-		{"bar text", "歌曲详情", "txt", false, false},
+		{"playing text", "更多", "txt", true, false},
 		{"playing lrc", "更多", "lrc", true, true},
-		{"bar srt", "歌曲详情", "srt", false, true},
+		{"playing srt", "更多", "srt", true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			a := newTestApp()

@@ -204,11 +204,18 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 		if k > 0.01 {
 			panel.Shadow(12, 0, 28, -8, ui.RGBA(0, 0, 0, 0.28))
 		}
+		// Its foot goes clear, so the last of the list fades into the page
+		// instead of ending on a hard edge under the player bar; the rows
+		// up top keep the pane's own fill under them.
+		fill, alpha := a.sidebarColor(), float32(0.9)
 		if a.settings.mainGlass() || a.settings.sidebarGlass() {
-			panel.Background(p.bg.Alpha(0.62 * min(1, k*1.2)))
-		} else {
-			panel.Background(a.sidebarColor().Alpha(0.9 * min(1, k*1.2)))
+			fill, alpha = p.bg, 0.62
 		}
+		shown := min(1, k*1.2)
+		panel.LinearGradient(ui.LinearGradient{
+			From: fill.Alpha(alpha * shown), To: fill.Alpha(0),
+			Angle: 180, Start: 0.74, End: 1,
+		})
 		panel.Children(func() {
 			if k > 0.01 {
 				a.sidebar(c, foreground)

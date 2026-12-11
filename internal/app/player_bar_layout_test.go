@@ -13,7 +13,6 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"netease-music-mygo/internal/netease"
-	"netease-music-mygo/internal/player"
 )
 
 func playerBarLayoutApp() *app {
@@ -78,7 +77,6 @@ func TestPlayerBarKeepsReadableCredits(t *testing.T) {
 			play := barElement(t, tt, "播放/暂停")
 			next := barElement(t, tt, "下一首")
 			progress := barElement(t, tt, "播放进度")
-			more := barElement(t, tt, "歌曲详情")
 			z := float32(tc.zoom)
 			if title.W < 96*z || artist.W < 96*z {
 				t.Fatalf("credits squeezed: title=%+v artist=%+v", title, artist)
@@ -86,8 +84,8 @@ func TestPlayerBarKeepsReadableCredits(t *testing.T) {
 			if title.X < cover.X+cover.W+10*z || title.X+title.W > info.X+info.W+0.5 ||
 				artist.Y < title.Y+title.H || info.X+info.W > heart.X || heart.X+heart.W > prev.X ||
 				prev.X+prev.W > play.X || play.X+play.W > next.X ||
-				next.X+next.W > more.X || more.X+more.W > float32(tc.width)-12*z || progress.W < 48*z {
-				t.Fatalf("overlapping or clipped bar: info=%+v title=%+v heart=%+v prev=%+v play=%+v next=%+v progress=%+v more=%+v", info, title, heart, prev, play, next, progress, more)
+				next.X+next.W > float32(tc.width)-12*z || progress.W < 48*z {
+				t.Fatalf("overlapping or clipped bar: info=%+v title=%+v heart=%+v prev=%+v play=%+v next=%+v progress=%+v", info, title, heart, prev, play, next, progress)
 			}
 			// The credits remain a useful target, not just painted text.
 			tt.ClickAt(title.X+title.W/2, title.Y+title.H/2)
@@ -143,44 +141,6 @@ func TestPlayerBarCentered(t *testing.T) {
 	}
 }
 
-// The compact menu retains mode selection and playlist actions.
-func TestPlayerBarCompactActions(t *testing.T) {
-	a := playerBarLayoutApp()
-	a.profile = &netease.Profile{UserID: 1}
-	a.mine = []netease.Playlist{{ID: 42, Name: "收藏测试"}}
-	tt := playerBarTester(a, 880)
-	if err := tt.Click("歌曲详情"); err != nil {
-		t.Fatal(err)
-	}
-	if err := chooseItem(tt, "播放模式", "单曲循环"); err != nil {
-		t.Fatal(err)
-	}
-	if a.pl.Mode() != player.ModeOne {
-		t.Fatal("compact menu did not set playback mode")
-	}
-	// Let the menu's close guard expire on the test clock by reopening via
-	// a context-independent frame, rather than relying on a wall-clock wait.
-	a.menu.closedAt = time.Time{}
-	if err := tt.Click("歌曲详情"); err != nil {
-		t.Fatal(err)
-	}
-	// With 再听一遍 the menu is taller than the window has room for: it
-	// scrolls to 添加到歌单, at its foot.
-	tt.Frame()
-	if r, ok := tt.Find("复制链接"); ok {
-		tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 600)
-		tt.Frame()
-	}
-	if err := chooseItem(tt, "添加到歌单", "新建歌单…"); err != nil {
-		t.Fatal(err)
-	}
-	if !a.naming.open || a.naming.add == nil || a.naming.add.ID != 7 {
-		t.Fatal("playlist action lost the current song")
-	}
-	a.naming.open = false
-	tt.Frame()
-}
-
 // With NM_FRAMES set, save the real wide and compact bars, including a
 // both appearances, for checking spacing and truncation.
 func TestPlayerBarResponsiveFrames(t *testing.T) {
@@ -228,7 +188,7 @@ func TestPlayerBarEvenSteps(t *testing.T) {
 		if gap := queue.X - (add.X + add.W); gap < 0 || gap > 5 || queue.X+queue.W > volume.X {
 			t.Fatalf("%d: want add, queue, volume adjacent, got %+v %+v %+v", width, add, queue, volume)
 		}
-		for _, name := range []string{"歌词翻译", "添加到歌单", "播放列表", "音量", "歌曲详情"} {
+		for _, name := range []string{"歌词翻译", "添加到歌单", "播放列表", "音量"} {
 			if r := barElement(t, tt, name); r.W < 33 {
 				t.Fatalf("%d: %q still has its old size: %+v", width, name, r)
 			}
