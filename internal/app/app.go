@@ -213,6 +213,8 @@ type app struct {
 	sideDragging  bool            // the sidebar's edge is being dragged
 	sideLeft      time.Time       // when the pointer last left the sidebar's rail
 	sideK         float32         // how far the rail's panel is out
+	sideOutHover  bool            // whether the pointer is over the panel out
+	sideForce     time.Time       // until, the panel stays out whatever the pointer
 	focusSearch   bool            // the rail's magnifier asked for the search field
 	shownTracks   []netease.Track // the songs the page lists now, for choosing among them
 	recent        recentState     // the songs played on this computer

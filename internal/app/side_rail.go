@@ -35,7 +35,10 @@ func (a *app) sideKOut(c *ui.Context, rail ui.Element, open bool) float32 {
 	if !a.sideRailed() {
 		return 1
 	}
-	want := open
+	// The pointer over the panel keeps it out, as one over the rail brings
+	// it there: the panel lies beyond the rail's own column, so its hover
+	// is the rail's, one frame behind.
+	want := open || a.sideOutHover || c.Now().Before(a.sideForce)
 	if !want && !a.sideLeft.IsZero() {
 		want = c.Now().Sub(a.sideLeft) < sideRailKeep
 	}
@@ -150,6 +153,18 @@ func (a *app) railGroup(c *ui.Context, it sideItem, height float32) {
 			ui.Icon(c, it.icon).Size(19, 19).TextColor(p.text)
 		})
 	})
+	// Its playlists show in the panel, out and unfolded.
+	if b.Clicked() {
+		a.sideForce = c.Now().Add(6 * time.Second)
+		switch it.id {
+		case "mine":
+			a.mineCollapsed = false
+		case "saved":
+			a.savedCollapsed = false
+		case "albums":
+			a.albumsCollapsed = false
+		}
+	}
 }
 
 // sideOverlay draws the sidebar out over the page, above its foot.
@@ -170,4 +185,5 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 		a.sidebar(c, foreground)
 		a.sidebarResizer(c, winW)
 	})
+	a.sideOutHover = box.Hovered()
 }

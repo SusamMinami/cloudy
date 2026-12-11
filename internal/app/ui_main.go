@@ -114,7 +114,7 @@ func (a *app) view(c *ui.Context) {
 			a.sideK = a.sideKOut(c, side, side.Hovered())
 			side.Children(func() {
 				if a.sideRailed() {
-					a.sideRail(c, foreground)
+					a.sideRail(c, foreground*(1-min(1, a.sideK*2)))
 				} else {
 					a.sidebar(c, foreground)
 					a.sidebarResizer(c, winW)
@@ -672,10 +672,10 @@ func (a *app) pageTop(c *ui.Context, foreground float32) {
 	// The settings, left of the window's own buttons, where apps keep them;
 	// the mini window beside them, at any width (PR #11, kept in 1.3.2).
 	ui.Row(c.Key("top-settings")).Absolute().Top(0).Right(c.TitleBar().Right + 10).Height(topBar(c)).Gap(4).AlignItems(ui.Center).Opacity(foreground).Children(func() {
-		if iconButton(c.Key("mini"), iconMiniWin, 17, a.pal.muted, "迷你窗口").Clicked() {
+		if iconButton(c.Key("mini"), iconMiniWin, 18, a.pal.muted, "迷你窗口").Clicked() {
 			a.showMini()
 		}
-		gear := iconButton(c.Key("settings"), iconSettings, 17, a.pal.muted, "设置")
+		gear := iconButton(c.Key("settings"), iconSettings, 18, a.pal.muted, "设置")
 		a.mk.gear = gear.Bounds()
 		if gear.Clicked() {
 			a.growFrom("settings", gear, 14)

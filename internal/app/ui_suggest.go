@@ -111,7 +111,7 @@ func searchButton(c *ui.Context, color ui.Color, on bool) ui.Element {
 
 // searchFieldHeight is the height of the search field and of the buttons
 // over the page, which sit on the same line.
-const searchFieldHeight = 36
+const searchFieldHeight = 34
 
 // searchField is the search field atop the sidebar, which suggests what
 // its query may be after as it is typed, and, empty, lists the searches
