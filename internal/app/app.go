@@ -45,8 +45,9 @@ type route struct {
 // app is the state both windows show. Everything in it is read and changed
 // on the main thread: by the views, and by goroutines through post.
 type app struct {
-	flowBroken bool // a shader the card would not take: the still backdrop
-	railHover  bool // the pointer was over an icon of the rail, last frame
+	opening    *artwork // the color the pages open in, before anything plays
+	flowBroken bool     // a shader the card would not take: the still backdrop
+	railHover  bool     // the pointer was over an icon of the rail, last frame
 	// scrobbleStart is the song whose start NetEase was told, for its end
 	// to follow (scrobble.go); zero when none.
 	scrobbleStart netease.ScrobblePlay

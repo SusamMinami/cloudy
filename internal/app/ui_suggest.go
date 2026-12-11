@@ -95,16 +95,11 @@ func suggestionList(res netease.Suggestions) []suggestion {
 // does. Tab passes it by, for Enter is there in the field already; and with
 // nothing to search for it is the plain icon of the field.
 func searchButton(c *ui.Context, color ui.Color, on bool) ui.Element {
-	b := ui.Row(c).Size(searchGlyph+8, 28).Shrink(0).Margin(0, -4, 0, 0).Center().Radius(999).
+	// Still, as the rail's magnifier is: it is the same icon at the same
+	// height whether the sidebar is out or not, so it does not move or
+	// shrink as it comes out.
+	b := ui.Row(c).Size(navIcon, searchFieldHeight).Shrink(0).Center().
 		Role(ui.RoleButton).Label("提交搜索").TextColor(color).KeepFocus()
-	bg, pose := ui.Transparent, ui.Pose{}
-	if on && b.Hovered() {
-		bg = ui.RGBA(128, 128, 128, 0.14)
-	}
-	if on && b.Pressed() {
-		pose.Scale = 0.88
-	}
-	b.Background(b.AnimateColor("bg", bg, motionHover)).AnimatePose(pose, ui.Snappy)
 	b.Children(func() { ui.Icon(c, iconSearch).Size(searchGlyph, searchGlyph) })
 	return b
 }
@@ -122,7 +117,7 @@ const searchGlyph = navIcon
 // before.
 func (a *app) searchField(c *ui.Context) {
 	p := a.pal
-	field := ui.Row(c).Height(searchFieldHeight).Padding(0, 12, 0, sidebarIndent-4).Gap(7).Radius(searchFieldHeight/2).AlignItems(ui.Center).Margin(0, 0, 14, 0)
+	field := ui.Row(c).Height(searchFieldHeight).Padding(0, 12, 0, sidebarIndent-2).Gap(7).Radius(searchFieldHeight/2).AlignItems(ui.Center).Margin(0, 0, 14, 0)
 	if c.Focused(a.searchBox) {
 		// Focused, it keeps its own color: a white field over the page's
 		// grey would look like another field, not this one chosen.

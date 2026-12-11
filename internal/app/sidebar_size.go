@@ -82,7 +82,7 @@ var sidebarSizes = []struct {
 // navIcon is the size of a sidebar row's icon, the rail's own. Drawn out,
 // the sidebar adds the names beside the icons and leaves them where they
 // were, in the rail, at the rail's size.
-const navIcon float32 = 19
+const navIcon float32 = 21
 
 // navIndent is the room a row of the sidebar's list leaves before its
 // icon, so that the icon's middle sits where the rail's does. The column

@@ -112,7 +112,7 @@ func (a *app) railItem(c *ui.Context, icon *ui.SVG, label string, r route, heigh
 	color = b.AnimateColor("ink", color, navMotion(a.motion))
 	b.Children(func() {
 		ui.Row(c).Fill().AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-			ui.Icon(c, icon).Size(19, 19).TextColor(color)
+			ui.Icon(c, icon).Size(navIcon, navIcon).TextColor(color)
 		})
 	})
 	if b.Clicked() {
@@ -133,7 +133,7 @@ func (a *app) railSearch(c *ui.Context, height float32) {
 	b.Background(b.AnimateColor("bg", bg, motionHover))
 	b.Children(func() {
 		ui.Row(c).Fill().AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-			ui.Icon(c, iconSearch).Size(searchGlyph, searchGlyph).TextColor(p.text)
+			ui.Icon(c, iconSearch).Size(navIcon, navIcon).TextColor(p.text)
 		})
 	})
 	if b.Clicked() {
@@ -154,7 +154,7 @@ func (a *app) railGroup(c *ui.Context, it sideItem, height float32) {
 	b.Background(b.AnimateColor("bg", bg, motionHover))
 	b.Children(func() {
 		ui.Row(c).Fill().AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-			ui.Icon(c, it.icon).Size(19, 19).TextColor(p.text)
+			ui.Icon(c, it.icon).Size(navIcon, navIcon).TextColor(p.text)
 		})
 	})
 	// Its playlists show in the page, laid out beside the rail.

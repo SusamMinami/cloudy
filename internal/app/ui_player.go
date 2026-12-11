@@ -565,7 +565,7 @@ func (a *app) playerBar(c *ui.Context, foreground float32) {
 			a.plainPane(bar, false)
 		}
 	} else {
-		bar.Left(0).Right(0).Bottom(0).Height(playerBarHeight).PaddingX(20)
+		bar.Left(0).Right(0).Bottom(0).Height(playerBarHeight).PaddingX(20).Radius(0, 0, 8, 8)
 	}
 	bar.Children(func() {
 		// What plays, with the heart.

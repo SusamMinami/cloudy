@@ -95,6 +95,11 @@ type settings struct {
 	// rail of icons, which opens over the page as the pointer comes over it,
 	// and the page gets its width back (ui_main.go, side_rail.go).
 	SideAlwaysOpen bool `json:"sideAlwaysOpen,omitempty"`
+	// LastCover and LastCoverLight are the color of the cover the pages'
+	// glass last took: the pages open in it, before anything plays, rather
+	// than in the grey of a window with no song.
+	LastCover      string  `json:"lastCover,omitempty"`
+	LastCoverLight float64 `json:"lastCoverLight,omitempty"`
 
 	// BarDocked lays the player bar along the foot of the window, square,
 	// rather than floating as a round capsule (by default), whatever its

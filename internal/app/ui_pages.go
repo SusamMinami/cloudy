@@ -244,8 +244,16 @@ func (a *app) chartCard(c *ui.Context, pl *netease.Playlist) {
 	card := ui.ButtonBase(c).Gap(14).Padding(12).Radius(14).AlignItems(ui.Center).FocusRing(false).Label(pl.Name)
 	hovered := card.Hovered()
 	bg := p.hover
+	if a.pageBackdropDark() {
+		// On a dark page the row is lit by its own white, not laid on a
+		// pale plate that would leave the words dark on it.
+		bg = white.Alpha(0.08)
+	}
 	if hovered {
 		bg = p.press
+		if a.pageBackdropDark() {
+			bg = white.Alpha(0.14)
+		}
 	}
 	card.Background(card.AnimateColor("bg", bg, motionHover))
 	a.cardIn(card, 0.98)

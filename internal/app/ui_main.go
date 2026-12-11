@@ -36,7 +36,7 @@ func (a *app) view(c *ui.Context) {
 	if accent, ok := a.coverAccent(); ok && a.settings.AccentCover {
 		a.pal.accent = accent
 	}
-	if dark := a.pageBackdropDark(); dark != a.pal.dark {
+	if dark := a.pageBackdropDark(); dark {
 		// The page's own light decides the ink on it, as the theme decides
 		// it elsewhere: a dark cover under a light theme would otherwise
 		// leave dark words on a dark page.
@@ -246,15 +246,15 @@ func (a *app) pageBackdropDark() bool {
 	}
 	veil := float32(0)
 	if !a.pal.dark {
-		tint = a.pageInk(tint)
-		if pageDark(tint) {
+		if pageDark(a.pageInk(tint)) {
 			return true
 		}
+		tint = pageWash(tint)
 		if g := a.pageGlass.shown; g != nil {
 			veil = coverVeil(g)
 		}
 	}
-	bg := a.pal.bg.Mix(tint, 0.28)
+	bg := a.pal.bg.Mix(tint, 0.6)
 	if veil > 0 {
 		bg = bg.Mix(white, veil)
 	}
@@ -263,6 +263,18 @@ func (a *app) pageBackdropDark() bool {
 
 // glassPageBackdrop shares the cached, blurred cover across both panes.
 // Only the image and a tint are painted; no full-window refraction runs.
+// openingArt is the color the pages open in, before anything plays: the
+// cover the last session ended on.
+func (a *app) openingArt() *artwork {
+	if a.settings.LastCover == "" {
+		return nil
+	}
+	if a.opening == nil {
+		a.opening = &artwork{tint: ui.Hex(a.settings.LastCover), light: float32(a.settings.LastCoverLight), used: time.Now()}
+	}
+	return a.opening
+}
+
 func (a *app) glassPageBackdrop(page ui.Element) {
 	g := &a.pageGlass
 	url := ""
@@ -274,12 +286,23 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 	// colors nor a backdrop, and would show the plain page between them.
 	switch {
 	case url == "":
-		g.to(nil)
+		if opening := a.openingArt(); opening != nil {
+			g.to(opening)
+		} else {
+			g.to(nil)
+		}
 	default:
 		if cover := a.art.get(netease.Sized(url, 600), true); cover != nil && cover.failed {
 			g.to(nil)
 		} else if cover != nil && cover.backdrop != nil {
 			g.to(cover)
+		}
+	}
+	if g.shown != nil {
+		// Kept, so that the pages open in this color before anything plays.
+		if h := hexOf(g.shown.tint); h != a.settings.LastCover {
+			a.settings.LastCover, a.settings.LastCoverLight = h, float64(g.shown.light)
+			a.changed()
 		}
 	}
 	tint := a.pal.bg
@@ -288,10 +311,8 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 	} else if a.chosenAccent() != "" {
 		tint = a.pal.accent
 	}
-	light := !a.pal.dark
-	if light {
-		tint = liftTint(tint)
-	}
+	// A light page keeps the cover's own color: pageWash lays it down as a
+	// pastel of it, rather than lifting it towards grey.
 	tint = page.AnimateColor("glass-tint", tint, ui.Animation{Duration: backdropFade})
 	at, still := g.at, a.motion == motionOff
 	if still || time.Since(at) >= backdropFade {
@@ -317,11 +338,15 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 		}
 		// A cover dark enough to keep the page dark is laid down heavy, so
 		// the white ink over it reads; a pale one thin, as its pastel.
-		lay, foot, heavy := float32(0.28), float32(0.04), pageDark(a.pageInk(tint))
+		lay, foot, heavy := float32(0.78), float32(0.62), pageDark(a.pageInk(tint))
+		top, deep := pageWash(tint), pageWashDeep(tint)
 		if heavy {
-			lay, foot = 0.78, 0.34
+			// A dark cover is laid down deep, so that white ink has a page
+			// to sit on whatever the cover's own shade was.
+			lay, foot = 0.9, 0.8
+			top, deep = pageShade(tint), pageShadeDeep(tint)
 		}
-		p.FillGradient(r, ui.LinearGradient{Angle: 180, From: tint.Alpha(lay), To: tint.Alpha(foot)}, 0)
+		p.FillGradient(r, ui.LinearGradient{Angle: 180, From: top.Alpha(lay), To: deep.Alpha(foot)}, 0)
 		if flowing {
 			a.pageFlow(p, r, tint)
 		} else {
@@ -332,7 +357,7 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 				p.ImageRegion(shown, ui.Rect{}, r, ui.ImageOptions{Tint: white.Alpha(0.32 * k)})
 			}
 		}
-		if light && !heavy {
+		if !a.pal.dark && !heavy {
 			// A pale cover would darken the light page as a whole: as
 			// dark as it is, a white veil lifts it back to a pastel of
 			// itself, keeping its colors. A dark one keeps its dark.
@@ -373,6 +398,29 @@ func (a *app) pageInk(c ui.Color) ui.Color {
 		return c
 	}
 	return liftTint(c)
+}
+
+// pageWash and pageWashDeep are the two ends of a light page's glass: the
+// cover's hue kept, its color raised to a pastel so that the page is lit by
+// it rather than washed with grey.
+func pageShade(c ui.Color) ui.Color {
+	h, s, v := hsv(float64(c.R)/255, float64(c.G)/255, float64(c.B)/255)
+	return hsvColor(h, s, min(v, 0.5))
+}
+
+func pageShadeDeep(c ui.Color) ui.Color {
+	h, s, v := hsv(float64(c.R)/255, float64(c.G)/255, float64(c.B)/255)
+	return hsvColor(h, s, min(v, 0.5)*0.72)
+}
+
+func pageWash(c ui.Color) ui.Color {
+	h, s, _ := hsv(float64(c.R)/255, float64(c.G)/255, float64(c.B)/255)
+	return hsvColor(h, min(max(s*0.9, 0.14), 0.46), 0.92)
+}
+
+func pageWashDeep(c ui.Color) ui.Color {
+	h, s, _ := hsv(float64(c.R)/255, float64(c.G)/255, float64(c.B)/255)
+	return hsvColor(h, min(max(s*0.95, 0.16), 0.52), 0.78)
 }
 
 // pageDark reports whether ink on c is white rather than near-black.
