@@ -95,7 +95,7 @@ func suggestionList(res netease.Suggestions) []suggestion {
 // does. Tab passes it by, for Enter is there in the field already; and with
 // nothing to search for it is the plain icon of the field.
 func searchButton(c *ui.Context, color ui.Color, on bool) ui.Element {
-	b := ui.Row(c).Size(24, 28).Shrink(0).Margin(0, -5, 0, 0).Center().Radius(999).
+	b := ui.Row(c).Size(searchGlyph+8, 28).Shrink(0).Margin(0, -4, 0, 0).Center().Radius(999).
 		Role(ui.RoleButton).Label("提交搜索").TextColor(color).KeepFocus()
 	bg, pose := ui.Transparent, ui.Pose{}
 	if on && b.Hovered() {
@@ -105,13 +105,17 @@ func searchButton(c *ui.Context, color ui.Color, on bool) ui.Element {
 		pose.Scale = 0.88
 	}
 	b.Background(b.AnimateColor("bg", bg, motionHover)).AnimatePose(pose, ui.Snappy)
-	b.Children(func() { ui.Icon(c, iconSearch).Size(14, 14) })
+	b.Children(func() { ui.Icon(c, iconSearch).Size(searchGlyph, searchGlyph) })
 	return b
 }
 
 // searchFieldHeight is the height of the search field and of the buttons
 // over the page, which sit on the same line.
 const searchFieldHeight = 34
+
+// searchGlyph is the magnifier's size, in the rail and in the field: the
+// same icon either way, as large as the rail's own, at the place they sit.
+const searchGlyph = navIcon
 
 // searchField is the search field atop the sidebar, which suggests what
 // its query may be after as it is typed, and, empty, lists the searches

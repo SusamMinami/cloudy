@@ -168,6 +168,11 @@ func (a *app) startMorph(x, y int, toMini bool) bool {
 	m.win.SetPosition(left, top)
 	m.win.SetAlwaysOnTop(true)
 	m.win.SetIgnoreMouseEvents(true)
+	// The window the capsule hands over to is made here, before the first
+	// frame: made on the frame it shows at, its making was the stutter the
+	// capsule was seen to start with.
+	a.makeMini()
+	m.placed = true
 	m.win.Show()
 	return true
 }

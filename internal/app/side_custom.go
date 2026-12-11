@@ -135,6 +135,10 @@ func (a *app) sideReorder(shown []string) {
 // them; the search results, while there are some, after the entries before
 // the first group.
 func (a *app) sideList(c *ui.Context) {
+	// Behind the rail, the panel holds the rail's own rows and no others:
+	// a group is one row there, opening the page of its playlists, so that
+	// the two show the same things when it comes out and goes away.
+	railed := a.sideRailed()
 	searched := false
 	search := func() {
 		if !searched && a.searched.query != "" {
@@ -159,12 +163,26 @@ func (a *app) sideList(c *ui.Context) {
 			a.navItem(c, it.icon, it.label, route{page: pageCharts})
 		case "recent":
 			a.navItem(c, it.icon, it.label, route{page: pageRecent})
-		case "mine":
-			a.myPlaylists(c, it.label, a.mine, true, &a.mineCollapsed)
-		case "saved":
-			a.myPlaylists(c, it.label, a.saved, false, &a.savedCollapsed)
-		case "albums":
-			a.myAlbumsSection(c)
+		case "mine", "saved", "albums":
+			if railed {
+				page := pageMyLists
+				switch id {
+				case "saved":
+					page = pageSavedLists
+				case "albums":
+					page = pageAlbumShelf
+				}
+				a.navItem(c, it.icon, it.label, route{page: page})
+				continue
+			}
+			switch id {
+			case "mine":
+				a.myPlaylists(c, it.label, a.mine, true, &a.mineCollapsed)
+			case "saved":
+				a.myPlaylists(c, it.label, a.saved, false, &a.savedCollapsed)
+			case "albums":
+				a.myAlbumsSection(c)
+			}
 		}
 	}
 	search()

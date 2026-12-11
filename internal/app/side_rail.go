@@ -44,7 +44,7 @@ func (a *app) sideKOut(c *ui.Context, rail ui.Element) float32 {
 	if a.sideOutHover || a.railHover {
 		target = 1
 	}
-	return rail.AnimateTo("side-rail", target, motionHover)
+	return rail.AnimateTo("side-rail", target, motionPane)
 }
 
 // sideRoute is where a sidebar entry opens.
@@ -133,7 +133,7 @@ func (a *app) railSearch(c *ui.Context, height float32) {
 	b.Background(b.AnimateColor("bg", bg, motionHover))
 	b.Children(func() {
 		ui.Row(c).Fill().AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-			ui.Icon(c, iconSearch).Size(19, 19).TextColor(p.text)
+			ui.Icon(c, iconSearch).Size(searchGlyph, searchGlyph).TextColor(p.text)
 		})
 	})
 	if b.Clicked() {
@@ -202,9 +202,11 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 		// The panel keeps the rail's place, so its icons sit where the rail's
 		// do and only the names come in: no icon shows twice as it opens.
 		panel := ui.Box(c.Key("side-panel")).Absolute().Left(0).Top(0).Bottom(0).Width(w).
-			Opacity(foreground * min(1, k*1.2))
+			Opacity(foreground * k)
+		// Its shadow comes with it, on the same curve, rather than
+		// appearing at one frame and staying.
 		if k > 0.01 {
-			panel.Shadow(12, 0, 28, -8, ui.RGBA(0, 0, 0, 0.28))
+			panel.Shadow(12, 0, 28, -8, ui.RGBA(0, 0, 0, 0.28*float32(k)))
 		}
 		// Its foot goes clear, so the last of the list fades into the page
 		// instead of ending on a hard edge under the player bar; the rows
@@ -212,6 +214,12 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 		fill, alpha := a.sidebarColor(), float32(0.9)
 		if a.settings.mainGlass() || a.settings.sidebarGlass() {
 			fill, alpha = p.bg, 0.62
+			// The panel is cut from the page's own glass: the color the
+			// cover casts on the page, at the page's weight, so the two
+			// read as one material rather than a panel over a page.
+			if g := a.pageGlass.shown; g != nil {
+				fill = p.bg.Mix(a.pageInk(g.tint), 0.28)
+			}
 		}
 		shown := min(1, k*1.2)
 		panel.LinearGradient(ui.LinearGradient{

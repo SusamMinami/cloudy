@@ -56,9 +56,10 @@ func (a *app) view(c *ui.Context) {
 		}
 	}
 	p := a.pal
-	if !p.dark {
+	if !p.dark && !a.pageBackdropDark() {
 		// Over a pale cover the glass is paler still: the words go a
-		// step darker than a plain page's, to read on it.
+		// step darker than a plain page's, to read on it. A dark cover
+		// has already taken the page to white ink.
 		p.text, p.muted = ui.Hex("#121214"), ui.RGBA(42, 42, 48, 0.72)
 	}
 	t.Accent, t.AccentText = p.accent, p.onAccent
@@ -245,7 +246,10 @@ func (a *app) pageBackdropDark() bool {
 	}
 	veil := float32(0)
 	if !a.pal.dark {
-		tint = liftTint(tint)
+		tint = a.pageInk(tint)
+		if pageDark(tint) {
+			return true
+		}
 		if g := a.pageGlass.shown; g != nil {
 			veil = coverVeil(g)
 		}
@@ -254,8 +258,7 @@ func (a *app) pageBackdropDark() bool {
 	if veil > 0 {
 		bg = bg.Mix(white, veil)
 	}
-	light := 0.2126*float32(bg.R)/255 + 0.7152*float32(bg.G)/255 + 0.0722*float32(bg.B)/255
-	return light < 0.5
+	return luminance(bg) < 0.5
 }
 
 // glassPageBackdrop shares the cached, blurred cover across both panes.
@@ -300,8 +303,10 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 	// nothing else.
 	// A window is the only honest test of whether a frame can be asked of
 	// the card: a test harness has none, and would spin on the frames.
+	// The morph to the mini window moves two windows at once; the page's
+	// light stops for it, and comes back where it was after.
 	flowing := a.win != nil && a.settings.FluidBackdrop && !a.flowBroken &&
-		!a.settings.SoftwareRender && flowShader() != nil
+		!a.settings.SoftwareRender && flowShader() != nil && a.morph.win == nil
 	page.Draw(func(p *ui.Painter, r ui.Rect) {
 		// How far the cover has come, in each frame painted.
 		k := float32(1)
@@ -310,7 +315,13 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 				k = 1 - (1-k)*(1-k)*(1-k) // eased out, as Now Playing's backdrop fades
 			}
 		}
-		p.FillGradient(r, ui.LinearGradient{Angle: 180, From: tint.Alpha(0.28), To: tint.Alpha(0.04)}, 0)
+		// A cover dark enough to keep the page dark is laid down heavy, so
+		// the white ink over it reads; a pale one thin, as its pastel.
+		lay, foot, heavy := float32(0.28), float32(0.04), pageDark(a.pageInk(tint))
+		if heavy {
+			lay, foot = 0.78, 0.34
+		}
+		p.FillGradient(r, ui.LinearGradient{Angle: 180, From: tint.Alpha(lay), To: tint.Alpha(foot)}, 0)
 		if flowing {
 			a.pageFlow(p, r, tint)
 		} else {
@@ -321,10 +332,10 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 				p.ImageRegion(shown, ui.Rect{}, r, ui.ImageOptions{Tint: white.Alpha(0.32 * k)})
 			}
 		}
-		if light {
-			// A dark cover would darken the light page as a whole: as
+		if light && !heavy {
+			// A pale cover would darken the light page as a whole: as
 			// dark as it is, a white veil lifts it back to a pastel of
-			// itself, keeping its colors.
+			// itself, keeping its colors. A dark one keeps its dark.
 			if v := coverVeil(g.shown)*k + coverVeil(g.before)*(1-k); v > 0.005 {
 				p.Fill(r, white.Alpha(v), 0)
 			}
@@ -350,6 +361,22 @@ func coverVeil(art *artwork) float32 {
 	d := clamp01((coverLiftFrom - art.light) / coverLiftFrom)
 	return coverVeilMost * d
 }
+
+// pageDarkCover is how dark a cover may be before the page stops lifting
+// it to a pastel and lets it be dark, with white ink on it.
+const pageDarkCover = 0.58
+
+// pageInk is the color a page lays its cover down in: its own, where it is
+// dark, or lifted to a pastel where it is pale.
+func (a *app) pageInk(c ui.Color) ui.Color {
+	if pageDark(c) {
+		return c
+	}
+	return liftTint(c)
+}
+
+// pageDark reports whether ink on c is white rather than near-black.
+func pageDark(c ui.Color) bool { return luminance(c) < pageDarkCover }
 
 // liftTint is c, a cover's color laid over the light page, mixed with white
 // until it is at least as light as a pastel: a black cover's grey would
