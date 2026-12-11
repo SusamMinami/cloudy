@@ -242,6 +242,13 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 		g.before = nil
 	}
 	shown, before := backdrop(g.shown), backdrop(g.before)
+	// The same light Now Playing has, on every page: the colors are the
+	// page's, the flow is one, so a page turning changes the light and
+	// nothing else.
+	// A window is the only honest test of whether a frame can be asked of
+	// the card: a test harness has none, and would spin on the frames.
+	flowing := a.win != nil && a.settings.FluidBackdrop && !a.flowBroken &&
+		!a.settings.SoftwareRender && flowShader() != nil
 	page.Draw(func(p *ui.Painter, r ui.Rect) {
 		// How far the cover has come, in each frame painted.
 		k := float32(1)
@@ -251,11 +258,15 @@ func (a *app) glassPageBackdrop(page ui.Element) {
 			}
 		}
 		p.FillGradient(r, ui.LinearGradient{Angle: 180, From: tint.Alpha(0.28), To: tint.Alpha(0.04)}, 0)
-		if before != nil {
-			p.ImageRegion(before, ui.Rect{}, r, ui.ImageOptions{Tint: white.Alpha(0.32 * (1 - k))})
-		}
-		if shown != nil {
-			p.ImageRegion(shown, ui.Rect{}, r, ui.ImageOptions{Tint: white.Alpha(0.32 * k)})
+		if flowing {
+			a.pageFlow(p, r, tint)
+		} else {
+			if before != nil {
+				p.ImageRegion(before, ui.Rect{}, r, ui.ImageOptions{Tint: white.Alpha(0.32 * (1 - k))})
+			}
+			if shown != nil {
+				p.ImageRegion(shown, ui.Rect{}, r, ui.ImageOptions{Tint: white.Alpha(0.32 * k)})
+			}
 		}
 		if light {
 			// A dark cover would darken the light page as a whole: as
@@ -488,7 +499,10 @@ func (a *app) sidebar(c *ui.Context, foreground float32) {
 	top := (topBar(c) - searchFieldHeight) / 2
 	// Where nothing in it takes the press, the sidebar moves the window, as
 	// the title bar it reaches up into would.
-	ui.Column(c).Fill().Padding(top, 14, 14, playerBarHeight).Gap(4).DragWindow().Opacity(foreground).Children(func() {
+	// Drawn out, the sidebar keeps the rail's icon column where it was: the
+	// panel only adds the room the names take, to the right of them.
+	indent := float32(sidebarIndent)
+	ui.Column(c).Fill().Padding(top, indent, 14, playerBarHeight).Gap(4).DragWindow().Opacity(foreground).Children(func() {
 		if foreground == 0 {
 			a.mineSidebar.drag = 0
 			// Keep the sidebar's box and window drag region, but not its

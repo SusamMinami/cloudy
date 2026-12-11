@@ -148,3 +148,29 @@ func (a *app) fluidBackdrop(c *ui.Context, tint ui.Color, opacity float32) {
 		p.AnimationFrame()
 	})
 }
+
+// pageFlow paints a page's backdrop as it flows, in the colors of what is
+// playing, so that every page shows the same light rather than a still wash.
+// Slower than Now Playing's own: a page is read, not watched.
+func (a *app) pageFlow(p *ui.Painter, r ui.Rect, tint ui.Color) {
+	sh := flowShader()
+	if sh == nil {
+		return
+	}
+	bd := &a.backdropCache
+	now := p.Now()
+	if bd.pageAt.IsZero() {
+		bd.pageAt = now
+	}
+	top, foot := backdropColors(tint)
+	sh.Draw(p, r, shader.Options{Uniforms: map[string]any{
+		"Time":   float32(now.Sub(bd.pageAt).Seconds()),
+		"Speed":  float32(a.settings.FluidSpeed),
+		"Amount": float32(a.settings.FluidAmount),
+		"Deep":   foot,
+		"A":      tint,
+		"B":      top,
+		"C":      tint.Mix(ui.Hex("#ffffff"), 0.7),
+	}})
+	p.AnimationFrameRate(20)
+}

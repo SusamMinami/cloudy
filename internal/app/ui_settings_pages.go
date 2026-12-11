@@ -124,6 +124,8 @@ func (a *app) thumbTint() ui.Color {
 
 func (a *app) settingsNowPlayingPage(k *settingsKit) {
 	c, s := k.c, &a.settings
+	// The backdrop it is painted on belongs here rather than under 外观.
+	a.fluidBackdropGroup(k)
 	effect := func(key, label string, on *bool) {
 		k.toggle(key, label, on, false, a.leavePowerSaver)
 	}
@@ -462,10 +464,10 @@ func pickNear(v float64, choices []float64) int {
 	return at
 }
 
-func (a *app) settingsAppearancePage(k *settingsKit) {
-	c, s := k.c, &a.settings
-	a.settingsThemeGroup(k)
-	a.materialGroup(k)
+// fluidBackdropGroup is the flowing backdrop's switch and its two dials:
+// what Now Playing and the pages are painted on.
+func (a *app) fluidBackdropGroup(k *settingsKit) {
+	s := &a.settings
 	k.group("背景", func() {
 		k.row("播放页的流体背景", "封面颜色化作缓慢流动的光，画在显卡上；关掉是一层不动的底色，省一点显卡", func() {
 			k.toggle("fluid-backdrop", "流体背景", &s.FluidBackdrop, false, a.changed)
@@ -490,6 +492,12 @@ func (a *app) settingsAppearancePage(k *settingsKit) {
 			}
 		})
 	})
+}
+
+func (a *app) settingsAppearancePage(k *settingsKit) {
+	c, s := k.c, &a.settings
+	a.settingsThemeGroup(k)
+	a.materialGroup(k)
 	k.group("动效", func() {
 		k.row("界面动画", "精简时只保留淡入淡出", func() {
 			modes := []string{"", "lite", "off"}

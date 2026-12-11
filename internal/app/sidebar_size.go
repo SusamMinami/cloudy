@@ -10,6 +10,9 @@ import "github.com/egoist/mygo/ui"
 const (
 	sidebarMin = 200 // the search field and the account still fit
 	sidebarMax = 380
+	// sidebarIndent is where the sidebar's rows start, so that its icons
+	// sit where the rail's do when it is drawn out.
+	sidebarIndent float32 = 10.5
 	// pageMin is the least room the sidebar leaves the page, which a
 	// narrow window keeps by narrowing the sidebar.
 	pageMin = 600

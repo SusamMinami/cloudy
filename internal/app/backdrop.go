@@ -34,6 +34,7 @@ type backdropCache struct {
 	at       time.Time
 	flowAt   time.Time // when the flowing backdrop began, for this song
 	flowFrom ui.Color  // the song before's color, coming in over this one's
+	pageAt   time.Time // when the pages' flowing backdrop began
 }
 
 // backdrop paints the backdrop behind Now Playing: flowing, as a shader

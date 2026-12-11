@@ -45,7 +45,7 @@ func (a *app) sideKOut(c *ui.Context, rail ui.Element, open bool) float32 {
 		a.sideHoverAt = c.Now()
 	}
 	rested := open && c.Now().Sub(a.sideHoverAt) >= sideOpenDelay
-	want := rested || a.sideOutHover
+	want := rested || a.sideOutHover || a.railHover
 	target := float32(0)
 	if want {
 		target = 1
@@ -69,6 +69,9 @@ func sideRoute(id string) route {
 // sideRail draws the icons the sidebar shows while it is closed.
 func (a *app) sideRail(c *ui.Context, foreground float32) {
 	d := a.side()
+	// The pointer over an icon, not the column: the rail is mostly air,
+	// and hovering it anywhere would take the panel out for nothing.
+	a.railHover = false
 	items := ui.Column(c.Key("rail-items")).Fill().Gap(4).AlignItems(ui.Center).Children(func() {
 		a.railSearch(c, d.row)
 		if a.searched.query != "" {
@@ -98,6 +101,9 @@ func (a *app) railItem(c *ui.Context, icon *ui.SVG, label string, r route, heigh
 	selected := a.route.page == r.page && !a.nowPlaying
 	b := ui.ButtonBase(c.Key("rail-" + label)).Height(height).Width(sideRailWidth - 12).Radius(8).FocusRing(false).Label(label)
 	bg := ui.Transparent
+	if b.Hovered() {
+		a.railHover = true
+	}
 	if b.Hovered() && !selected {
 		bg = p.hover
 	}
@@ -124,6 +130,7 @@ func (a *app) railSearch(c *ui.Context, height float32) {
 	b := ui.ButtonBase(c.Key("rail-search")).Height(height).Width(sideRailWidth - 12).Radius(8).FocusRing(false).Label("搜索")
 	bg := ui.Transparent
 	if b.Hovered() {
+		a.railHover = true
 		bg = p.hover
 	}
 	b.Background(b.AnimateColor("bg", bg, motionHover))
@@ -144,6 +151,7 @@ func (a *app) railGroup(c *ui.Context, it sideItem, height float32) {
 	b := ui.ButtonBase(c.Key("rail-" + it.label)).Height(height).Width(sideRailWidth - 12).Radius(8).FocusRing(false).Label(it.label)
 	bg := ui.Transparent
 	if b.Hovered() {
+		a.railHover = true
 		bg = p.hover
 	}
 	b.Background(b.AnimateColor("bg", bg, motionHover))
@@ -188,7 +196,7 @@ func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
 		Width(span).
 		Background(ui.RGBA(0, 0, 0, 0.002))
 	zone.Children(func() {
-		panel := ui.Box(c.Key("side-panel")).Absolute().Left(-14 * (1 - k)).Top(0).Bottom(0).Width(w).
+		panel := ui.Box(c.Key("side-panel")).Absolute().Left(-sidebarIndent * (1 - k)).Top(0).Bottom(0).Width(w).
 			Opacity(foreground * min(1, k*1.2))
 		if k > 0.01 {
 			panel.Shadow(12, 0, 28, -8, ui.RGBA(0, 0, 0, 0.28))
