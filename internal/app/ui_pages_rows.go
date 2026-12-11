@@ -69,11 +69,15 @@ func (r *rowList) cells(c *ui.Context, row ui.Element, tr *netease.Track, at int
 		a.indexOrPlay(c, row, at+1, hovered && tr.Playable(), p.text, p.faint)
 	})
 	if r.covers {
-		grown := float32(1)
+		// The cover keeps its size: a row's art that swells under the pointer
+		// reads as a wobble down the list. Pointed at, it only casts a deeper
+		// shadow.
+		cov := a.trackCover(c, tr, 96, 38, 8)
 		if hovered {
-			grown = 1.08
+			cov.Shadow(0, 8, 18, -4, a.artShade(true))
+		} else {
+			cov.Shadow(0, 2, 6, -2, a.artShade(false))
 		}
-		a.trackCover(c, tr, 96, 38, 8).AnimatePose(ui.Pose{Scale: grown}, ui.Snappy)
 	}
 	ui.Column(c).Grow(3).Basis(0).MinWidth(0).Gap(3).Children(func() {
 		name := p.text

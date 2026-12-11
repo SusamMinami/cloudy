@@ -157,10 +157,10 @@ func (a *app) coverCardOf(c *ui.Context, name, cover string, playCount float64, 
 		a.landBack(c, art, cover)
 		lift := ui.Pose{}
 		if hovered {
-			lift = ui.Pose{Y: -5, Scale: 1.015}
-			art.Shadow(0, 12, 28, -6, p.cardShade)
+			lift = ui.Pose{Y: -5}
+			art.Shadow(0, 12, 28, -6, a.artShade(true))
 		} else {
-			art.Shadow(0, 2, 8, -2, p.cardShade)
+			art.Shadow(0, 2, 8, -2, a.artShade(false))
 		}
 		art.AnimatePose(a.pressedLift(card, lift), motionPress)
 		art.Children(func() {

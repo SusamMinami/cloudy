@@ -128,10 +128,12 @@ func (a *app) albumCard(c *ui.Context, al *netease.AlbumProfile) ui.Element {
 		a.landBack(c, art, al.PicURL)
 		lift := ui.Pose{}
 		if hovered {
+			// Lifted, not grown: a cover that swells under the pointer makes
+			// the grid wobble. Its shadow does the talking.
 			lift = ui.Pose{Y: -3}
-			art.Shadow(0, 12, 28, -6, p.cardShade)
+			art.Shadow(0, 12, 28, -6, a.artShade(true))
 		} else {
-			art.Shadow(0, 2, 8, -2, p.cardShade)
+			art.Shadow(0, 2, 8, -2, a.artShade(false))
 		}
 		art.AnimatePose(a.pressedLift(card, lift), motionPress)
 		art.Children(func() { a.coverFill(c, al.PicURL, 400, 14) })

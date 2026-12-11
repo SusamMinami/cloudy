@@ -95,6 +95,20 @@ func paletteFor(t *ui.Theme) palette {
 	}
 }
 
+// artShade is how deep a cover's shadow lies on the page behind it. On a
+// page whose backdrop is dark a black shadow is only more of the same dark:
+// there a cover is lit from behind with a pale halo instead, and the halo
+// brightens as the cover is pointed at.
+func (a *app) artShade(hovered bool) ui.Color {
+	if a.pageBackdropDark() {
+		if hovered {
+			return ui.RGBA(255, 255, 255, 0.16)
+		}
+		return ui.RGBA(255, 255, 255, 0.07)
+	}
+	return a.pal.cardShade
+}
+
 // iconButton is a borderless button showing an icon, which a soft circle
 // marks under the pointer and which gives a little as it is pressed.
 func iconButton(c *ui.Context, icon *ui.SVG, size float32, color ui.Color, label string) ui.Element {

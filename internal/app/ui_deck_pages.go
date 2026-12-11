@@ -228,7 +228,7 @@ func (a *app) deckCoverArt(c *ui.Context, key, url string, icon *ui.SVG, hovered
 	box := ui.Box(c.Key(key)).Size(size, size).Shrink(0).Radius(14).Shadow(0, 10, 24, -6, ui.RGBA(0, 0, 0, 0.45)).Margin(0, 12, 0, 0)
 	pose := ui.Pose{}
 	if hovered {
-		pose = ui.Pose{Y: -3, Scale: 1.03, Rotate: -1.5}
+		pose = ui.Pose{Y: -3, Rotate: -1.5}
 	}
 	box.AnimatePose(pose, ui.Animation{Spring: ui.SpringOptions{Duration: 600 * time.Millisecond, Bounce: 0.3}})
 	box.Children(func() {

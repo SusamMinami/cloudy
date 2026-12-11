@@ -235,7 +235,7 @@ func (a *app) styleFanned(c *ui.Context, songs []netease.Track, fanned bool, pla
 			if i == 0 {
 				pose = ui.Pose{}
 				if fanned {
-					pose = ui.Pose{Y: -4, Scale: 1.03}
+					pose = ui.Pose{Y: -4}
 				}
 			}
 			cov := ui.Box(c.Key(i)).Absolute().Left((styleFanWidth-size)/2).Top((styleFan-size)/2).Size(size, size).Radius(14).
