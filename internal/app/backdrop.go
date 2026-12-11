@@ -25,17 +25,32 @@ const backdropFrame = time.Second / 30
 
 // backdropCache is the backdrop as last painted.
 type backdropCache struct {
-	canvas *ui.Canvas
-	before *ui.Canvas // the song before's, fading out over it
-	fadeAt time.Time  // when it began to
-	art    *artwork
-	tint   ui.Color
-	cover  ui.Color // the cover's color, whatever the backdrop paints in
-	at     time.Time
+	canvas   *ui.Canvas
+	before   *ui.Canvas // the song before's, fading out over it
+	fadeAt   time.Time  // when it began to
+	art      *artwork
+	tint     ui.Color
+	cover    ui.Color // the cover's color, whatever the backdrop paints in
+	at       time.Time
+	flowAt   time.Time // when the flowing backdrop began, for this song
+	flowFrom ui.Color  // the song before's color, coming in over this one's
 }
 
-// backdrop paints the backdrop behind Now Playing.
+// backdrop paints the backdrop behind Now Playing: flowing, as a shader
+// paints it on the GPU, where the listener wants it so, and a still wash
+// of the cover's colors where not, where the window is drawn by the CPU,
+// which has no pass to spare, or where there is no window at all, as in
+// the tests that draw the views in memory.
 func (a *app) backdrop(c *ui.Context, art *artwork, tint ui.Color, opacity float32) {
+	if a.settings.FluidBackdrop && a.win != nil && !a.settings.SoftwareRender && !a.flowBroken {
+		a.fluidBackdrop(c, tint, opacity)
+		return
+	}
+	a.stillBackdrop(c, art, tint, opacity)
+}
+
+// stillBackdrop paints the backdrop behind Now Playing as it stays.
+func (a *app) stillBackdrop(c *ui.Context, art *artwork, tint ui.Color, opacity float32) {
 	cover := tint
 	ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).PassThrough().Draw(func(p *ui.Painter, r ui.Rect) {
 		cw, ch := int(r.W/8)+1, int(r.H/8)+1

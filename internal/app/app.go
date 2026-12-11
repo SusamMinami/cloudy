@@ -45,6 +45,7 @@ type route struct {
 // app is the state both windows show. Everything in it is read and changed
 // on the main thread: by the views, and by goroutines through post.
 type app struct {
+	flowBroken bool // a shader the card would not take: the still backdrop
 	// scrobbleStart is the song whose start NetEase was told, for its end
 	// to follow (scrobble.go); zero when none.
 	scrobbleStart netease.ScrobblePlay
@@ -220,7 +221,7 @@ type app struct {
 	more          moreState       // what 1.2.13's additions keep (more_state.go)
 	loginKnown    *bool           // whether the app starts at login, once asked
 	sideDragging  bool            // the sidebar's edge is being dragged
-	sideLeft      time.Time       // when the pointer last left the sidebar's rail
+	sideHoverAt   time.Time       // when the pointer began resting over the rail
 	sideK         float32         // how far the rail's panel is out
 	sideOutHover  bool            // whether the pointer is over the panel out
 	focusSearch   bool            // the rail's magnifier asked for the search field

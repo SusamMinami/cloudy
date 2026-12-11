@@ -1,6 +1,7 @@
 package app
 
 import (
+	"math"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -450,10 +451,45 @@ func (a *app) materialGroup(k *settingsKit) {
 	})
 }
 
+// pickNear is the index of the choice nearest v.
+func pickNear(v float64, choices []float64) int {
+	best, at := math.MaxFloat64, 0
+	for i, c := range choices {
+		if d := math.Abs(v - c); d < best {
+			best, at = d, i
+		}
+	}
+	return at
+}
+
 func (a *app) settingsAppearancePage(k *settingsKit) {
 	c, s := k.c, &a.settings
 	a.settingsThemeGroup(k)
 	a.materialGroup(k)
+	k.group("背景", func() {
+		k.row("播放页的流体背景", "封面颜色化作缓慢流动的光，画在显卡上；关掉是一层不动的底色，省一点显卡", func() {
+			k.toggle("fluid-backdrop", "流体背景", &s.FluidBackdrop, false, a.changed)
+		})
+		if !s.FluidBackdrop {
+			return
+		}
+		k.row("流动速度", "慢一些更安静，快一些更活", func() {
+			speeds := []float64{0.25, 0.5, 1}
+			i := pickNear(s.FluidSpeed, speeds)
+			if k.pick("fluid-speed", "流动速度", &i, "慢", "标准", "快") {
+				s.FluidSpeed = speeds[i]
+				a.changed()
+			}
+		})
+		k.row("光有多浓", "配色在背景里占多少，淡一些更接近深色底", func() {
+			amounts := []float64{0.3, 0.55, 0.85}
+			i := pickNear(s.FluidAmount, amounts)
+			if k.pick("fluid-amount", "光有多浓", &i, "淡", "标准", "浓") {
+				s.FluidAmount = amounts[i]
+				a.changed()
+			}
+		})
+	})
 	k.group("动效", func() {
 		k.row("界面动画", "精简时只保留淡入淡出", func() {
 			modes := []string{"", "lite", "off"}

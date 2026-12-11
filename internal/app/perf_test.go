@@ -214,6 +214,9 @@ func TestNowPlayingFrameBudget(t *testing.T) {
 // go, so that the backdrop stops asking for frames.
 func TestBackdropFadeEnds(t *testing.T) {
 	a, tt, _ := coverApp(t)
+	// The still backdrop, which fades a canvas; the flowing one fades its
+	// colors instead, and TestFluidBackdropFadesASong does that one.
+	a.settings.FluidBackdrop = false
 	a.art.art[netease.Sized("a", 600)+"#backdrop"] = &artwork{tint: ui.RGB(200, 40, 40)}
 	a.art.art[netease.Sized("b", 600)+"#backdrop"] = &artwork{tint: ui.RGB(40, 40, 200)}
 	q := a.pl.Queue()

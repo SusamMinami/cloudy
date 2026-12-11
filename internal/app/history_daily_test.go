@@ -50,6 +50,9 @@ func TestPickHistoryDay(t *testing.T) {
 		songs: []netease.Track{{ID: 1, Name: "第一天的歌"}},
 	}
 	tt := ui.NewTester(a.view, 1200, 900)
+	// The rail opens its panel over the page where the pointer rests on it,
+	// so the pointer leaves it before the days are clicked.
+	tt.Move(700, 400)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("第一天的歌") {
 		t.Fatal("want the songs of the day picked")

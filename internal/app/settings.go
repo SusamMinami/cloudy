@@ -169,6 +169,14 @@ type settings struct {
 	// LyricBlur blurs the lines of Now Playing's lyrics other than the one
 	// sung, the more the farther, as the perspective lyrics always did.
 	LyricBlur bool `json:"lyricBlur"`
+	// FluidBackdrop paints Now Playing's backdrop as a slow flow of the
+	// cover's colors, on the GPU, rather than a still wash of them.
+	FluidBackdrop bool `json:"fluidBackdrop"`
+	// FluidSpeed is how fast that flow runs, from 0 to 1; 0.5 is the pace
+	// it was measured at.
+	FluidSpeed float64 `json:"fluidSpeed"`
+	// FluidAmount is how much of the backdrop its lights take up, 0 to 1.
+	FluidAmount float64 `json:"fluidAmount"`
 	// NpCalm fades Now Playing's controls while it is left alone.
 	NpCalm bool `json:"npCalm"`
 	// LyricBlurLevel is how strongly those lines blur, 0 to 1; 0.5 is as
@@ -316,7 +324,7 @@ type settings struct {
 }
 
 func defaultSettings() settings {
-	return settings{UpdateChecks: true, BarSpin: true, SideAlwaysOpen: !sideRailByDefault, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5}
+	return settings{UpdateChecks: true, BarSpin: true, SideAlwaysOpen: !sideRailByDefault, Quality: "exhigh", Appearance: "system", LiquidGlass: true, SidebarGlass: true, MainGlass: true, NpLight: true, GlowLevel: 0.5, GlassClear: 0.6, GlassBend: 0.3, GlassPanels: true, Volume: 0.8, Normalize: true, AppIcon: "dock-and-menubar", CacheMB: 2048, OtherCacheMB: 200, LyricTrans: true, LyricBlur: true, NpCalm: true, LyricBlurLevel: 0.5, MoreWords: true, LyricTilt: 0.5, LyricBounce: 0.5, FluidBackdrop: true, FluidSpeed: 0.5, FluidAmount: 0.55}
 }
 
 func (s settings) playerGlass() bool {

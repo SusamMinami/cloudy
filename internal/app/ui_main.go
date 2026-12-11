@@ -142,6 +142,10 @@ func (a *app) view(c *ui.Context) {
 				a.batchBar(c, foreground)
 			})
 		})
+		// The sidebar, out over the page, above its foot: a panel that
+		// the pointer over the rail brings out and over the page.
+		winW, _ := c.Size()
+		a.sideOverlay(c, foreground, winW, a.sideK)
 		// The player spans the window, the sidebar included. It is out of
 		// the way while Now Playing covers it, as the page is: not built,
 		// so that its buttons keep no hand in the window's business.

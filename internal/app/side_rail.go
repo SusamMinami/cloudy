@@ -11,9 +11,10 @@ import (
 // as it opens, and it goes as the pointer leaves it.
 const (
 	sideRailWidth = 58
-	// sideRailKeep is how long a panel stays out after the pointer leaves it,
-	// enough to come back from a control at its edge.
-	sideRailKeep = 380 * time.Millisecond
+	// sideOpenDelay is how long the pointer rests on the rail before the
+	// panel comes out, so that passing over it on the way somewhere else
+	// does not open one over the page.
+	sideOpenDelay = 220 * time.Millisecond
 )
 
 // sideRailed reports whether the sidebar shows as a rail at all.
@@ -35,18 +36,16 @@ func (a *app) sideKOut(c *ui.Context, rail ui.Element, open bool) float32 {
 	if !a.sideRailed() {
 		return 1
 	}
-	// The pointer over the panel keeps it out, as one over the rail brings
-	// it there: the panel lies beyond the rail's own column, so its hover
-	// is the rail's, one frame behind.
-	want := open || a.sideOutHover
-	if !want && !a.sideLeft.IsZero() {
-		want = c.Now().Sub(a.sideLeft) < sideRailKeep
+	// The pointer over the panel keeps it out, as one that rests over the
+	// rail brings it there: the panel lies beyond the rail's own column, so
+	// its hover is the rail's, one frame behind.
+	if !open {
+		a.sideHoverAt = time.Time{}
+	} else if a.sideHoverAt.IsZero() {
+		a.sideHoverAt = c.Now()
 	}
-	if open {
-		a.sideLeft = time.Time{}
-	} else if a.sideLeft.IsZero() {
-		a.sideLeft = c.Now()
-	}
+	rested := open && c.Now().Sub(a.sideHoverAt) >= sideOpenDelay
+	want := rested || a.sideOutHover
 	target := float32(0)
 	if want {
 		target = 1
@@ -166,23 +165,45 @@ func (a *app) railGroup(c *ui.Context, it sideItem, height float32) {
 	}
 }
 
-// sideOverlay draws the sidebar out over the page, above its foot.
+// sideOverlay draws the sidebar out over the page, above its foot. The zone
+// it lies in is the rail's width while it is closed and the panel's as soon
+// as it is out, so the pointer over either keeps it out: one over the panel
+// is past the rail's own column, and a zone the width of the rail would let
+// go of it there.
 func (a *app) sideOverlay(c *ui.Context, foreground, winW, k float32) {
-	if k <= 0.01 || !a.sideRailed() {
+	if !a.sideRailed() {
 		return
 	}
 	w := a.sideWidth(winW)
 	p := a.pal
-	box := ui.Box(c.Key("side-out")).Absolute().Left(-w*(1-k)).Top(0).Bottom(playerBarHeight).Width(w).
-		Opacity(foreground*min(1, k*1.2)).Shadow(12, 0, 28, -8, ui.RGBA(0, 0, 0, 0.28))
-	if a.settings.mainGlass() || a.settings.sidebarGlass() {
-		box.Background(p.bg.Alpha(0.62))
-	} else {
-		box.Background(a.sidebarColor())
+	// A wash of nothing, so the zone paints and takes the pointer: a box
+	// that paints nothing is no place for one.
+	span := float32(sideRailWidth)
+	if k > 0.01 {
+		// Out, the panel is the pointer's over its whole width, however far
+		// the slide has come: moving along it must not outrun the zone.
+		span = w
 	}
-	box.Children(func() {
-		a.sidebar(c, foreground)
-		a.sidebarResizer(c, winW)
+	zone := ui.Box(c.Key("side-out")).Absolute().Left(0).Top(0).Bottom(playerBarHeight).
+		Width(span).
+		Background(ui.RGBA(0, 0, 0, 0.002))
+	zone.Children(func() {
+		panel := ui.Box(c.Key("side-panel")).Absolute().Left(-14 * (1 - k)).Top(0).Bottom(0).Width(w).
+			Opacity(foreground * min(1, k*1.2))
+		if k > 0.01 {
+			panel.Shadow(12, 0, 28, -8, ui.RGBA(0, 0, 0, 0.28))
+		}
+		if a.settings.mainGlass() || a.settings.sidebarGlass() {
+			panel.Background(p.bg.Alpha(0.62 * min(1, k*1.2)))
+		} else {
+			panel.Background(a.sidebarColor().Alpha(0.9 * min(1, k*1.2)))
+		}
+		panel.Children(func() {
+			if k > 0.01 {
+				a.sidebar(c, foreground)
+			}
+			a.sidebarResizer(c, winW)
+		})
 	})
-	a.sideOutHover = box.Hovered()
+	a.sideOutHover = zone.Hovered()
 }
