@@ -132,6 +132,9 @@ func (a *app) deckPages() []deckPage {
 
 // deckOrder is the pages from the one in front back.
 func (a *app) deckOrder(pages []deckPage) []deckPage {
+	if len(pages) == 0 {
+		return nil
+	}
 	at := 0
 	for i, pg := range pages {
 		if pg == a.deck.front {
@@ -271,7 +274,7 @@ func (a *app) homeDeck(c *ui.Context, now time.Time) {
 			}
 		})
 		if len(order) > 1 {
-			ui.Row(c.Key("deck-dots")).Shrink(0).Height(16).Gap(6).AlignItems(ui.Center).Margin(0, 12, 0, 10).Children(func() {
+			ui.Row(c.Key("deck-dots")).Height(16).Gap(6).AlignItems(ui.Center).Justify(ui.Center).Margin(0, 12, 0, 10).Children(func() {
 				for i, pg := range order {
 					dot := pg
 					button := ui.ButtonBase(c.Key(fmt.Sprintf("deck-dot-%d", int(dot)))).Size(14, 14).Radius(13).Label(fmt.Sprintf("第 %d 页", i+1))
