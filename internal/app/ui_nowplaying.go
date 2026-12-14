@@ -41,15 +41,6 @@ func (a *app) npState(c *ui.Context) (open, settled bool) {
 	now := c.Now()
 	if open != a.npOpen {
 		a.npOpen, a.npChangedAt = open, now
-		// The window buttons light over its dark backdrop, and as the
-		// theme over the pages (Windows).
-		if a.win != nil {
-			buttons := mygo.ThemeSystem
-			if open {
-				buttons = mygo.ThemeDark
-			}
-			a.win.SetWindowButtonsTheme(buttons)
-		}
 	}
 	remaining := npSettle - now.Sub(a.npChangedAt)
 	if remaining > 0 {
@@ -58,6 +49,27 @@ func (a *app) npState(c *ui.Context) (open, settled bool) {
 		c.After(remaining)
 	}
 	return open, remaining <= 0
+}
+
+// winButtonsTheme lights the window's own buttons (minimise, maximise,
+// close) as the top of the window shows: white over Now Playing's dark
+// backdrop or a dark page, black over a light one. They were left to the
+// desktop's own appearance, so over a night cover they came out dark beside
+// the app's pale icons, and the two read as two different palettes (#97).
+// Asked once each build, and only handed to the window when it changes.
+func (a *app) winButtonsTheme() {
+	if a.win == nil {
+		return
+	}
+	want := mygo.ThemeLight
+	if a.pal.dark || (a.nowPlaying && a.pl.Current() != nil) {
+		want = mygo.ThemeDark
+	}
+	if want == a.winButtons {
+		return
+	}
+	a.winButtons = want
+	a.win.SetWindowButtonsTheme(want)
 }
 
 // npProgress is shared by the playback view and the page beneath it, so

@@ -62,6 +62,10 @@ func (a *app) view(c *ui.Context) {
 		// has already taken the page to white ink.
 		p.text, p.muted = ui.Hex("#121214"), ui.RGBA(42, 42, 48, 0.72)
 	}
+	// Every word without a color of its own takes the theme's, so the theme's
+	// follows what the page is: a dark page under a light theme would
+	// otherwise keep its headings, names and rows near black (#97).
+	t.Text, t.TextMuted = p.text, p.muted
 	t.Accent, t.AccentText = p.accent, p.onAccent
 	if accent, ok := a.coverAccent(); ok && (a.settingsView.open || a.settingsView.drawn) {
 		// The settings' switches take the color of what plays, a little
@@ -82,6 +86,8 @@ func (a *app) view(c *ui.Context) {
 	if c.Vibrancy() {
 		c.Root().Background(ui.Transparent)
 	}
+	a.winButtonsTheme()
+
 	root := ui.Box(c).Fill()
 	npOpen, npSettled := a.npState(c)
 	a.npK = a.npProgress(root, npOpen)
@@ -791,6 +797,10 @@ func edgeShown(el ui.Element, under bool) float32 {
 // TopVeil, over a page with a cover behind the strip (PR #40, mengzi0771).
 const topVeilIdle = 0.5
 
+// topEdgeIdle is how much of that frost shows with nothing under it: enough
+// to keep the buttons and the names by them clear of what shows behind.
+const topEdgeIdle = 0.68
+
 // topShade returns how much of the scroll edge over el shows: all of it once
 // content is under the bar; at rest, with TopVeil, a veil of it over a page
 // whose cover's colors are behind the strip, where the window's own buttons
@@ -815,9 +825,13 @@ func (a *app) topShade(el ui.Element) float32 {
 func (a *app) pageTop(c *ui.Context, foreground float32) {
 	top, _ := a.insets(c)
 	if a.settings.mainGlass() && !a.settings.TopVeil {
-		// The fade lays the page's plain color over what scrolls under the
-		// top, which over the cover's colors shows as a pale band: none,
-		// unless the listener asked for the veil (TopVeil, PR #40).
+		// The strip keeps a frost of the page's own: with the bar transparent
+		// a page of pictures or a long list would run under the buttons, and
+		// both they and what passes under them would be hard to read (#97).
+		// Full once something is under it, lighter at rest.
+		edge := ui.Box(c.Key("top-edge")).Absolute().Top(0).Left(0).Right(0).Height(top + 24).PassThrough()
+		edge.Material(glass.ScrollEdge{Background: a.pal.bg})
+		edge.Opacity(topEdgeIdle + (1-topEdgeIdle)*a.topShade(edge))
 		ui.Box(c.Key("top-drag")).Absolute().Top(0).Left(0).Right(0).Height(top).DragWindow()
 	} else if a.settings.mainGlass() || a.settings.barFloats() {
 		edge := ui.Box(c.Key("top-edge")).Absolute().Top(0).Left(0).Right(0).Height(top + 24).PassThrough()
@@ -832,10 +846,10 @@ func (a *app) pageTop(c *ui.Context, foreground float32) {
 	// The settings, left of the window's own buttons, where apps keep them;
 	// the mini window beside them, at any width (PR #11, kept in 1.3.2).
 	ui.Row(c.Key("top-settings")).Absolute().Top(0).Right(c.TitleBar().Right + 10).Height(topBar(c)).Gap(4).AlignItems(ui.Center).Opacity(foreground).Children(func() {
-		if iconButton(c.Key("mini"), iconMiniWin, 18, a.pal.muted, "迷你窗口").Clicked() {
+		if iconButton(c.Key("mini"), iconMiniWin, 18, a.pal.text, "迷你窗口").Clicked() {
 			a.showMini()
 		}
-		gear := iconButton(c.Key("settings"), iconSettings, 18, a.pal.muted, "设置")
+		gear := iconButton(c.Key("settings"), iconSettings, 18, a.pal.text, "设置")
 		a.mk.gear = gear.Bounds()
 		if gear.Clicked() {
 			a.growFrom("settings", gear, 14)
@@ -844,14 +858,14 @@ func (a *app) pageTop(c *ui.Context, foreground float32) {
 	})
 	if len(a.history) > 0 || len(a.forward) > 0 {
 		ui.Row(c).Absolute().Top(0).Left(20).Height(topBar(c)).AlignItems(ui.Center).Opacity(foreground).Children(func() {
-			back := iconButton(c.Key("back"), iconBack, 18, a.pal.muted, "返回").Disabled(len(a.history) == 0)
+			back := iconButton(c.Key("back"), iconBack, 18, a.pal.text, "返回").Disabled(len(a.history) == 0)
 			if len(a.history) == 0 {
 				back.Opacity(0.35)
 			}
 			if back.Clicked() {
 				a.back()
 			}
-			if len(a.forward) > 0 && iconButton(c.Key("forward"), iconForward, 18, a.pal.muted, "前进").Clicked() {
+			if len(a.forward) > 0 && iconButton(c.Key("forward"), iconForward, 18, a.pal.text, "前进").Clicked() {
 				a.goForward()
 			}
 			a.playlistTop(c)

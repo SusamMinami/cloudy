@@ -118,8 +118,15 @@ func TestTrackVisibleEntranceLifecycle(t *testing.T) {
 	tt.Frame()
 	a.trackList.ScrollTo(0, ui.Start)
 	tt.Frame()
-	if a.rowsPending || a.rowsCount != 0 || tt.FramePending() {
-		t.Fatalf("scrolling replayed entrance: pending=%v count=%d framePending=%v", a.rowsPending, a.rowsCount, tt.FramePending())
+	if a.rowsPending || a.rowsCount != 0 {
+		t.Fatalf("scrolling replayed entrance: pending=%v count=%d", a.rowsPending, a.rowsCount)
+	}
+	// The top bar fades its frost in as content passes under it, so the
+	// frames it asks for on the way back are the veil's, not the list's.
+	tt.Advance(300 * time.Millisecond)
+	tt.Frame()
+	if tt.FramePending() {
+		t.Fatal("settled list kept requesting frames")
 	}
 
 	// Empty-list layout on a new route must not consume the entrance before

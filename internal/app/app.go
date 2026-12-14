@@ -193,14 +193,15 @@ type app struct {
 	suggestShown suggestShown          // what the search field's popup showed last, as it goes
 
 	nowPlaying  bool
-	npFull      bool       // Now Playing taking the whole screen
-	fullHintAt  time.Time  // when the bubble telling of F11 first showed in this run
-	sysAccent   string     // the desktop's accent as #RRGGBB, "" where it has none
-	sysOpaque   bool       // the desktop asks for opaque surfaces: Windows's transparency effects off
-	npOpen      bool       // Now Playing as it last showed: open or not
-	npChangedAt time.Time  // when it last opened or closed
-	mem         memRelease // memory given back when the app is quiet (releaseSoon)
-	npPane      int        // paneLyrics, paneQueue, paneComments or paneWiki
+	npFull      bool             // Now Playing taking the whole screen
+	fullHintAt  time.Time        // when the bubble telling of F11 first showed in this run
+	sysAccent   string           // the desktop's accent as #RRGGBB, "" where it has none
+	sysOpaque   bool             // the desktop asks for opaque surfaces: Windows's transparency effects off
+	npOpen      bool             // Now Playing as it last showed: open or not
+	winButtons  mygo.ThemeSource // the window's controls, as last asked for
+	npChangedAt time.Time        // when it last opened or closed
+	mem         memRelease       // memory given back when the app is quiet (releaseSoon)
+	npPane      int              // paneLyrics, paneQueue, paneComments or paneWiki
 	// npComments is whether the comments are out, in their drawer at
 	// the right of Now Playing (ui_comment_drawer.go).
 	npComments   bool

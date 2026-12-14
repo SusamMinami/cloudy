@@ -1,8 +1,6 @@
 package app
 
 import (
-	"fmt"
-
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -36,15 +34,8 @@ func (a *app) settingsMiniPage(k *settingsKit) {
 	})
 	k.group("大小", func() {
 		w, h := a.miniSize()
-		k.row("宽度", "迷你窗的宽；也可以拖住预览右下角的把手", func() {
-			labels, values := miniSizes(miniWidthChoices)
-			k.choose("mini-width", "宽度", labels[miniAt(values, w)], labels, func(i int) { a.setMiniSize(values[i], h) })
-		})
-		k.row("高度", "迷你窗的高；高度小到 132 以下时，歌名和按钮改排成一行", func() {
-			labels, values := miniSizes(miniHeightChoices)
-			k.choose("mini-height", "高度", labels[miniAt(values, h)], labels, func(i int) { a.setMiniSize(w, values[i]) })
-		})
-		k.row("回到默认", "260 × 64", func() {
+		// 宽和高在预览的右下角拖，这一页只留回到默认。
+		k.row("回到默认", "260 × 64；大小在上面的预览里拖", func() {
 			if k.button("mini-default", "回到默认", nil, w == miniW && h == miniH, false).Clicked() {
 				a.setMiniSize(miniW, miniH)
 			}
@@ -52,53 +43,28 @@ func (a *app) settingsMiniPage(k *settingsKit) {
 	})
 }
 
-// The sizes the settings offer, a step wide enough to tell at a glance and
-// fine enough for the layouts the mini window switches between at 132 tall.
-var (
-	miniWidthChoices  = []int{260, 300, 340, 380, 420, 460, 520, 600, 720}
-	miniHeightChoices = []int{64, 80, 100, 116, 140, 170, 200, 260, 320, 440}
-)
-
-// miniSizes names the sizes the settings offer, in the words of the menu.
-func miniSizes(values []int) ([]string, []int) {
-	labels := make([]string, len(values))
-	for i, v := range values {
-		labels[i] = fmt.Sprint(v)
-	}
-	return labels, values
-}
-
-// miniAt is the place of v among the sizes, or the nearest one below it.
-func miniAt(values []int, v int) int {
-	at := 0
-	for i, s := range values {
-		if s > v {
-			break
-		}
-		at = i
-	}
-	return at
-}
-
 // miniPreviewGrab is the corner of the preview the pointer drags to size the
 // mini window: the size the drag began at is kept, and the pointer's travel
 // at the preview's scale grows it.
 func (a *app) miniPreviewGrab(c *ui.Context, w, h int, k float32) {
-	grab := ui.Box(c.Key("mini-preview-grab")).Absolute().Right(0).Bottom(0).Size(18, 18).
+	grab := ui.Box(c.Key("mini-preview-grab")).Absolute().Right(3).Bottom(3).Size(20, 20).
 		Cursor(ui.CursorResizeNWSE).Label("拖动改变迷你窗大小")
 	// Asked once, here: the element is not to be touched again from inside
 	// the painter, which runs a pass later (mygo's Element.expired).
 	hover := grab.Hovered()
 	grab.Draw(func(p *ui.Painter, r ui.Rect) {
-		ink := white.Alpha(0.3)
+		// Faint, but not so faint the corner reads as empty: three small
+		// squares down and three across, as the resize corner of the window
+		// itself would have.
+		ink := white.Alpha(0.62)
 		if hover {
-			ink = white.Alpha(0.8)
+			ink = white.Alpha(0.9)
 		}
 		for i := 0; i < 3; i++ {
-			u := r.X + r.W - 5 - float32(i)*4
-			v := r.Y + r.H - 5 - float32(i)*4
-			p.Fill(ui.Rect{X: u, Y: r.Y + r.H - 5, W: 2.5, H: 2.5}, ink, 1.25)
-			p.Fill(ui.Rect{X: r.X + r.W - 5, Y: v, W: 2.5, H: 2.5}, ink, 1.25)
+			u := r.X + r.W - 4.5 - float32(i)*5
+			v := r.Y + r.H - 4.5 - float32(i)*5
+			p.Fill(ui.Rect{X: u, Y: r.Y + r.H - 4.5, W: 3, H: 3}, ink, 1.5)
+			p.Fill(ui.Rect{X: r.X + r.W - 4.5, Y: v, W: 3, H: 3}, ink, 1.5)
 		}
 	})
 	drag := &a.more.previewDrag

@@ -162,16 +162,17 @@ func TestGlobalGlassWindowCoverage(t *testing.T) {
 	seam := int(a.sideWidth(1100) * float32(w) / 1100)
 	// The bar spans the window's width now, so its own round corners are
 	// at the window's corners: only the rows above it come whole.
-	for _, y := range []int{4, h - 5} {
-		want := img.RGBAAt(w/10, y).A
-		xs := []int{seam - 4, seam + 4}
-		if y == 4 {
-			xs = []int{4, seam - 4, seam + 4, w - 5}
+	want := img.RGBAAt(w/10, h-5).A
+	for _, x := range []int{seam - 4, seam + 4} {
+		if got := img.RGBAAt(x, h-5).A; got != want {
+			t.Errorf("glass coverage at (%d, %d) = %d, want %d", x, h-5, got, want)
 		}
-		for _, x := range xs {
-			if got := img.RGBAAt(x, y).A; got != want {
-				t.Errorf("glass coverage at (%d, %d) = %d, want %d", x, y, got, want)
-			}
+	}
+	// Above, the bar's frost band covers the corners itself: what matters
+	// there is that glass is drawn, not how thin it is.
+	for _, x := range []int{4, w - 5} {
+		if got := img.RGBAAt(x, 4).A; got == 0 {
+			t.Errorf("no glass at the window's top corner (%d)", x)
 		}
 	}
 	a.nowPlaying = true
