@@ -127,10 +127,6 @@ type settings struct {
 	GlassPreviewBg string `json:"glassPreviewBg,omitempty"`
 	// Motion is how much the app moves: full, lite or off.
 	Motion string `json:"motion,omitempty"`
-	// IgnoreSystemMotion keeps the app moving while the desktop asks for
-	// less motion (Windows's animation effects off), as Motion says: some
-	// turn those off for the desktop's speed, not to keep apps still (PR #28).
-	IgnoreSystemMotion bool `json:"ignoreSystemMotion,omitempty"`
 	// AccentCover takes the accent from the cover playing: else the app's red.
 	AccentCover bool `json:"accentCover"`
 	// Accent is the color the listener gave the app, #RRGGBB, or empty for
@@ -311,14 +307,9 @@ type settings struct {
 	// Scrobble tells NetEase of the songs played, for them to count in the
 	// listener's listening: off unless they turn it on, as NetEase does not
 	// document it.
-	Scrobble bool `json:"scrobble,omitempty"`
-	// PowerSaver has the effects that cost power turned off, SaverBefore
-	// keeping how they were, to put back as it is turned off again.
-	PowerSaver  bool          `json:"powerSaver,omitempty"`
-	SaverBefore *savedEffects `json:"saverBefore,omitempty"`
-
-	path    string // where they were loaded from, and are saved to
-	pathErr error  // startup could not locate the profile, unlike deliberately unsaved defaults
+	Scrobble bool   `json:"scrobble,omitempty"`
+	path     string // where they were loaded from, and are saved to
+	pathErr  error  // startup could not locate the profile, unlike deliberately unsaved defaults
 	// loaded is whether they came from a file: the app ran here before.
 	loaded bool
 	// opaque is the desktop asking for opaque surfaces (Windows's
@@ -333,12 +324,12 @@ func defaultSettings() settings {
 }
 
 func (s settings) playerGlass() bool {
-	return !s.PowerSaver && !s.opaque && (s.GlobalGlass || s.LiquidGlass)
+	return !s.opaque && (s.GlobalGlass || s.LiquidGlass)
 }
 
 // panelGlass reports whether any place of the panes is glass.
 func (s settings) panelGlass() bool {
-	return !s.PowerSaver && !s.opaque && (s.GlobalGlass || s.GlassPanels)
+	return !s.opaque && (s.GlobalGlass || s.GlassPanels)
 }
 
 // glassIn reports whether a place of the panes (menus, dialogs, the
@@ -378,8 +369,8 @@ func (s *settings) tidyPanes() {
 		s.MenuPlain, s.DialogPlain = false, false
 	}
 }
-func (s settings) sidebarGlass() bool { return !s.PowerSaver && (s.GlobalGlass || s.SidebarGlass) }
-func (s settings) mainGlass() bool    { return !s.PowerSaver && (s.GlobalGlass || s.MainGlass) }
+func (s settings) sidebarGlass() bool { return s.GlobalGlass || s.SidebarGlass }
+func (s settings) mainGlass() bool    { return s.GlobalGlass || s.MainGlass }
 
 // glassScene is a place glazed one way or the other: liquid or frosted.
 type glassScene uint8
@@ -426,9 +417,6 @@ func (s settings) glassClear(dark bool) float32 {
 // desktop through, costs more, and darkens the light appearance over a
 // dark desktop. Only global glass, which asks first, takes the clear one.
 func (s settings) mainWindowMaterial() mygo.Vibrancy {
-	if s.PowerSaver {
-		return mygo.VibrancyNone
-	}
 	if s.GlobalGlass {
 		return mygo.VibrancyGlassClear
 	}

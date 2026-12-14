@@ -594,8 +594,7 @@ func (a *app) liquidLens(c *ui.Context, key string, r ui.Rect, lift, growW, grow
 		Material(barGlass{dark: a.pal.dark, clear: 1, bend: 0.18, surface: true, basis: r.H}).Opacity(smoothstep(0.05, 0.45, lift))
 }
 
-// liquidOK reports whether highlights may rise into lenses: with full
-// motion, and glass, as not saving power.
+// liquidOK reports whether highlights may rise into lenses: with full motion.
 func (a *app) liquidOK() bool {
-	return a.motion == motionFull && !a.settings.PowerSaver && !a.settings.opaque
+	return a.motion == motionFull && !a.settings.opaque
 }

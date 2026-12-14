@@ -66,11 +66,6 @@ func TestPageImageShowsBehindPages(t *testing.T) {
 	if int(r1>>8)-int(g1>>8) < 60 || int(r0>>8)-int(g0>>8) > 20 {
 		t.Errorf("the page is r %d g %d with the picture, r %d g %d without", r1>>8, g1>>8, r0>>8, g0>>8)
 	}
-
-	a.settings.PowerSaver = true
-	if a.pageImageOn() {
-		t.Error("the picture shows while saving power")
-	}
 }
 
 // A blurred picture keeps its shape, small; a sharp one is no larger than

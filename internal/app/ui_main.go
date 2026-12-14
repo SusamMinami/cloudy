@@ -123,7 +123,7 @@ func (a *app) view(c *ui.Context) {
 				if !sharedGlass {
 					side.Background(p.bg.Alpha(0.16))
 				}
-			case a.settings.PowerSaver || !c.Vibrancy() || mainGlass:
+			case !c.Vibrancy() || mainGlass:
 				a.sideColor = side.AnimateColor("tint", a.sidebarColor(), ui.Animation{Duration: 700 * time.Millisecond})
 				side.Background(a.sideColor)
 			case a.chosenAccent() != "":

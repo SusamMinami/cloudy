@@ -800,7 +800,7 @@ func (a *app) lyricsPane(c *ui.Context, tr *netease.Track, h float32) lyricToolS
 	// The perspective lyrics blur as they always did; the regular view
 	// as the listener chose. Never to save power.
 	st.blurLevel = clamp01(float32(a.settings.LyricBlurLevel))
-	st.blur = (st.focusY > 0 || a.settings.LyricBlur) && !a.settings.PowerSaver && st.blurLevel > 0
+	st.blur = (st.focusY > 0 || a.settings.LyricBlur) && st.blurLevel > 0
 	st.dots = true
 	a.timedLines(c, scroll, lines, pos, cur, lag, st, nil)
 	return lyricToolsAll

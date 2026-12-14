@@ -54,12 +54,9 @@ func (s settings) pageImageShowOf() float32 {
 }
 
 // pageImageOn says the main window shows the picture now: one chosen, and
-// loaded. Saving power, the window is plain.
+// loaded.
 func (a *app) pageImageOn() bool {
 	s := &a.settings
-	if s.PowerSaver {
-		return false
-	}
 	if s.PageImage == "" {
 		// The one there was, fading out.
 		return a.pageImgOut.bmp != nil

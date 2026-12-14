@@ -125,7 +125,7 @@ func (a *app) thumbTint() ui.Color {
 func (a *app) settingsNowPlayingPage(k *settingsKit) {
 	c, s := k.c, &a.settings
 	effect := func(key, label string, on *bool) {
-		k.toggle(key, label, on, false, a.leavePowerSaver)
+		k.toggle(key, label, on, false, a.changed)
 	}
 	slider := func(label string, v *float64, on bool) {
 		k.sub(label, "", on, func() { a.settingSlider(c.Key(label), label, v, true, k.ink) })
@@ -285,7 +285,6 @@ func (a *app) materialGroup(k *settingsKit) {
 			case materialCover:
 				s.GlobalGlass, s.SidebarGlass, s.MainGlass, s.LiquidGlass, s.GlassPanels = false, true, true, true, true
 				s.MenuPlain, s.DialogPlain = false, false
-				a.leavePowerSaver()
 				if a.chosenAccent() != "" {
 					a.toast = "已改用封面色背景，所选主题色将不再显示"
 				}
@@ -323,7 +322,6 @@ func (a *app) materialGroup(k *settingsKit) {
 			// toast, as either is turned on.
 			coverOn := func(on *bool) func() {
 				return func() {
-					a.leavePowerSaver()
 					if *on && a.chosenAccent() != "" {
 						a.toast = "已改用封面色背景，所选主题色将不再显示"
 					}
@@ -365,9 +363,6 @@ func (a *app) materialGroup(k *settingsKit) {
 						leaveGlobal()
 					}
 					pick(i)
-					if i > 0 {
-						a.leavePowerSaver()
-					}
 					a.changed()
 				}
 			}
@@ -444,12 +439,6 @@ func (a *app) materialGroup(k *settingsKit) {
 		k.row("封面上的顶部遮罩", "在有封面的页面顶部铺一层淡淡的底色，让右上角的最小化、关闭按钮看得更清楚", func() {
 			k.toggle("top-veil", "封面上的顶部遮罩", &s.TopVeil, false, nil)
 		})
-		k.row("省电模式", "一键关闭玻璃、封面旋转、微光和动态背景；再关一次恢复原样", func() {
-			on := s.PowerSaver
-			if settingSwitch(c.Key("power-saver"), &on).Label("省电模式").Changed() {
-				a.setPowerSaver(on)
-			}
-		})
 	})
 }
 
@@ -512,15 +501,8 @@ func (a *app) settingsAppearancePage(k *settingsKit) {
 				a.changed()
 			}
 		})
-		// Only where the desktop asks for less motion, or it was turned on:
-		// elsewhere it changes nothing (PR #28).
-		if s.IgnoreSystemMotion || c.Preferences().ReduceMotion || k.searching {
-			k.row("无视系统动效设置", onSystem("", "关闭了动画效果时，仍按上面的设置播放动画"), func() {
-				k.toggle("ignore-system-motion", "无视系统动效设置", &s.IgnoreSystemMotion, false, nil)
-			})
-		}
 		k.row("封面旋转", "播放时播放栏里的封面像黑胶一样转动", func() {
-			k.toggle("bar-spin", "播放栏封面旋转", &s.BarSpin, false, a.leavePowerSaver)
+			k.toggle("bar-spin", "播放栏封面旋转", &s.BarSpin, false, a.changed)
 		})
 	})
 	k.group("文字", func() {

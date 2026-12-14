@@ -86,9 +86,12 @@ func miniAt(values []int, v int) int {
 func (a *app) miniPreviewGrab(c *ui.Context, w, h int, k float32) {
 	grab := ui.Box(c.Key("mini-preview-grab")).Absolute().Right(0).Bottom(0).Size(18, 18).
 		Cursor(ui.CursorResizeNWSE).Label("拖动改变迷你窗大小")
+	// Asked once, here: the element is not to be touched again from inside
+	// the painter, which runs a pass later (mygo's Element.expired).
+	hover := grab.Hovered()
 	grab.Draw(func(p *ui.Painter, r ui.Rect) {
 		ink := white.Alpha(0.3)
-		if grab.Hovered() {
+		if hover {
 			ink = white.Alpha(0.8)
 		}
 		for i := 0; i < 3; i++ {

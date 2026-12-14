@@ -167,7 +167,7 @@ func (a *app) pageFlow(p *ui.Painter, r ui.Rect, tint ui.Color) {
 	if f := flowLog(); f != nil {
 		// The clock the shader is given goes with the line: a flow that
 		// starts over shows in it as a fall back to nought.
-		f.WriteString(now.Format("15:04:05.000") + " t=" + strconv.FormatFloat(now.Sub(bd.pageAt).Seconds(), 2, 64, 3) + "\n")
+		f.WriteString(now.Format("15:04:05.000") + " t=" + strconv.FormatFloat(now.Sub(bd.pageAt).Seconds(), 'f', 3, 64) + "\n")
 	}
 	top, foot := backdropColors(tint)
 	sh.Draw(p, r, shader.Options{Uniforms: map[string]any{

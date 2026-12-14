@@ -82,8 +82,6 @@ func (a *app) openSettingsAt(category settingsCategory) {
 // changed applies the settings everywhere and keeps them.
 func (a *app) changed() {
 	a.settings.save()
-	// Every window, the floating ones too, from their next frame.
-	ui.SetIgnoreReduceMotion(a.settings.IgnoreSystemMotion)
 	if a.win != nil {
 		// The theme source reaches the app's loop, which a view built in a
 		// test has none of.
@@ -151,7 +149,6 @@ func (a *app) globalGlassDialog(c *ui.Context) {
 				if primaryButton(c.Key("confirm"), "确认开启", nil, a.pal, false).Clicked() {
 					sv.confirmGlass = false
 					a.settings.GlobalGlass = true
-					a.leavePowerSaver()
 					a.changed()
 				}
 			})

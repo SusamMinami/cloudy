@@ -443,7 +443,10 @@ func Run() error {
 		a.settings = loadSettings()
 		a.sideFold()
 		netease.StartDiagLog(mygo.App.Version())
-		ui.SetIgnoreReduceMotion(a.settings.IgnoreSystemMotion)
+		// The app moves as its own Motion setting says, whatever the desktop
+		// asks for: Windows turns its animation effects off for its own speed
+		// more often than to keep apps still.
+		ui.SetIgnoreReduceMotion(true)
 		a.applyUpdateSource()
 		a.applyUpdateChannel()
 		a.applyOutput()

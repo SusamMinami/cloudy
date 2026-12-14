@@ -233,30 +233,6 @@ func TestSettingsSearch(t *testing.T) {
 	}
 }
 
-// The power saver turns the costly effects off and puts them back as they
-// were; turning one on by hand leaves it.
-func TestPowerSaver(t *testing.T) {
-	a := newTestApp()
-	a.settings = defaultSettings()
-	s := &a.settings
-	s.NpLight = true
-	s.GlobalGlass, s.SidebarGlass, s.MainGlass = true, true, false
-	a.setPowerSaver(true)
-	if s.panelGlass() || s.playerGlass() || s.sidebarGlass() || s.mainGlass() || s.BarSpin || s.NpLight || !s.PowerSaver {
-		t.Fatal("the saver left an effect on")
-	}
-	a.setPowerSaver(false)
-	if !s.LiquidGlass || !s.GlobalGlass || !s.SidebarGlass || s.MainGlass || !s.BarSpin || !s.NpLight || s.PowerSaver {
-		t.Fatalf("the saver did not put the effects back: %+v", s)
-	}
-	a.setPowerSaver(true)
-	s.NpLight = true
-	a.leavePowerSaver()
-	if s.PowerSaver || s.LiquidGlass || !s.NpLight {
-		t.Fatal("turning an effect on did not leave the saver as it was")
-	}
-}
-
 // With NM_FRAMES set, saves a search of the settings, and a category in the
 // light theme.
 func TestSettingsSearchFrames(t *testing.T) {
@@ -309,30 +285,5 @@ func TestScrobbleNotOpen(t *testing.T) {
 	tt.Frame()
 	if !a.settings.Scrobble {
 		t.Fatal("clicking the closed switch changed what was kept")
-	}
-}
-
-// Enabling any glass option exits the saver without restoring unrelated effects.
-func TestGlassOptionLeavesPowerSaver(t *testing.T) {
-	for _, which := range []string{"global", "sidebar", "main", "panels"} {
-		t.Run(which, func(t *testing.T) {
-			a := newTestApp()
-			a.settings = defaultSettings()
-			a.setPowerSaver(true)
-			switch which {
-			case "global":
-				a.settings.GlobalGlass = true
-			case "sidebar":
-				a.settings.SidebarGlass = true
-			case "main":
-				a.settings.MainGlass = true
-			case "panels":
-				a.settings.GlassPanels = true
-			}
-			a.leavePowerSaver()
-			if a.settings.PowerSaver || a.settings.SaverBefore != nil || a.settings.BarSpin {
-				t.Fatal("glass option did not leave the saver independently")
-			}
-		})
 	}
 }
