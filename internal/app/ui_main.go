@@ -824,12 +824,16 @@ func (a *app) topShade(el ui.Element) float32 {
 // back to.
 func (a *app) pageTop(c *ui.Context, foreground float32) {
 	top, _ := a.insets(c)
+	// The frost covers the window's own buttons and the two beside them, not
+	// the whole strip: pictures under a bar with nothing over them keep
+	// theirs (#98).
+	edgeW := c.TitleBar().Right + 10 + 2*(18+16) + 4 + 12
 	if a.settings.mainGlass() && !a.settings.TopVeil {
 		// The strip keeps a frost of the page's own: with the bar transparent
 		// a page of pictures or a long list would run under the buttons, and
 		// both they and what passes under them would be hard to read (#97).
 		// Full once something is under it, lighter at rest.
-		edge := ui.Box(c.Key("top-edge")).Absolute().Top(0).Left(0).Right(0).Height(top + 24).PassThrough()
+		edge := ui.Box(c.Key("top-edge")).Absolute().Top(0).Right(0).Width(edgeW).Radius(12, 0, 0, 12).Height(top + 24).PassThrough()
 		edge.Material(glass.ScrollEdge{Background: a.pal.bg})
 		edge.Opacity(topEdgeIdle + (1-topEdgeIdle)*a.topShade(edge))
 		ui.Box(c.Key("top-drag")).Absolute().Top(0).Left(0).Right(0).Height(top).DragWindow()
@@ -839,7 +843,7 @@ func (a *app) pageTop(c *ui.Context, foreground float32) {
 		edge.Opacity(a.topShade(edge))
 		ui.Box(c.Key("top-drag")).Absolute().Top(0).Left(0).Right(0).Height(top).DragWindow()
 	} else {
-		edge := ui.Box(c.Key("top-edge")).Absolute().Top(0).Left(0).Right(0).Height(top).DragWindow().
+		edge := ui.Box(c.Key("top-edge")).Absolute().Top(0).Right(0).Width(edgeW).Radius(12, 0, 0, 12).Height(top).DragWindow().
 			Material(glass.ScrollEdge{Hard: true, Background: a.pal.bg})
 		edge.Opacity(a.topShade(edge))
 	}

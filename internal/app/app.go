@@ -286,6 +286,7 @@ type app struct {
 	keeps                 []pageKeep       // how the pages back and forward were left (nav_keep.go)
 	keepRow               int              // the row of trackList to show at the top, coming back, or 0
 	selectPlain           bool             // paneSelect is a value and its ⌄, as the settings' rows have it
+	segPlain              bool             // a segmented control on a plain surface: its capsule is a fill, not a lens
 	plView                plView           // how the playlist open is searched and sorted
 	headGone              float32          // how far the page's header has scrolled away
 	rowsRoute             route            // the page whose list last came in

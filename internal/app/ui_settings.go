@@ -564,18 +564,24 @@ func settingAction(c *ui.Context, ink paneInk, accent ui.Color, label string, ic
 // (four characters at most, no membership tag): the rest are a value and
 // its ⌄ (choose). It reports a change.
 func (k *settingsKit) pick(key, label string, i *int, labels ...string) bool {
+	k.a.segPlain = true
+	defer func() { k.a.segPlain = false }()
 	return k.a.segmentedControl(k.c.Key(key), i, labels, true, nil)
 }
 
 // pickTips is pick with each of labels explained, as the pointer rests on
 // it, by its tip.
 func (k *settingsKit) pickTips(key string, i *int, tips []string, labels ...string) bool {
+	k.a.segPlain = true
+	defer func() { k.a.segPlain = false }()
 	return k.a.segmentedTips(k.c.Key(key), i, labels, tips)
 }
 
 // pickIcons is pick of icons, named by labels, as 外观's sun, moon and
 // screen.
 func (k *settingsKit) pickIcons(key string, i *int, icons []*ui.SVG, labels ...string) bool {
+	k.a.segPlain = true
+	defer func() { k.a.segPlain = false }()
 	return k.a.segmentedIcons(k.c.Key(key), i, icons, labels, nil)
 }
 
@@ -674,6 +680,17 @@ func settingButton(c *ui.Context, ink paneInk, label string, icon *ui.SVG, disab
 			ui.Icon(c, icon).Size(14, 14)
 		}
 		ui.Text(c, label).FontSize(13.5).FontWeight(500).SingleLine()
+	})
+	return b
+}
+
+// offSelect is the value a select beside it holds, though it cannot be
+// chosen now: the same shape and room, dimmed, and no pointer.
+func offSelect(c *ui.Context, ink paneInk, label, value string) ui.Element {
+	b := ui.Box(c).Height(32).PaddingX(10).Gap(6).Radius(8).AlignItems(ui.Center).Label(label).Opacity(0.45)
+	b.Children(func() {
+		ui.Text(c, value).FontSize(14).SingleLine().TextColor(ink.muted)
+		ui.Icon(c, iconDown).Size(12, 12).Shrink(0).TextColor(ink.faint)
 	})
 	return b
 }
@@ -897,6 +914,24 @@ func (a *app) settingsPlaybackPage(k *settingsKit) {
 			k.toggle("normalize", "音量均衡", &s.Normalize, false, func() { a.pl.SetVolume(a.volume) })
 		})
 		k.row("歌曲过渡", "一首歌放完、接上下一首的方式，只对歌曲生效；开启后手动切歌也会短暂淡入淡出", func() {
+			// Its length sits beside the choice, and can be chosen only while
+			// what plays is the fade.
+			labels := make([]string, len(crossfadeChoices))
+			chosen := ""
+			for n, sec := range crossfadeChoices {
+				labels[n] = fmt.Sprintf("%d 秒", sec)
+				if sec == a.crossfadeSec() {
+					chosen = labels[n]
+				}
+			}
+			if s.transition() == transitionFade {
+				k.choose("crossfade-sec", "淡入淡出时长", chosen, labels, func(n int) {
+					s.CrossfadeSec = crossfadeChoices[n]
+					a.changed()
+				})
+			} else {
+				offSelect(k.c, k.ink, "淡入淡出时长", chosen)
+			}
 			i := s.transition()
 			if k.pickTips("transition", &i, []string{
 				"一首放完再放下一首",
@@ -906,22 +941,6 @@ func (a *app) settingsPlaybackPage(k *settingsKit) {
 				a.changed()
 			}
 		})
-		if s.transition() == transitionFade {
-			k.sub("淡入淡出时长", "两首歌最多重叠的时间；歌很短时会缩短，不超过一首的四分之一", true, func() {
-				labels := make([]string, len(crossfadeChoices))
-				chosen := ""
-				for i, n := range crossfadeChoices {
-					labels[i] = fmt.Sprintf("%d 秒", n)
-					if n == a.crossfadeSec() {
-						chosen = labels[i]
-					}
-				}
-				k.choose("crossfade-sec", "淡入淡出时长", chosen, labels, func(i int) {
-					s.CrossfadeSec = crossfadeChoices[i]
-					a.changed()
-				})
-			})
-		}
 		a.outputRow(c, k.row)
 		a.exclusiveRow(k)
 	})
