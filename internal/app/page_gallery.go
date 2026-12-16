@@ -42,6 +42,7 @@ type pageGallery struct {
 	gpuAt     time.Time
 	thumbs    map[string]*pageThumb
 	thumbBusy map[string]bool
+	thumbSeen map[string]time.Time // when each preview was last asked for (trimPageThumbs)
 }
 
 // pageThumb is a picture of the gallery small, as it is and blurred.
@@ -53,6 +54,26 @@ type pageThumb struct {
 
 // pageThumbLong is how many pixels across a picture's preview keeps.
 const pageThumbLong = 480
+
+// maxPageThumbs is how many previews the gallery keeps once closed, those
+// asked for last: each is about a megabyte, as it is and blurred.
+const maxPageThumbs = 64
+
+// trimPageThumbs bounds the previews kept while the gallery is closed.
+// Open, it asks for all of its pictures each time it builds, and a bound
+// below them would read them again and again.
+func (a *app) trimPageThumbs() {
+	g := &a.pageGallery
+	if g.open {
+		return
+	}
+	trimMap(g.thumbs, maxPageThumbs, func(path string) time.Time { return g.thumbSeen[path] }, func(string, *pageThumb) bool { return false })
+	for path := range g.thumbSeen {
+		if g.thumbs[path] == nil {
+			delete(g.thumbSeen, path)
+		}
+	}
+}
 
 // pageShutFor is how soon after a press outside closed the gallery a
 // click on what opens it is the end of that press, not one to open it.
@@ -77,20 +98,21 @@ func (a *app) pageImages() []pageImageItem {
 func (a *app) pageThumbOf(path string) *pageThumb {
 	g := &a.pageGallery
 	if t := g.thumbs[path]; t != nil {
+		g.thumbSeen[path] = time.Now()
 		return t
 	}
 	if g.thumbBusy[path] || a.win == nil {
 		return nil
 	}
 	if g.thumbBusy == nil {
-		g.thumbBusy, g.thumbs = map[string]bool{}, map[string]*pageThumb{}
+		g.thumbBusy, g.thumbs, g.thumbSeen = map[string]bool{}, map[string]*pageThumb{}, map[string]time.Time{}
 	}
 	g.thumbBusy[path] = true
 	go func() {
 		t := readPageThumb(path)
 		a.post(func() {
 			delete(g.thumbBusy, path)
-			g.thumbs[path] = t
+			g.thumbs[path], g.thumbSeen[path] = t, time.Now()
 		})
 	}()
 	return nil

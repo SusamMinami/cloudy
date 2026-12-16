@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/ui"
 	"netease-music-mygo/internal/netease"
 )
 
@@ -241,6 +242,86 @@ func TestPageChangeDropsShownTracks(t *testing.T) {
 	a.open(route{page: pageRecent})
 	if a.shownTracks != nil {
 		t.Fatal("the page left kept its songs")
+	}
+}
+
+// Hidden to the tray, the window lets go of what it drew: the gallery's
+// previews, Now Playing's backdrop, a finished theme change's old window
+// and the small players in the settings, each drawn again when shown.
+// Minimized, it keeps them.
+func TestReleaseViewsDropsWhatTheWindowDrew(t *testing.T) {
+	a := newTestApp()
+	a.pageGallery.thumbs = map[string]*pageThumb{"/pictures/a": {w: 480, h: 270}}
+	a.pageGallery.thumbSeen = map[string]time.Time{"/pictures/a": time.Now()}
+	a.backdropCache.canvas = &ui.Canvas{}
+	a.backdropCache.pageAt = time.Unix(5, 0)
+	a.settingsView.preview.canvas = &ui.Canvas{}
+	a.settingsView.glassPv.canvas = &ui.Canvas{}
+	a.releaseHidden(false)
+	if len(a.pageGallery.thumbs) != 1 || a.backdropCache.canvas == nil || a.settingsView.preview.canvas == nil {
+		t.Fatal("minimized: what the window drew went")
+	}
+
+	a.releaseHidden(true)
+	if len(a.pageGallery.thumbs) != 0 || len(a.pageGallery.thumbSeen) != 0 {
+		t.Errorf("hidden: %d previews kept", len(a.pageGallery.thumbs))
+	}
+	if a.pageGallery.thumbs == nil {
+		t.Error("hidden: the previews' map went, which a preview loading writes to")
+	}
+	if a.backdropCache.canvas != nil {
+		t.Error("hidden: the backdrop Now Playing paints was kept")
+	}
+	if !a.backdropCache.pageAt.Equal(time.Unix(5, 0)) {
+		t.Error("hidden: the pages' clock was reset")
+	}
+	if a.settingsView.preview.canvas != nil || a.settingsView.glassPv.canvas != nil {
+		t.Error("hidden: a small player in the settings kept its canvas")
+	}
+}
+
+// A theme change applied already ends with the window out of sight; one
+// not yet applied stays, or the theme would never change.
+func TestReleaseViewsEndsOnlyAnAppliedReveal(t *testing.T) {
+	a := newTestApp()
+	a.reveal = &themeReveal{a: a, old: &ui.Canvas{}, applied: time.Now()}
+	a.releaseHidden(true)
+	if a.reveal != nil {
+		t.Fatal("hidden: the applied reveal and its old window were kept")
+	}
+	pending := &themeReveal{a: a}
+	a.reveal = pending
+	a.releaseHidden(true)
+	if a.reveal != pending {
+		t.Fatal("hidden: the reveal not yet applied went, and its theme with it")
+	}
+	a.reveal = nil
+}
+
+// Closed, the gallery keeps the previews asked for last up to its bound;
+// open, it keeps them all, as it asks for each one every time it builds.
+func TestPageThumbsBoundedOnceClosed(t *testing.T) {
+	a := newTestApp()
+	g := &a.pageGallery
+	g.thumbs, g.thumbSeen = map[string]*pageThumb{}, map[string]time.Time{}
+	now := time.Now()
+	path := func(i int) string { return fmt.Sprintf("/pictures/%d", i) }
+	for i := range maxPageThumbs + 10 {
+		g.thumbs[path(i)] = &pageThumb{w: 480, h: 270}
+		g.thumbSeen[path(i)] = now.Add(time.Duration(i) * time.Second)
+	}
+	g.open = true
+	a.trimPageCaches()
+	if len(g.thumbs) != maxPageThumbs+10 {
+		t.Fatalf("open: kept %d previews, want all %d", len(g.thumbs), maxPageThumbs+10)
+	}
+	g.open = false
+	a.trimPageCaches()
+	if len(g.thumbs) != maxPageThumbs || len(g.thumbSeen) != maxPageThumbs {
+		t.Fatalf("closed: kept %d previews and %d ages, want %d", len(g.thumbs), len(g.thumbSeen), maxPageThumbs)
+	}
+	if g.thumbs[path(0)] != nil || g.thumbs[path(maxPageThumbs+9)] == nil {
+		t.Fatal("closed: kept the previews asked for first, not last")
 	}
 }
 
