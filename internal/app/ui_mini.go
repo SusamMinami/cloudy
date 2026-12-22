@@ -261,9 +261,12 @@ func (a *app) miniView(c *ui.Context) {
 	}
 	over := root.Hovered()
 	root.HandleInput(func(ev ui.InputEvent) bool {
+		if ev.Kind == ui.InputPointerDown {
+			a.dismissMiniTip()
+		}
 		if ev.Kind == ui.InputPointerDown && ev.Button == 1 {
 			// Its panel, from anywhere on it: a narrow strip has no room
-			// for the gear. Taken here, not with RightClicked, which makes
+			// for the playlist button. Taken here, not with RightClicked, which makes
 			// the window's handle a button that a press no longer moves.
 			miniRightClick(a)
 			return true
@@ -291,6 +294,9 @@ func (a *app) miniView(c *ui.Context) {
 	})
 	// ← and → go back and on there too.
 	a.seekKeys(c)
+	// After the buttons: the tip of the one the pointer rests on, over the
+	// window, in a flyout of its own.
+	a.showMiniTip(c)
 	switch {
 	case layout >= miniCard && pl.Playing():
 		c.After(200 * time.Millisecond) // the line sung
@@ -317,17 +323,15 @@ func init() { restoreFromMini = (*app).closeMini }
 var miniRightClick = (*app).toggleMiniMore
 
 // miniCover is the cover at size: the disc, turning, while small; else the
-// cover, square. Hovered, it dims under the expand mark, and a click on it
-// goes back to the main window. As a button it is no handle of the window,
-// as the rest of it is: it does not move the window.
+// cover, a circle as it is in the player bar. Hovered, it dims under the
+// expand mark, and a click on it goes back to the main window. As a button
+// it is no handle of the window, as the rest of it is: it does not move the
+// window.
 func (a *app) miniCover(c *ui.Context, tr *netease.Track, size float32, square bool) {
 	box := ui.ButtonBase(c.Key("mini-cover")).Size(size, size).Shrink(0).FocusRing(false).
 		Cursor(ui.CursorPointer).Label("迷你窗口封面")
 	a.more.miniCoverAt = box.LayoutBounds()
 	radius := size / 2
-	if square && tr != nil {
-		radius = 14
-	}
 	a.more.miniCoverRound = radius
 	if box.Clicked() {
 		restoreFromMini(a)
@@ -338,8 +342,8 @@ func (a *app) miniCover(c *ui.Context, tr *netease.Track, size float32, square b
 		case tr == nil:
 			ui.Box(c).Size(size, size).Radius(999).Center().Background(white.Alpha(0.08)).Children(func() { mascotView(c, size*0.72) })
 		case square:
-			ui.Box(c).Size(size, size).Radius(14).Shadow(0, 8, 24, -6, ui.RGBA(0, 0, 0, 0.45)).Children(func() {
-				a.coverFill(c, tr.Album.PicURL, miniArtPx(size, size), 14)
+			ui.Box(c).Size(size, size).Radius(radius).Shadow(0, 8, 24, -6, ui.RGBA(0, 0, 0, 0.45)).Children(func() {
+				a.coverFill(c, tr.Album.PicURL, miniArtPx(size, size), radius)
 			})
 		case !a.miniSpins():
 			// Still, as chosen, or as motion is less (#204).
@@ -380,7 +384,7 @@ func (a *app) miniTitle(c *ui.Context, tr *netease.Track, size float32, percent 
 	})
 }
 
-// miniBack is the lock if lock and the gear of the panel if gear: the
+// miniBack is the lock if lock and the playlist button if playlist: the
 // cover itself is the way back to the main window, its click counted there,
 // so there is no second button for it.
 func (a *app) miniBack(c *ui.Context, over, lock, gear bool) {
@@ -710,7 +714,8 @@ func (a *app) miniLock(c *ui.Context, over bool) {
 	if a.settings.MiniLocked {
 		ink, tip, icon = miniOnInk, "解除锁定", iconLock
 	}
-	lock := roundButton(c.Key("lock"), 13, ink, tip).Size(26, 26).Shrink(0).Tooltip(tip)
+	lock := roundButton(c.Key("lock"), 13, ink, tip).Size(26, 26).Shrink(0).Description(tip)
+	a.miniTipOf(lock, "lock", tip)
 	lock.Children(func() {
 		// The shackle closes or opens as the icon changes, on a little
 		// spring, the old one fading.
@@ -723,7 +728,7 @@ func (a *app) miniLock(c *ui.Context, over bool) {
 	}
 }
 
-// miniGear opens the mini window's panel, or closes it.
+// miniGear opens the mini window's playlist panel, or closes it.
 func (a *app) miniGear(c *ui.Context, over bool) {
 	ink := white.Alpha(0.35)
 	if over {
@@ -732,7 +737,8 @@ func (a *app) miniGear(c *ui.Context, over bool) {
 	if a.more.miniMore.win != nil {
 		ink = miniOnInk
 	}
-	gear := iconButton(c.Key("gear"), iconSettings, 14, ink, "迷你窗口设置").Size(26, 26).Shrink(0).Tooltip("设置")
+	gear := iconButton(c.Key("gear"), crisp(iconQueue), 14, ink, "播放列表").Size(26, 26).Shrink(0).Description("播放列表")
+	a.miniTipOf(gear, "gear", "播放列表")
 	if gear.Clicked() {
 		a.toggleMiniMore()
 	}
