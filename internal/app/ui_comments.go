@@ -136,12 +136,21 @@ type commentKey struct {
 }
 
 // commentsPane lists the comments of cs: the hot ones, then the latest,
-// which load on as they scroll into view.
+// which load on as they scroll into view, with the field to write a
+// comment in under them.
 // It is on the drawer, a pane that takes the theme (the user, 1.3.7-test.6),
 // in the drawer's ink.
 func (a *app) commentsPane(c *ui.Context, cs *commentState) {
-	ink := a.cmInk()
+	a.commentList(c, cs)
+	// The field to write a comment in sits under the comments: at the top
+	// it pushed down what the listener came to read.
 	a.commentComposer(c, cs)
+}
+
+// commentList is the hot and the latest comments of cs: the skeleton while
+// they load, what says there are none, or the scrolling lists.
+func (a *app) commentList(c *ui.Context, cs *commentState) {
+	ink := a.cmInk()
 	if len(cs.hot) == 0 && len(cs.latest) == 0 {
 		if cs.loading || !cs.loaded && cs.err == "" {
 			a.mk.comments = time.Now() // what comes in place of the skeleton fades in
@@ -175,7 +184,7 @@ func (a *app) commentsPane(c *ui.Context, cs *commentState) {
 	if newest && cs.choosable() {
 		key, at = "comments-new", &cs.scrollNew
 	}
-	scroll := ui.Scroll(c.Key(key)).Grow(1).TrackScroll(at).Padding(4, 8, 48, 0)
+	scroll := ui.Scroll(c.Key(key)).Grow(1).TrackScroll(at).Padding(4, 8, 8, 0)
 	if cs.swapped {
 		a.enterAfterPaint(scroll, ui.Pose{Fade: 1}, motionSwap)
 	}

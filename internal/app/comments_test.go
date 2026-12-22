@@ -105,6 +105,30 @@ func TestCommentsDrawerOnlyOverLyrics(t *testing.T) {
 	}
 }
 
+// The field to write a comment in sits under the comments, at the bottom of
+// the pane, not over the top of them.
+func TestCommentComposerUnderTheComments(t *testing.T) {
+	a, tt, _ := coverApp(t)
+	a.profile = &netease.Profile{UserID: 1}
+	best := netease.Comment{ID: 8, Content: "精彩的一条"}
+	best.User.Nickname = "甲"
+	a.comments = commentState{track: 2, thread: "R_SO_4_2", loaded: true, total: 1, hot: []netease.Comment{best}}
+	a.npComments = true
+	tt.Advance(time.Second)
+	tt.Frame()
+	row, ok := tt.Find("精彩的一条")
+	if !ok {
+		t.Fatal("the comment does not show")
+	}
+	in, ok := tt.Find("发表评论")
+	if !ok {
+		t.Fatal("no field to write a comment in")
+	}
+	if in.Y < row.Y+row.H {
+		t.Errorf("the field is over the comment: field at %.0f, comment at %.0f–%.0f", in.Y, row.Y, row.Y+row.H)
+	}
+}
+
 // The drawer shows the best comments, or, chosen, the latest; a thread
 // with no best ones shows the latest without a choice, and a comment
 // written shows among the latest.
