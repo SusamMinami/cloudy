@@ -141,8 +141,7 @@ func TestMiniMoreSpot(t *testing.T) {
 	}
 }
 
-// The panel turns 固定在桌面 and the record's turning on and off, and lists
-// the queue: a click on a song plays it (#205).
+// The panel lists the queue: a click on a song plays it (#205).
 func TestMiniMorePanel(t *testing.T) {
 	a := newTestApp()
 	a.settings = defaultSettings()
@@ -150,18 +149,6 @@ func TestMiniMorePanel(t *testing.T) {
 	tt := ui.NewTester(a.miniMoreView, miniMoreW+2*miniMoreEdge, miniMoreH+2*miniMoreEdge)
 	tt.Advance(time.Second)
 	tt.Frame()
-	if err := tt.Click("固定在桌面"); err != nil {
-		t.Fatal(err)
-	}
-	if !a.settings.MiniDesk {
-		t.Error("固定在桌面 did not keep it on the desktop")
-	}
-	if err := tt.Click("唱片转动"); err != nil {
-		t.Fatal(err)
-	}
-	if !a.settings.MiniStill {
-		t.Error("唱片转动 off did not keep it still")
-	}
 	if !tt.HasText("待播清单 · 2 首") {
 		t.Errorf("no queue: %q", tt.Texts())
 	}
@@ -170,6 +157,43 @@ func TestMiniMorePanel(t *testing.T) {
 	}
 	if cur := a.pl.Current(); cur == nil || cur.ID != 8 {
 		t.Errorf("a click on the next song plays %v", cur)
+	}
+}
+
+// The mini window's playlist button is there, and the window's options
+// live on the settings' 迷你窗 page: 固定在桌面 and 封面旋转 take there.
+func TestMiniPlaylistButtonAndSettings(t *testing.T) {
+	a := newTestApp()
+	a.settings = defaultSettings()
+	a.settings.path = filepath.Join(t.TempDir(), "settings.json")
+	a.pl.Cue([]netease.Track{{ID: 7, Name: "宝船", Duration: 200000}})
+	mini := ui.NewTester(a.miniView, miniW, miniH)
+	mini.Frame()
+	if _, ok := mini.Find("播放列表"); !ok {
+		t.Fatal("the mini window has no playlist button")
+	}
+	a.settingsView.open, a.settingsView.tab = true, settingsMini
+	tt := ui.NewTester(a.view, 1100, 900)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Frame()
+	pane, ok := tt.Find("迷你窗设置项")
+	if !ok {
+		t.Fatal("the mini settings page is missing")
+	}
+	tt.Scroll(pane.X+50, pane.Y+pane.H/2, 0, 400)
+	tt.Advance(time.Second)
+	tt.Frame()
+	if err := tt.Click("迷你窗固定在桌面"); err != nil {
+		t.Fatal(err)
+	}
+	if !a.settings.MiniDesk {
+		t.Error("固定在桌面 did not keep it on the desktop")
+	}
+	if err := tt.Click("迷你窗封面旋转"); err != nil {
+		t.Fatal(err)
+	}
+	if !a.settings.MiniStill {
+		t.Error("封面旋转 off did not keep it still")
 	}
 }
 

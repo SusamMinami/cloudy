@@ -6,13 +6,15 @@ import (
 )
 
 // The mini window's page of the settings: what it is in small, drawn at
-// the size it is left, and the buttons that show there.
+// the size it is left, the buttons that show there, and how the window
+// stays on the desktop.
 const (
 	previewMiniH = 200 // how tall it may be drawn
 	previewMiniW = 520 // and how wide
 )
 
-// settingsMiniPage is 迷你窗: its preview, its buttons, and its size.
+// settingsMiniPage is 迷你窗: its preview, its buttons, the window's
+// options, and its size.
 func (a *app) settingsMiniPage(k *settingsKit) {
 	s := &a.settings
 	k.group("预览", func() {
@@ -20,7 +22,7 @@ func (a *app) settingsMiniPage(k *settingsKit) {
 	})
 	k.group("按钮", func() {
 		// The buttons of the transport are always there: the heart, the
-		// volume, the lock and the panel's gear, as chosen.
+		// volume, the lock and the playlist button, as chosen.
 		button := func(key, label, desc string, hidden *bool) {
 			shown := !*hidden
 			k.row(label, desc, func() {
@@ -30,7 +32,16 @@ func (a *app) settingsMiniPage(k *settingsKit) {
 		button("mini-like", "爱心", "和播放页的爱心一样，点在歌上", &s.MiniNoLike)
 		button("mini-volume", "音量", "窗口够宽时，声道下面的一条滑杆", &s.MiniNoVolume)
 		button("mini-lock", "锁定", "锁住位置和大小，按钮照用", &s.MiniNoLock)
-		button("mini-gear", "面板", "齿轮，打开旁边的面板", &s.MiniNoGear)
+		button("mini-gear", "播放列表", "打开旁边的待播清单", &s.MiniNoGear)
+	})
+	k.group("窗口", func() {
+		k.row("固定在桌面", "开启后不再置顶，留在其他窗口下面", func() {
+			k.toggle("mini-desk", "迷你窗固定在桌面", &s.MiniDesk, false, a.miniChanged)
+		})
+		k.row("封面旋转", "播放时迷你窗里的封面像黑胶一样转动", func() {
+			shown := !s.MiniStill
+			k.toggle("mini-spin", "迷你窗封面旋转", &shown, false, func() { s.MiniStill = !shown })
+		})
 	})
 	k.group("大小", func() {
 		w, h := a.miniSize()
@@ -171,11 +182,18 @@ func (a *app) miniPreviewBody(c *ui.Context, w, h int, k float32) {
 				ui.Icon(c, iconLock).Size(11*k, 11*k).TextColor(white.Alpha(0.55))
 			}
 			if !s.MiniNoGear {
-				ui.Icon(c, iconSettings).Size(11*k, 11*k).TextColor(white.Alpha(0.55))
+				ui.Icon(c, crisp(iconQueue)).Size(11*k, 11*k).TextColor(white.Alpha(0.55))
 			}
-			ui.Icon(c, iconExpand).Size(11*k, 11*k).TextColor(white.Alpha(0.55))
 		})
 	})
+}
+
+// miniChanged applies the mini window's settings to the window open now.
+func (a *app) miniChanged() {
+	a.applyMiniLayer()
+	if a.miniWin != nil {
+		a.miniWin.Invalidate()
+	}
 }
 
 // miniPreviewBar is the bar of the preview: from where the title starts.

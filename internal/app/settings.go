@@ -219,8 +219,8 @@ type settings struct {
 	MiniH int `json:"miniH,omitempty"`
 
 	// MiniNoLike, MiniNoVolume, MiniNoLock and MiniNoGear leave the heart,
-	// the volume, the lock and the panel's gear out of the mini window: a
-	// file that says nothing of them shows them all.
+	// the volume, the lock and the playlist button out of the mini window:
+	// a file that says nothing of them shows them all.
 	MiniNoLike   bool `json:"miniNoLike,omitempty"`
 	MiniNoVolume bool `json:"miniNoVolume,omitempty"`
 	MiniNoLock   bool `json:"miniNoLock,omitempty"`

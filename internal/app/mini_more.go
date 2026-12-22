@@ -10,32 +10,16 @@ import (
 	"netease-music-mygo/internal/netease"
 )
 
-// The mini window's panel: a window of its own beside it, opened by the
-// gear at its top right (or a right click on it). It holds what the mini
-// window is (kept on the desktop, its record turning) and the queue, to
-// play another song of it (#204, #205): the mini window itself has no
-// room for them.
+// The mini window's playlist panel: a window of its own beside it, opened
+// by the playlist button at its top right (or a right click on it). It
+// holds the queue, to play another song of it (#204, #205): the mini
+// window itself has no room for it.
 
 const (
 	miniMoreW, miniMoreH = 300, 452
 	miniMoreEdge         = 18 // around the panel, for its shadow
 	miniMoreGap          = 10 // between it and the mini window
 )
-
-// floatSwitch is a switch, on or off, lit in lamp.
-func (a *app) floatSwitch(c *ui.Context, on bool, lamp ui.Color) {
-	fade := ui.Animation{Duration: 180 * time.Millisecond}
-	track := ui.Box(c.Key("switch")).Size(38, 22).Radius(999).Shrink(0).PassThrough()
-	bg, edge, x := white.Alpha(0.12), white.Alpha(0.1), float32(0)
-	if on {
-		bg, edge, x = lamp, lamp.Mix(white, 0.3), 16
-	}
-	track.Background(track.AnimateColor("bg", bg, fade)).Border(1, track.AnimateColor("edge", edge, fade)).Children(func() {
-		ui.Box(c.Key("knob")).Size(18, 18).Radius(999).Absolute().Left(1).Top(1).Background(white).
-			Shadow(0, 1, 4, 0, ui.RGBA(0, 0, 0, 0.35)).PassThrough().
-			AnimatePose(ui.Pose{X: x}, ui.Animation{Spring: ui.SpringOptions{Duration: 260 * time.Millisecond, Bounce: 0.22}})
-	})
-}
 
 // miniMore is the panel's own state.
 type miniMore struct {
@@ -53,7 +37,7 @@ func (a *app) toggleMiniMore() {
 		a.closeMiniMore()
 		return
 	}
-	// The press on the gear closed it, as one outside it: not opened
+	// The press on the playlist button closed it, as one outside it: not opened
 	// again by the click it ends in.
 	if time.Since(m.shut) < 400*time.Millisecond {
 		return
@@ -74,7 +58,7 @@ func (a *app) openMiniMore() {
 		win = mygo.NewFlyout(mygo.FlyoutOptions{Tray: a.tray, Hidden: true, Focusable: true, Width: w, Height: h, Content: ui.View(a.miniMoreView)})
 	} else {
 		win = mygo.NewWindow(mygo.WindowOptions{
-			Title: mygo.App.Name() + " 迷你窗口设置", Panel: true, Hidden: true, Frameless: true, Transparent: true,
+			Title: mygo.App.Name() + " 播放列表", Panel: true, Hidden: true, Frameless: true, Transparent: true,
 			DisableShadow: true, DisableResize: true, AlwaysOnTop: true, SkipTaskbar: true,
 			Width: w, Height: h, Content: ui.View(a.miniMoreView),
 		})
@@ -156,20 +140,11 @@ func (a *app) closeMiniMore() {
 	}
 }
 
-// miniMoreSet saves a change from the panel and shows it on the mini window.
-func (a *app) miniMoreSet() {
-	a.settings.save()
-	a.applyMiniLayer()
-	if a.miniWin != nil {
-		a.miniWin.Invalidate()
-	}
-}
-
-// miniMoreView is the panel: its head, what the mini window is, and the
-// queue under it, which takes the room left.
+// miniMoreView is the panel: its head and the queue under it, which takes
+// the room left.
 func (a *app) miniMoreView(c *ui.Context) {
 	a.floatTheme(c)
-	s, m := &a.settings, &a.more.miniMore
+	m := &a.more.miniMore
 	lamp := a.pal.accent
 	// It comes in from a little lower and smaller, once.
 	m.frames++
@@ -188,15 +163,6 @@ func (a *app) miniMoreView(c *ui.Context) {
 		card.Children(func() {
 			a.miniMoreHead(c)
 			ui.Column(c.Key("body")).Grow(1).MinHeight(0).Padding(0, 14, 14, 14).Children(func() {
-				ui.Column(c.Key("group-窗口")).Gap(7).Margin(10, 0, 0, 0).Children(func() {
-					ui.Text(c, "窗口").FontSize(11.5).FontWeight(700).TextColor(white.Alpha(0.5)).Margin(0, 4, 0, 4)
-					card := ui.Column(c.Key("card")).Radius(14).Background(white.Alpha(0.045)).Border(1, white.Alpha(0.07)).Padding(4)
-					card.Children(func() {
-						a.miniToggle(c, "desk", "固定在桌面", &s.MiniDesk, false, lamp)
-						ui.Box(c.Key(1)).Height(1).Margin(0, 12).Background(white.Alpha(0.06))
-						a.miniToggle(c, "spin", "唱片转动", &s.MiniStill, true, lamp)
-					})
-				})
 				a.miniQueue(c, lamp)
 			})
 		})
@@ -207,7 +173,7 @@ func (a *app) miniMoreView(c *ui.Context) {
 func (a *app) miniMoreHead(c *ui.Context) {
 	fade := ui.Animation{Duration: 140 * time.Millisecond}
 	ui.Row(c.Key("head")).Padding(16, 14, 6, 18).Gap(11).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "迷你窗口").FontSize(15).FontWeight(700).TextColor(white).Grow(1)
+		ui.Text(c, "播放列表").FontSize(15).FontWeight(700).TextColor(white).Grow(1)
 		b := ui.ButtonBase(c.Key("close")).Size(28, 28).Radius(14).Center().FocusRing(false).Label("关闭")
 		bg, fg := white.Alpha(0.06), white.Alpha(0.7)
 		if b.Hovered() {
@@ -220,25 +186,6 @@ func (a *app) miniMoreHead(c *ui.Context) {
 			a.post(a.closeMiniMore)
 		}
 	})
-}
-
-// miniToggle is a row of the panel that turns a setting on or off: on
-// shows it on, or, inverted, off.
-func (a *app) miniToggle(c *ui.Context, key, label string, on *bool, inverted bool, lamp ui.Color) {
-	fade := ui.Animation{Duration: 140 * time.Millisecond}
-	b := ui.ButtonBase(c.Key(key)).Height(44).PaddingX(10).Gap(12).Radius(14).AlignItems(ui.Center).FocusRing(false).Label(label)
-	bg := ui.Transparent
-	if b.Hovered() {
-		bg = white.Alpha(0.05)
-	}
-	b.Background(b.AnimateColor("bg", bg, fade)).Children(func() {
-		ui.Text(c, label).FontSize(13).FontWeight(600).TextColor(white.Alpha(0.94)).Grow(1).PassThrough()
-		a.floatSwitch(c, *on != inverted, lamp)
-	})
-	if b.Clicked() {
-		*on = !*on
-		a.miniMoreSet()
-	}
 }
 
 // miniMoreRowH is how tall a song of the panel's queue is.
