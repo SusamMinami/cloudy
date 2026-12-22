@@ -162,7 +162,7 @@ func (a *app) miniTipView(c *ui.Context) {
 		ink = t.Background
 	}
 	ui.Box(c.Key("mini-tip")).Fill().Padding(miniTipSlack).PassThrough().Children(func() {
-		ui.Box(c.Key("mini-tip-pill")).Fill().Radius(7).Padding(miniTipPadY, miniTipPadX).Center().
+		ui.Box(c.Key("mini-tip-pill")).Fill().Radius(8).Padding(miniTipPadY, miniTipPadX).Center().
 			Background(fill).Shadow(0, 2, 8, 0, ui.RGBA(0, 0, 0, 0.2)).Children(func() {
 			ui.Text(c, a.more.miniTip.text).FontSize(miniTipFont).TextColor(ink).SingleLine()
 		})
